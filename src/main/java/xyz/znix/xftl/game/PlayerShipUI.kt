@@ -377,8 +377,11 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
 
         // Select players. Pressing on a door may also be the start of
         // dragging a selection box, so the door only opens or closes when
-        // it's released without dragging (see mouseUp).
-        if (button == Input.MOUSE_LEFT_BUTTON) {
+        // it's released without dragging (see mouseUp). Not while a click's
+        // awaited for something else, such as a weapon being aimed (a
+        // beam's dragged), which this click is for (see InGameState's
+        // clickEvent): no selection box, and the crew stay selected.
+        if (button == Input.MOUSE_LEFT_BUTTON && game.clickEvent == null) {
             pressedDoor = ship.doors.firstOrNull { it.isUnderMouse(x - playerShipPosition.x, y - playerShipPosition.y) }
             crewSelectionRectangle = Pair(ConstPoint(x, y), Point(x, y))
             if (pressedDoor != null)
@@ -781,9 +784,11 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
     }
 
     fun render(gc: GameContainer, g: Graphics) {
-        // An enemy (or drone) under the mouse, where the player can see it:
-        // its name and health. Set first, so the interface over it wins.
-        hoveredEnemyUnit?.let { unit -> g.tooltip = enemyUnitTooltip(unit) }
+        // The crew and drones under the mouse, the player's and the enemy's,
+        // where the player can see them: their names and health. Set first,
+        // so the interface over them wins.
+        if (hoveredUnits.isNotEmpty())
+            g.tooltip = unitsTooltip(hoveredUnits)
 
         // The buttons are placed from the bottom of the screen, so they move
         // when the game's size does (in the display options)
@@ -2450,37 +2455,38 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
         font.drawString(textX + 1f, textY + 15f, name, UI_TEXT_COLOUR_1)
     }
 
-    // The enemy crewmember or drone under the mouse, if the player can see it
-    // (see findHoveredEnemyUnit)
-    private var hoveredEnemyUnit: AbstractCrew? = null
+    // The crew and drones under the mouse that the player can see, theirs
+    // and the enemy's (see findHoveredUnits)
+    private var hoveredUnits: List<AbstractCrew> = emptyList()
 
     /**
-     * The enemy unit under the mouse at [mouseX], [mouseY]: one of the crew
-     * or drones of the ships the player's facing, aboard them, or their
-     * boarders aboard the player's ship, in a room the player can see into.
-     * A bulwark's caught anywhere over the cells it stands on.
+     * The units under the mouse at [mouseX], [mouseY]: the crew and drones
+     * aboard the player's ship and the ships it's facing (the player's own,
+     * their boarders and the enemy's), in a room the player can see into.
+     * A bulwark's caught anywhere over the cells it stands on. There can be
+     * more than one: in a fight, the player's crew and an enemy share a cell.
      */
-    private fun findHoveredEnemyUnit(mouseX: Int, mouseY: Int, playerShipPosition: IPoint): AbstractCrew? {
-        val candidates = ArrayList<AbstractCrew>()
+    private fun findHoveredUnits(mouseX: Int, mouseY: Int, playerShipPosition: IPoint): List<AbstractCrew> {
+        val candidates = ArrayList<AbstractCrew>(ship.crew)
         for (opponent in game.opponents) {
-            if (!opponent.isInteriorVisible(ship))
-                continue
-            candidates += opponent.ship.crew.filter { it.mode == AbstractCrew.SlotType.CREW }
+            // (inside a ship it can't see into, only its own boarders)
+            candidates += if (opponent.isInteriorVisible(ship)) opponent.ship.crew
+            else opponent.ship.crew.filter { it.mode == AbstractCrew.SlotType.INTRUDER }
         }
-        candidates += ship.intruders.filter { !it.playerControllable }
 
-        return candidates.lastOrNull { unit ->
+        return candidates.filter { unit ->
             if (!unit.room.playerHasVision || unit.currentAction == AbstractCrew.Action.DYING)
-                return@lastOrNull false
+                return@filter false
             val pos = crewScreenPos(unit, playerShipPosition)
             val size = ROOM_SIZE * unit.cellsWide
             mouseX in pos.x until pos.x + size && mouseY in pos.y until pos.y + size
         }
     }
 
-    // The tooltip for an enemy unit: its name, and its health
-    private fun enemyUnitTooltip(unit: AbstractCrew): ITooltipProvider = object : StandardTooltip(game) {
-        override fun getText(): String {
+    // The tooltip for the units under the mouse: each one's name, and its
+    // health, the player's own first
+    private fun unitsTooltip(units: List<AbstractCrew>): ITooltipProvider = object : StandardTooltip(game) {
+        override fun getText(): String = units.sortedBy { if (isPlayers(it)) 0 else 1 }.joinToString("\n\n") { unit ->
             val name = when (unit) {
                 is LivingCrew -> unit.info.name
                 is AbstractIndoorsDrone.Pawn -> unit.drone.type.translateTitle(game)
@@ -2489,13 +2495,21 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
             val health = game.translator["health_tooltip"]
                 .replaceArg(unit.health.roundToInt())
                 .replaceArg(unit.maxHealth.roundToInt(), 2)
-            return "$name\n$health"
+            "$name\n$health"
         }
+    }
+
+    // Whether a unit's the player's own: their crew (mind controlled or
+    // not), or their drones
+    private fun isPlayers(unit: AbstractCrew): Boolean = when (unit) {
+        is LivingCrew -> unit.ownerShip == ship
+        is AbstractIndoorsDrone.Pawn -> unit.drone.ownerShip == ship
+        else -> false
     }
 
     fun updateUI(x: Int, y: Int, playerShipPosition: IPoint) {
         mousePos.set(x, y)
-        hoveredEnemyUnit = findHoveredEnemyUnit(x, y, playerShipPosition)
+        hoveredUnits = findHoveredUnits(x, y, playerShipPosition)
 
         pauseWindow?.let { win ->
             win.updateUI(x, y)

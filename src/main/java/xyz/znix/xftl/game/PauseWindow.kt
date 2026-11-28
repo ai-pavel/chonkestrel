@@ -288,9 +288,13 @@ class PauseWindow(val game: InGameState, val close: () -> Unit) : Window() {
         game.mainGame.switchToShipSelect()
     }
 
+    // Starting again loses this game, so ask first (vanilla's question),
+    // and back to this menu if not
     private fun restartClicked() {
-        // TODO warning box
-        game.mainGame.restartGame()
+        val ui = game.shipUI
+        ui.showMenuWindow(ConfirmWindow(game, game.translator["confirm_end_game"], {
+            game.mainGame.restartGame()
+        }) { ui.showPauseWindow() })
     }
 
     private fun optionsClicked() {

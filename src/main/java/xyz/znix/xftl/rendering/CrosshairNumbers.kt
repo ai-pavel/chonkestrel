@@ -6,8 +6,9 @@ import kotlin.math.sin
 
 /**
  * FTL only has numbered placed-crosshair images (`crosshairs_placed1-4.png`)
- * for the first four weapons. This draws the numbers for weapons 5-8 (on
- * ships with more weapon slots), in the same pixel style.
+ * for the first four weapons. This draws the numbers for weapons 5-9 (on
+ * ships with more weapon slots, nine on the Rock ships), in the same pixel
+ * style.
  *
  * The digits are drawn over the unnumbered crosshairs image, and are
  * positioned relative to a frame the size of the numbered images.
@@ -23,7 +24,8 @@ object CrosshairNumbers {
     // below it (at 89 degrees, with y pointing down), and each one after
     // is about 26 degrees further anticlockwise, ending with '4' at its
     // right. The digits' centres are about 21px from the crosshair's
-    // centre. Weapons 5-8 carry on around the circle, ending at the top.
+    // centre. Weapons 5-9 carry on around the circle, past the top ('8') to
+    // its top left ('9').
     private const val FIRST_ANGLE = 88.7
     private const val ANGLE_STEP = -26.3
     private const val RADIUS = 21.0
@@ -70,6 +72,14 @@ object CrosshairNumbers {
             ".###.",
             "#...#",
             "#...#",
+            ".###.",
+        ),
+        9 to listOf(
+            ".###.",
+            "#...#",
+            "#...#",
+            ".####",
+            "....#",
             ".###.",
         ),
     )

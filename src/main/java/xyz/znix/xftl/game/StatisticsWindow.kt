@@ -175,6 +175,11 @@ class StatisticsWindow(
         // How it went
         text(headingFont, left, y, "${record.shipName}: ${outcomeText(record)}", Constants.UI_BUTTON_HOVER)
         y += TEXT_ROW + 4
+        // (and, for a ship destroyed, by whom, if the record says)
+        if (record.outcome == GameOverWindow.Outcome.LOOSE_HULL && record.defeatedBy != null) {
+            text(textFont, left, y, "(${t["xftl_stats_defeated_by"]}: ${record.defeatedBy})")
+            y += TEXT_ROW
+        }
         val stats = listOf(
             "xftl_stats_started" to DATE_FORMAT.format(Date(record.startTime)),
             "xftl_stats_duration" to duration(record.durationSeconds),

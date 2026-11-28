@@ -65,6 +65,9 @@
     <text name="xftl_stats_augments">Potenziamenti</text>
     <text name="xftl_stats_won">Vittoria</text>
     <text name="xftl_stats_destroyed">Nave distrutta</text>
+    <text name="xftl_stats_defeated_by">Sconfitta da</text>
+    <text name="xftl_confirm_last_system">Questo occupa l'ultimo posto libero per un sistema: dopo non potrai comprare nessun altro sistema. Comprarlo?</text>
+    <text name="xftl_confirm_last_subsystem">Questo occupa l'ultimo posto libero per un sottosistema: dopo non potrai comprare nessun altro sottosistema. Comprarlo?</text>
     <text name="xftl_stats_crew_dead">Equipaggio ucciso</text>
     <text name="xftl_stats_lost">Sconfitta</text>
     <text name="xftl_mainmenu_exit">ESCI</text>
@@ -143,6 +146,7 @@
     <text name="xftl_hotkeys_weapon6">Slot arma 6</text>
     <text name="xftl_hotkeys_weapon7">Slot arma 7</text>
     <text name="xftl_hotkeys_weapon8">Slot arma 8</text>
+    <text name="xftl_hotkeys_weapon9">Slot arma 9</text>
     <text name="xftl_hotkeys_console">Console di debug</text>
     <text name="xftl_hotkeys_frame_step">Riprendi per 10ms</text>
     <text name="xftl_hotkeys_fast_forward">Avanti veloce</text>

@@ -232,8 +232,11 @@ class FriendlyCrewAI(private val ship: Ship) {
             // it kills them, rather than going back and forth to the medbay
             // while everyone suffocates
             val repairingOxygen = autoplayPlayer && task is RepairTask && task.room.system is Oxygen
+            // and a mind-controlled boarder fights the others to the end,
+            // rather than going to the medbay of the ship they boarded
+            val fightingForUs = !isShipCalm && CombatTask.isMindControlled(crew)
             if (
-                task !is HealingTask && !repairingOxygen &&
+                task !is HealingTask && !repairingOxygen && !fightingForUs &&
                 crew is LivingCrew &&
                 crew.health / crew.maxHealth < healingThreshold
             ) {
@@ -699,12 +702,30 @@ class ManningTask(ai: FriendlyCrewAI, room: Room) : AITask(ai, room) {
 }
 
 class CombatTask(ai: FriendlyCrewAI, room: Room) : AITask(ai, room) {
+    override fun priorityFor(crew: AbstractCrew): Int {
+        // A mind-controlled boarder turns on the others before anything
+        // else, even repairing the shields, or the room's danger: otherwise
+        // they'd go off to repair or man the systems they'd just been
+        // breaking, leaving the boarders they came with alone
+        if (isMindControlled(crew))
+            return MIND_CONTROLLED_PRIORITY
+        return super.priorityFor(crew)
+    }
+
     override fun priorityWithoutDanger(crew: AbstractCrew): Int {
         return AIUtils.systemPriority(room.system) + 16 + AIUtils.badFighterPenalty(crew)
     }
 
     override fun isSuitable(crew: AbstractCrew): Boolean {
         return crew.canFight
+    }
+
+    companion object {
+        // (before everything else: the most urgent repairs are 0)
+        private const val MIND_CONTROLLED_PRIORITY = -1
+
+        fun isMindControlled(crew: AbstractCrew): Boolean =
+            crew is LivingCrew && crew.mindControlledBy != null
     }
 }
 

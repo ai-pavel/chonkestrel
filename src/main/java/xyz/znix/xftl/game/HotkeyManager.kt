@@ -251,6 +251,7 @@ object VanillaHotkeys {
     val WEAPON_SLOTS: List<String> = listOf(
         "weapon_slot_1", "weapon_slot_2", "weapon_slot_3", "weapon_slot_4",
         "weapon_slot_5", "weapon_slot_6", "weapon_slot_7", "weapon_slot_8",
+        "weapon_slot_9",
     )
 
     @JvmField

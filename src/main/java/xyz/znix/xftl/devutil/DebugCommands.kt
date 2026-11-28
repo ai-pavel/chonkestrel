@@ -35,6 +35,320 @@ import kotlin.random.Random
 
 
 class DebugCommands(console: DebugConsole) : ConsoleCommandProvider(console) {
+    // ---- The table of commands, written by ConsoleCommandTableTest: don't edit it ----
+    @Suppress("UNCHECKED_CAST", "RedundantSuppression")
+    override fun generatedCommands(): List<DebugConsole.Cmd> = listOf(
+        DebugConsole.Cmd(
+            "ach-del",
+            listOf(DebugConsole.CmdParameter(AchievementProcessor, "achievement")),
+            false,
+            { a -> cmdAchSet(a[0] as xyz.znix.xftl.game.Achievement) },
+            "Remove an achievement, and its best progress"
+        ),
+        DebugConsole.Cmd(
+            "ach-progress",
+            listOf(DebugConsole.CmdParameter(AchievementProcessor, "achievement"), DebugConsole.CmdParameter(IntTypeProcessor, "value")),
+            false,
+            { a -> cmdAchProgress(a[0] as xyz.znix.xftl.game.Achievement, a[1] as Int) },
+            "Set this game's progress towards an achievement's goal"
+        ),
+        DebugConsole.Cmd(
+            "ach-set",
+            listOf(DebugConsole.CmdParameter(AchievementProcessor, "achievement"), DebugConsole.CmdParameter(EnumTypeProcessor(xyz.znix.xftl.game.Difficulty::class.java, enumValues<xyz.znix.xftl.game.Difficulty>().toList()), "difficulty")),
+            false,
+            { a -> cmdAchSet(a[0] as xyz.znix.xftl.game.Achievement, a[1] as xyz.znix.xftl.game.Difficulty) },
+            "Set the difficulty an achievement was achieved with"
+        ),
+        DebugConsole.Cmd(
+            "aug",
+            listOf(),
+            false,
+            { a -> cmdAugment() },
+            "Select an augment, and add it to the ship's cargo area"
+        ),
+        DebugConsole.Cmd(
+            "cld",
+            listOf(),
+            false,
+            { a -> cmdClearDrones() },
+            "CLear all Drones - destroys all currently-deployed drone instances"
+        ),
+        DebugConsole.Cmd(
+            "crew",
+            listOf(DebugConsole.CmdParameter(BlueprintTypeProcessor(xyz.znix.xftl.crew.CrewBlueprint::class.java), "race")),
+            false,
+            { a -> cmdCrew(a[0] as xyz.znix.xftl.crew.CrewBlueprint) },
+            "Spawn a new crewmember - one argument, the crew race"
+        ),
+        DebugConsole.Cmd(
+            "damage",
+            listOf(DebugConsole.CmdParameter(IntTypeProcessor, "amount")),
+            false,
+            { a -> cmdDamage(a[0] as Int) },
+            "Apply a given amount of damage to the player ship (or negative to heal)"
+        ),
+        DebugConsole.Cmd(
+            "downall",
+            listOf(),
+            false,
+            { a -> cmdDowngradeAll() },
+            "Downgrade all systems on the player ship to their starting level"
+        ),
+        DebugConsole.Cmd(
+            "drone",
+            listOf(DebugConsole.CmdParameter(BlueprintTypeProcessor(xyz.znix.xftl.weapons.DroneBlueprint::class.java), "drone")),
+            false,
+            { a -> cmdDrone(a[0] as xyz.znix.xftl.weapons.DroneBlueprint) },
+            "Select a drone, and add it to the ship's cargo area"
+        ),
+        DebugConsole.Cmd(
+            "drones",
+            listOf(DebugConsole.CmdParameter(IntTypeProcessor, "amount")),
+            false,
+            { a -> cmdDrones(a[0] as Int) },
+            "Gain or lose some amount of drone parts"
+        ),
+        DebugConsole.Cmd(
+            "dump-save",
+            listOf(),
+            false,
+            { a -> cmdDumpSave() },
+            "Save the game to XML, and print it to standard output"
+        ),
+        DebugConsole.Cmd(
+            "ecrew",
+            listOf(DebugConsole.CmdParameter(BlueprintTypeProcessor(xyz.znix.xftl.crew.CrewBlueprint::class.java), "race")),
+            false,
+            { a -> cmdEnemyCrew(a[0] as xyz.znix.xftl.crew.CrewBlueprint) },
+            "Spawn a new crewmember on the enemy ship, same args as 'crew'"
+        ),
+        DebugConsole.Cmd(
+            "enemy-weapon",
+            listOf(),
+            true,
+            { a -> cmdEnemyWeapon(a[0] as List<String>) },
+            "Add or remove (the the remove argument) an enemy weapon"
+        ),
+        DebugConsole.Cmd(
+            "env",
+            listOf(),
+            false,
+            { a -> cmdEnvironment() },
+            "Change the environment at the current beacon"
+        ),
+        DebugConsole.Cmd(
+            "event",
+            listOf(),
+            false,
+            { a -> cmdEvent() },
+            "Load an event at this beacon"
+        ),
+        DebugConsole.Cmd(
+            "fix",
+            listOf(),
+            true,
+            { a -> cmdFix(a[0] as List<String>) },
+            "Fix the ship's hull and all systems, clearing ion damage"
+        ),
+        DebugConsole.Cmd(
+            "force-hack",
+            listOf(DebugConsole.CmdParameter(BlueprintTypeProcessor(xyz.znix.xftl.systems.SystemBlueprint::class.java), "system")),
+            false,
+            { a -> cmdForceHack(a[0] as xyz.znix.xftl.systems.SystemBlueprint) },
+            "Forces the enemy to hack a given player system"
+        ),
+        DebugConsole.Cmd(
+            "fuel",
+            listOf(DebugConsole.CmdParameter(IntTypeProcessor, "amount")),
+            false,
+            { a -> cmdFuel(a[0] as Int) },
+            "Gain or lose some amount of fuel"
+        ),
+        DebugConsole.Cmd(
+            "gameover",
+            listOf(DebugConsole.CmdParameter(EnumTypeProcessor(xyz.znix.xftl.game.GameOverWindow.Outcome::class.java, enumValues<xyz.znix.xftl.game.GameOverWindow.Outcome>().toList()), "outcome")),
+            false,
+            { a -> cmdGameOver(a[0] as xyz.znix.xftl.game.GameOverWindow.Outcome) },
+            "End the game with the win/loose screen."
+        ),
+        DebugConsole.Cmd(
+            "gc",
+            listOf(),
+            false,
+            { a -> cmdGC() },
+            "Manually trigger Java's Garbage Collector."
+        ),
+        DebugConsole.Cmd(
+            "help",
+            listOf(),
+            false,
+            { a -> cmdHelp() },
+            "Show the available commands"
+        ),
+        DebugConsole.Cmd(
+            "kill",
+            listOf(),
+            false,
+            { a -> cmdKill() },
+            "Destroy the enemy ship"
+        ),
+        DebugConsole.Cmd(
+            "killcrew",
+            listOf(),
+            false,
+            { a -> cmdKillCrew() },
+            "Kill one all of your crewmembers"
+        ),
+        DebugConsole.Cmd(
+            "load",
+            listOf(),
+            false,
+            { a -> cmdLoad() },
+            "Load a game saved via the 'save' command."
+        ),
+        DebugConsole.Cmd(
+            "missiles",
+            listOf(DebugConsole.CmdParameter(IntTypeProcessor, "amount")),
+            false,
+            { a -> cmdMissiles(a[0] as Int) },
+            "Gain or lose some amount of missiles"
+        ),
+        DebugConsole.Cmd(
+            "poor",
+            listOf(),
+            false,
+            { a -> cmdPoor() },
+            "Remove all our scrap, fuel, drones, and missiles"
+        ),
+        DebugConsole.Cmd(
+            "reload-console",
+            listOf(),
+            false,
+            { a -> cmdReloadConsole() },
+            "Reload the console (useful with Java HotSwap)"
+        ),
+        DebugConsole.Cmd(
+            "reload-flags",
+            listOf(),
+            false,
+            { a -> cmdReloadFlags() },
+            "Reload the debug flags (useful with Java HotSwap)"
+        ),
+        DebugConsole.Cmd(
+            "reset-ftl",
+            listOf(),
+            false,
+            { a -> cmdResetFTL() },
+            "Reset the player's FTL charge timer"
+        ),
+        DebugConsole.Cmd(
+            "rich",
+            listOf(),
+            false,
+            { a -> cmdRich() },
+            "Get a huge amount of scrap, fuel, drones, and missiles"
+        ),
+        DebugConsole.Cmd(
+            "save",
+            listOf(DebugConsole.CmdParameter(StringTypeProcessor, "filename")),
+            false,
+            { a -> cmdSave(a[0] as String) },
+            "Save the game to a file of a custom name."
+        ),
+        DebugConsole.Cmd(
+            "save-load",
+            listOf(),
+            false,
+            { a -> cmdSaveLoad() },
+            "Save the game to XML, and load it back in."
+        ),
+        DebugConsole.Cmd(
+            "scrap",
+            listOf(DebugConsole.CmdParameter(IntTypeProcessor, "amount")),
+            false,
+            { a -> cmdScrap(a[0] as Int) },
+            "Gain or lose some amount of scrap"
+        ),
+        DebugConsole.Cmd(
+            "sectors",
+            listOf(),
+            false,
+            { a -> cmdSectors() },
+            "Open the sector map, regardless of the current beacon"
+        ),
+        DebugConsole.Cmd(
+            "set",
+            listOf(DebugConsole.CmdParameter(xyz.znix.xftl.devutil.DebugCommands.DebugFlagProcessor, "flag")),
+            false,
+            { a -> cmdSet(a[0] as String) },
+            "Turn on or off debug flags"
+        ),
+        DebugConsole.Cmd(
+            "ship-lock",
+            listOf(DebugConsole.CmdParameter(ShipFamilyProcessor, "ship")),
+            false,
+            { a -> cmdLockShip(a[0] as xyz.znix.xftl.game.ShipFamily) },
+            "Un-completes a ship unlock quest"
+        ),
+        DebugConsole.Cmd(
+            "ship-unlock",
+            listOf(DebugConsole.CmdParameter(ShipFamilyProcessor, "ship"), DebugConsole.CmdParameter(EnumTypeProcessor(xyz.znix.xftl.game.Difficulty::class.java, enumValues<xyz.znix.xftl.game.Difficulty>().toList()), "difficulty")),
+            false,
+            { a -> cmdUnlockShip(a[0] as xyz.znix.xftl.game.ShipFamily, a[1] as xyz.znix.xftl.game.Difficulty) },
+            "Set the difficulty a ship family's unlock quest was completed with"
+        ),
+        DebugConsole.Cmd(
+            "skills",
+            listOf(),
+            false,
+            { a -> cmdSkills() },
+            "Edit the crew's skills"
+        ),
+        DebugConsole.Cmd(
+            "spawn-ship",
+            listOf(DebugConsole.CmdParameter(EnemyShipSpecProcessor, "spec"), DebugConsole.CmdParameter(StringTypeProcessor, "difficulty/seed")),
+            false,
+            { a -> cmdSpawnShip(a[0] as xyz.znix.xftl.shipgen.EnemyShipSpec, a[1] as String) },
+            "Spawn an enemy ship directly from a seed"
+        ),
+        DebugConsole.Cmd(
+            "store",
+            listOf(),
+            false,
+            { a -> cmdStore() },
+            "Create a store at this beacon"
+        ),
+        DebugConsole.Cmd(
+            "super-shield",
+            listOf(),
+            true,
+            { a -> cmdSuperShield(a[0] as List<String>) },
+            "Give the player (or enemy) a super-shield (see help sub-cmd)"
+        ),
+        DebugConsole.Cmd(
+            "system",
+            listOf(DebugConsole.CmdParameter(xyz.znix.xftl.devutil.DebugCommands.SystemArgCompleter, "name")),
+            false,
+            { a -> cmdSystem(a[0] as String) },
+            "Unlock a system on the current ship, or 'list' or 'all'"
+        ),
+        DebugConsole.Cmd(
+            "upall",
+            listOf(),
+            false,
+            { a -> cmdUpgradeAll() },
+            "UPgrade ALL systems on the player ship to the maximum level"
+        ),
+        DebugConsole.Cmd(
+            "weapon",
+            listOf(DebugConsole.CmdParameter(BlueprintTypeProcessor(xyz.znix.xftl.weapons.AbstractWeaponBlueprint::class.java), "name")),
+            false,
+            { a -> cmdWeapon(a[0] as xyz.znix.xftl.weapons.AbstractWeaponBlueprint) },
+            "Select a weapon, and add it to the ship's cargo area"
+        ),
+    )
+    // ---- The end of the table ----
+
     @ConsoleCommand(name = "rich")
     @CmdHelp("Get a huge amount of scrap, fuel, drones, and missiles")
     private fun cmdRich() {

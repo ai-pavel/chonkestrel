@@ -304,10 +304,10 @@ class ShipFamilyCompleter(console: DebugConsole, owner: ArgumentTypeProcessor?) 
     }
 }
 
-class EnumCompleter(console: DebugConsole, owner: ArgumentTypeProcessor?, type: Class<*>) :
+class EnumCompleter(console: DebugConsole, owner: ArgumentTypeProcessor?, constants: List<Enum<*>>) :
     BasicCompletionEngine<Any>(console, owner) {
 
-    override val items = type.enumConstants.toList()
+    override val items: List<Any> = constants
 
     override fun getItemName(item: Any): String {
         check(item is Enum<*>)

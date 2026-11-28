@@ -38,8 +38,6 @@ public class DesktopOnlyStubs implements TeaVMPlugin, ClassHolderTransformer {
             Map.entry("xyz.znix.xftl.modding.XMLRawAppendFileSource", Set.of("addCacheContribution", "open")),
             Map.entry("xyz.znix.xftl.modding.XSLTransformFileSource", Set.of("addCacheContribution", "open", "openXML")),
             Map.entry("xyz.znix.xftl.modding.SlipstreamZipMod", Set.of("<init>")),
-            // The debug console's commands, found by reflection
-            Map.entry("xyz.znix.xftl.devutil.ConsoleCommandProvider", Set.of("<init>")),
             // Finding and picking ftl.dat on the computer: the page has the
             // player pick it before the game starts
             Map.entry("xyz.znix.xftl.game.MainGame",

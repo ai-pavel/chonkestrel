@@ -1,5 +1,7 @@
 package xyz.znix.xftl.game
 
+import xyz.znix.xftl.GameText
+import xyz.znix.xftl.systems.Cloaking
 import xyz.znix.xftl.*
 import xyz.znix.xftl.augments.AugmentBlueprint
 import xyz.znix.xftl.crew.LivingCrewInfo
@@ -181,7 +183,8 @@ class InfoPanel(private val game: InGameState) {
      * [drawSystemPowerBox].
      */
     fun drawDescriptionBoxSystem(blueprint: SystemBlueprint, extraLines: List<String> = emptyList()): Int {
-        return drawDescriptionBox(blueprint.title, blueprint.desc, null, extraLines, INFO_HEIGHT_SYSTEM) - INFO_HEIGHT_SYSTEM
+        val desc = if (blueprint.info == Cloaking.INFO) cloakingDescription(blueprint.desc) else blueprint.desc
+        return drawDescriptionBox(blueprint.title, desc, null, extraLines, INFO_HEIGHT_SYSTEM) - INFO_HEIGHT_SYSTEM
     }
 
     /**
@@ -189,7 +192,15 @@ class InfoPanel(private val game: InGameState) {
      */
     fun drawDescriptionBoxSystem(system: AbstractSystem) {
         // The artillery system uses it's weapon's title/description.
-        drawDescriptionBox(system.title, system.description, null, emptyList(), INFO_HEIGHT_SYSTEM)
+        val desc = if (system is Cloaking) cloakingDescription(system.description) else system.description
+        drawDescriptionBox(system.title, desc, null, emptyList(), INFO_HEIGHT_SYSTEM)
+    }
+
+    // Cloaking's description, with the evasion it gives the player's ship
+    // (less than it says, for a bigger ship, see Cloaking.withEvasion)
+    private fun cloakingDescription(desc: GameText?): GameText? {
+        val text = desc?.get(game.translator) ?: return null
+        return GameText.literal(Cloaking.withEvasion(text, game.player))
     }
 
     fun drawDescriptionBox(

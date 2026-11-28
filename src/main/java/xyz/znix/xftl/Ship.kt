@@ -1228,6 +1228,30 @@ class Ship(
     }
 
     /**
+     * Draw the yellow crosshairs of a weapon on autofire, for weapons 5-9
+     * (see [CrosshairNumbers]), at [x],[y], with their 'A' moved: the
+     * unnumbered image has it in its top left corner, where the 9 goes, so
+     * it's drawn in the bottom left corner instead, the same distance from
+     * the crosshair, where no number goes.
+     */
+    private fun drawAutofireCrosshairs(img: Image, x: Float, y: Float) {
+        val a = AUTOFIRE_LETTER_SIZE.f
+        val w = img.width.f
+        val h = img.height.f
+        // Everything but the 'A''s corner: right of it, then under it
+        img.draw(x + a, y, x + w, y + h, a, 0f, w, h)
+        img.draw(x, y + a, x + a, y + h, 0f, a, a, h)
+        // That corner's glow, as the crosshairs are symmetrical: the bottom
+        // left corner's, upside down, a row at a time
+        for (row in 0 until AUTOFIRE_LETTER_SIZE) {
+            val from = h - 1 - row
+            img.draw(x, y + row, x + a, y + row + 1, 0f, from, a, from + 1)
+        }
+        // The 'A', in the bottom left corner
+        img.draw(x, y + h - a, x + a, y + h, 0f, 0f, a, a)
+    }
+
+    /**
      * Render the crosshairs, beam marker, etc that appear when a weapon
      * is targeted to a specific room. This is in Ship rather than the
      * hostile ship UI, as the player can teleport bombs to their own ship
@@ -1281,7 +1305,12 @@ class Ship(
             if (number > 4 && CrosshairNumbers.hasNumber(number)) {
                 val img = sys.getImg("img/misc/crosshairs_placed$suffix.png")
                 val centre = room.pixelCentre
-                img.draw(centre.x - img.width / 2, centre.y - img.height / 2)
+                val x = centre.x - img.width / 2
+                val y = centre.y - img.height / 2
+                if (target.autofire)
+                    drawAutofireCrosshairs(img, x.f, y.f)
+                else
+                    img.draw(x, y)
 
                 val frameSize = CrosshairNumbers.FRAME_SIZE
                 CrosshairNumbers.drawNumber(g, centre.x - frameSize / 2, centre.y - frameSize / 2, number, target.autofire)
@@ -3254,6 +3283,10 @@ class Ship(
 
         // How strongly a combined weapon's shadow targets' crosshairs show
         const val SHADOW_CROSSHAIR_ALPHA = 0.45f
+
+        // The square in the top left corner of the unnumbered yellow
+        // crosshairs image with its 'A' (for autofire) in it
+        private const val AUTOFIRE_LETTER_SIZE = 9
 
         /**
          * The most cells of hull a bigger version of a ship (or a hybrid)

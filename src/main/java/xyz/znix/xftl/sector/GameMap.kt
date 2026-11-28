@@ -522,7 +522,7 @@ class GameMap private constructor(df: Datafile, private val eventManager: EventM
 
         // A hunting boss sets out from the far end of the sector, its exit
         // (see HunterBoss)
-        if (sectorInfo.type.hunterPeriod != null && !sector.isLastStand)
+        if (sectorInfo.type.hunterJumps != null && !sector.isLastStand)
             sector.bosses.add(HunterBoss(sector, game, sector.finishBeacon))
 
         // Set up the flagship, if required. (Where the last stand has its

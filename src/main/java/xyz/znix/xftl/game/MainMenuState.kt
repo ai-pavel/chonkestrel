@@ -5,7 +5,9 @@ import xyz.znix.xftl.LazyShipBlueprint
 import xyz.znix.xftl.Ship
 import xyz.znix.xftl.XftlDebug
 import xyz.znix.xftl.crew.AbstractCrew
+import xyz.znix.xftl.drones.AbstractIndoorsDrone
 import xyz.znix.xftl.crew.CrewBlueprint
+import xyz.znix.xftl.crew.LivingCrew
 import xyz.znix.xftl.crew.LivingCrewInfo
 import xyz.znix.xftl.systems.Cloaking
 import xyz.znix.xftl.systems.Teleporter
@@ -28,8 +30,8 @@ import xyz.znix.xftl.sys.Input
  * effects), and the menu in the bottom right corner.
  *
  * The ship's the saved game's, just as it was saved, crew, systems and all
- * (see [savedScene]); without one, it's one of the big ships at random (see
- * [menuShip]), new, full of crew manning its stations or waiting in the
+ * (see [savedScene]), but calm (see [calmSavedShip]); without one, it's
+ * one of the big ships at random (see [menuShip]), new, full of crew manning its stations or waiting in the
  * teleporter (see [fillCrew]). Its scene (see [InGameState.forMainMenu])
  * also gives the menu the game's options, display and confirmation
  * windows.
@@ -58,9 +60,10 @@ class MainMenuState(private val main: MainGame, content: InGameState.GameContent
     private var lastTooltip: ITooltipProvider? = null
 
     init {
-        // (the saved ship's shown just as it is)
         if (savedScene == null)
             fillCrew()
+        else
+            calmSavedShip()
         backdrop = randomBackdrop()
 
         val hasSave = ContinueSave.exists()
@@ -70,7 +73,7 @@ class MainMenuState(private val main: MainGame, content: InGameState.GameContent
             Item("mainmenu_options", true) { showOptions() },
             Item("xftl_mainmenu_statistics", true) { showStatistics() },
             Item("xftl_mainmenu_achievements", true) { showAchievements() },
-            Item("mainmenu_credits", false) {},
+            Item("mainmenu_credits", true) { showCredits() },
             Item("xftl_mainmenu_exit", true) { main.quitGame() },
         )
     }
@@ -122,6 +125,32 @@ class MainMenuState(private val main: MainGame, content: InGameState.GameContent
     }
 
     /**
+     * The saved ship, as it is, but without what a fight left aboard, if it
+     * was saved in one: no enemy boarders, nor the enemy's boarding drones
+     * (of either kind), nor enemies it was mind controlling, and no fires.
+     * Only the menu's copy: continuing loads the game again, all of it.
+     */
+    private fun calmSavedShip() {
+        val enemies = ship.crew.filter { crew ->
+            when (crew) {
+                // (a boarding drone's an intruder; the ship's own anti-personnel drones aren't)
+                is AbstractIndoorsDrone.Pawn -> crew.mode == AbstractCrew.SlotType.INTRUDER
+                is LivingCrew -> crew.ownerShip != ship
+                else -> false
+            }
+        }
+        // (just taken off, not killed: a drone would explode)
+        ship.crew.removeAll(enemies.toSet())
+        for (room in ship.rooms) {
+            for (enemy in enemies)
+                room.releaseCells(enemy)
+            room.fires.fill(null)
+        }
+        ship.updateCrewReservedSlots()
+        scene.updatePlayerCrew()
+    }
+
+    /**
      * Two to four hazards of different kinds, as an extreme hazard beacon
      * has (see [MixedEnvironment]), with any kind of nebula.
      */
@@ -152,6 +181,15 @@ class MainMenuState(private val main: MainGame, content: InGameState.GameContent
         val input = container.input
         mousePos.set(input.mouseX, input.mouseY)
 
+        credits?.let { rolling ->
+            rolling.update(delta)
+            if (rolling.isFinished(container))
+                credits = null
+            hoveredItem = null
+            creditsBackHovered = creditsBack.contains(mousePos.x, mousePos.y)
+            return
+        }
+
         if (ui.isWindowOpen) {
             hoveredItem = null
             ui.updateUI(mousePos.x, mousePos.y, shipOffset)
@@ -166,6 +204,14 @@ class MainMenuState(private val main: MainGame, content: InGameState.GameContent
 
         // Just the backdrop and scenery: no flares, pulses or lightning
         backdrop.renderBackground(container, g)
+
+        // The credits rolling, over just the stars, with Back in the
+        // bottom-left corner
+        credits?.let { rolling ->
+            rolling.render(container)
+            drawCreditsBack(container)
+            return
+        }
 
         // The ship a bit left of the middle, out of the way of the menu
         val hullCentreX = ship.hullOffset.x + ship.hullImage.width / 2
@@ -226,6 +272,13 @@ class MainMenuState(private val main: MainGame, content: InGameState.GameContent
     }
 
     override fun mousePressed(button: Int, x: Int, y: Int) {
+        // The credits' Back button, back to the menu
+        if (credits != null) {
+            if (button == Input.MOUSE_LEFT_BUTTON && creditsBack.contains(x, y))
+                credits = null
+            return
+        }
+
         if (ui.isWindowOpen) {
             ui.mouseClick(button, x, y, shipOffset)
             return
@@ -247,6 +300,13 @@ class MainMenuState(private val main: MainGame, content: InGameState.GameContent
     }
 
     override fun keyPressed(key: Int, c: Char) {
+        // Escape stops the credits
+        if (credits != null) {
+            if (key == Input.KEY_ESCAPE)
+                credits = null
+            return
+        }
+
         // Escape does nothing on the menu itself
         if (!ui.isWindowOpen)
             return
@@ -283,6 +343,29 @@ class MainMenuState(private val main: MainGame, content: InGameState.GameContent
 
     /** Open the achievements window, as Achievements does (and for the screenshots). */
     fun showAchievements() = ui.showMenuWindow(AchievementsWindow(scene) { ui.closeMenuWindow() })
+
+    /** Roll the credits, in place of the menu (see Credits). */
+    fun showCredits() {
+        credits = Credits(scene)
+    }
+
+    // The credits rolling, if they are
+    private var credits: Credits? = null
+
+    // Their Back button, in the bottom-left corner, as a menu item (see drawCreditsBack)
+    private val creditsBack = Item("xftl_button_back", true) { credits = null }
+    private var creditsBackHovered = false
+
+    private fun drawCreditsBack(container: GameContainer) {
+        val text = scene.translator[creditsBack.key]
+        val width = itemFont.getWidth(text)
+        val y = container.height - BOTTOM_MARGIN
+        val top = y - (itemFont.baselineToTop * itemFont.scale).toInt()
+        creditsBack.setBox(MARGIN - ITEM_PADDING, top - ITEM_PADDING, width + 2 * ITEM_PADDING, y - top + 2 * ITEM_PADDING)
+        val colour = if (creditsBackHovered) Constants.UI_BUTTON_HOVER else Colour.white
+        itemFont.drawString(MARGIN + SHADOW_OFFSET.f, y + SHADOW_OFFSET.f, text, SHADOW_COLOUR)
+        itemFont.drawString(MARGIN.f, y.f, text, colour)
+    }
 
     /**
      * Go to the hangar, showing the ship [shipName] (for the screenshots).

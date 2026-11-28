@@ -172,13 +172,17 @@ object ShipFamilyProcessor : ArgumentTypeProcessor {
     }
 }
 
-class EnumTypeProcessor(val type: Class<*>) : ArgumentTypeProcessor {
+/**
+ * An enum's constants, [constants], given rather than looked up from
+ * [type] (which the browser version can't do).
+ */
+class EnumTypeProcessor(val type: Class<*>, val constants: List<Enum<*>>) : ArgumentTypeProcessor {
     override fun validate(param: Parameter) {
         check(type.isAssignableFrom(param.type))
     }
 
     override fun process(value: String, console: DebugConsole): Any? {
-        val options = type.enumConstants.map { it as Enum<*> }
+        val options = constants
         val result = options.firstOrNull { it.name.equals(value, ignoreCase = true) }
 
         if (result == null) {
@@ -196,6 +200,6 @@ class EnumTypeProcessor(val type: Class<*>) : ArgumentTypeProcessor {
         if (previous is EnumCompleter && previous.owner == this)
             return previous
 
-        return EnumCompleter(debugConsole, this, type)
+        return EnumCompleter(debugConsole, this, constants)
     }
 }

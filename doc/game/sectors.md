@@ -254,7 +254,7 @@ blockade, so it's the first really dangerous sector.
   the hull. Plus Rebel and pirate fights, a store (and sometimes a pirate
   one), and the big ship fights.
 - **The hunter:** no Rebel fleet here (until the boss is beaten); the Devourer, a size 3 Lanius
-  hive-ship, hunts the player instead, a beacon every two jumps, bringing
+  hive-ship, hunts the player instead, a jump and a stop, bringing
   its nebula and asteroid field with it (`xftlHunter`, see
   [bosses.md](bosses.md)). The exit is an ordinary one.
 
@@ -311,7 +311,7 @@ the blockade.
   hull or slows the fleet down. Plus Rebel and pirate fights, a store half
   the time, and the big ship fights.
 - **The hunter:** no Rebel fleet here (until the boss is beaten); the Stormbreaker, CONCORD's size 3
-  hunter flagship, hunts the player instead, a beacon every jump, bringing
+  hunter flagship, hunts the player instead, two jumps and a stop, bringing
   its ion storm with it (`xftlHunter`, see [bosses.md](bosses.md)). The
   exit is an ordinary one.
 
@@ -333,7 +333,7 @@ waits at its edge to see whether the player comes out.
   sector. Plus Rebel and pirate fights, a pirate store half the time, and
   the big ship fights.
 - **The hunter:** no Rebel fleet here (until the boss is beaten); the Ossuary, CONCORD's size 3
-  salvage ark, hunts the player instead, a beacon every two jumps
+  salvage ark, hunts the player instead, three jumps and a stop
   (`xftlHunter`, see [bosses.md](bosses.md)). The exit is an ordinary one.
 
 ## Crystal Homeworlds

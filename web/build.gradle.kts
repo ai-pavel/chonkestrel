@@ -71,7 +71,11 @@ val webResourceList by tasks.registering {
     outputs.file(output)
     doLast {
         val names = resources.walkTopDown().filter { it.isFile }
-            .map { it.relativeTo(resources).invariantSeparatorsPath }.sorted()
+            .map { it.relativeTo(resources).invariantSeparatorsPath }.sorted() +
+                // (and the game's version and build date, which its build
+                // writes into its jar, for the corner of the screen, see
+                // BuildInfo: otherwise it says "vdev")
+                "xftl-build.properties"
         output.get().asFile.writeText(names.joinToString("\n") + "\n")
     }
 }

@@ -963,12 +963,22 @@ data class Room(val ship: Ship, val id: Int, val x: Int, val y: Int, val width: 
         // Pick a random slot, and spawn a fire in it (or fix the existing fire's health).
         // This seems to be why fire bombs sometimes only spawn one fire - they're both
         // spawned on the same tile in a 1/4 chance.
-        val slot = fires.indices.random()
+        // (not the closed-off cell of a medbay or clonebay, see canBurn)
+        val slot = fires.indices.filter { canBurn(it) }.randomOrNull() ?: return
 
         spawnFireAt(slot)
     }
 
+    /**
+     * Whether a fire can be in [slot]: anywhere but an obstructed cell (the
+     * closed-off corner of a medbay or clonebay, see [obstructions]), which
+     * no one can get into to put it out, as in vanilla.
+     */
+    fun canBurn(slot: Int): Boolean = slot !in obstructionSlots
+
     fun spawnFireAt(slot: Int) {
+        if (!canBurn(slot))
+            return
         val existingFire = fires[slot]
         if (existingFire != null) {
             existingFire.health = 1f
@@ -1009,6 +1019,10 @@ data class Room(val ship: Ship, val id: Int, val x: Int, val y: Int, val width: 
      * If there's a door in the way, [door] is set.
      */
     fun spreadFire(dt: Float, slot: Int, door: Door?) {
+        // (it doesn't spread into an obstructed cell)
+        if (!canBurn(slot))
+            return
+
         fireSpreadUpdated[slot] = true
 
         val speed = when {
@@ -1104,6 +1118,9 @@ data class Room(val ship: Ship, val id: Int, val x: Int, val y: Int, val width: 
 
         for (fireElem in elem.getChildren("fire")) {
             val slot = SaveUtil.getAttrInt(fireElem, "slot")
+            // (one saved in an obstructed cell, before they were kept out)
+            if (!canBurn(slot))
+                continue
             val fire = FireInstance(this, slot)
             fire.loadFromXML(fireElem)
             fires[slot] = fire
@@ -1111,6 +1128,8 @@ data class Room(val ship: Ship, val id: Int, val x: Int, val y: Int, val width: 
 
         for (spreadElem in elem.getChildren("fireSpread")) {
             val slot = SaveUtil.getAttrInt(spreadElem, "slot")
+            if (!canBurn(slot))
+                continue
             fireSpreadTimers[slot] = SaveUtil.getAttrFloat(spreadElem, "timer")
             fireSpreadUpdated[slot] = SaveUtil.getAttrBool(spreadElem, "updated")
         }

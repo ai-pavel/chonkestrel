@@ -66,6 +66,9 @@
     <text name="xftl_stats_augments">Augmentations</text>
     <text name="xftl_stats_won">Victoire</text>
     <text name="xftl_stats_destroyed">Vaisseau détruit</text>
+    <text name="xftl_stats_defeated_by">Vaincu par</text>
+    <text name="xftl_confirm_last_system">Ceci occupe la dernière place libre pour un système : vous ne pourrez plus acheter d'autre système ensuite. Acheter ?</text>
+    <text name="xftl_confirm_last_subsystem">Ceci occupe la dernière place libre pour un sous-système : vous ne pourrez plus acheter d'autre sous-système ensuite. Acheter ?</text>
     <text name="xftl_stats_crew_dead">Équipage tué</text>
     <text name="xftl_stats_lost">Défaite</text>
     <text name="xftl_mainmenu_exit">QUITTER</text>
@@ -144,6 +147,7 @@
     <text name="xftl_hotkeys_weapon6">Empl. arme 6</text>
     <text name="xftl_hotkeys_weapon7">Empl. arme 7</text>
     <text name="xftl_hotkeys_weapon8">Empl. arme 8</text>
+    <text name="xftl_hotkeys_weapon9">Empl. arme 9</text>
     <text name="xftl_hotkeys_console">Console de débogage</text>
     <text name="xftl_hotkeys_frame_step">Reprendre 10 ms</text>
     <text name="xftl_hotkeys_fast_forward">Avance rapide</text>

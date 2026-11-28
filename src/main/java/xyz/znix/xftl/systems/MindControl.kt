@@ -259,9 +259,11 @@ class MindControl(blueprint: SystemBlueprint) : MainSystem(blueprint) {
         if (suitableCrew.isEmpty())
             return
 
-        // Note we don't prefer countering mind control for our own
-        // crew over controlling enemy crew.
-        val crew = suitableCrew.random()
+        // Freeing one of our own crew, mind controlled by the other side,
+        // comes first, rather than taking over one of the boarders with
+        // them (vanilla picks among them all at random)
+        val countered = suitableCrew.filter { it.mindControlledBy.let { other -> other != null && other != this } }
+        val crew = countered.ifEmpty { suitableCrew }.random()
 
         // Countering mind control immediately puts both systems on cooldown
         val otherMC = crew.mindControlledBy

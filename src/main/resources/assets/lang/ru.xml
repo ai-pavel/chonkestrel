@@ -71,6 +71,9 @@
     <text name="xftl_stats_augments">Модули</text>
     <text name="xftl_stats_won">Победа</text>
     <text name="xftl_stats_destroyed">Корабль уничтожен</text>
+    <text name="xftl_stats_defeated_by">Кому проиграли</text>
+    <text name="xftl_confirm_last_system">Это последнее свободное место для системы на корабле: после него купить другую систему будет нельзя. Купить?</text>
+    <text name="xftl_confirm_last_subsystem">Это последнее свободное место для подсистемы на корабле: после него купить другую подсистему будет нельзя. Купить?</text>
     <text name="xftl_stats_crew_dead">Экипаж погиб</text>
     <text name="xftl_stats_lost">Поражение</text>
     <text name="xftl_mainmenu_exit">ВЫХОД</text>
@@ -157,6 +160,7 @@
     <text name="xftl_hotkeys_weapon6">Оружие в ячейке 6</text>
     <text name="xftl_hotkeys_weapon7">Оружие в ячейке 7</text>
     <text name="xftl_hotkeys_weapon8">Оружие в ячейке 8</text>
+    <text name="xftl_hotkeys_weapon9">Оружие в ячейке 9</text>
     <text name="xftl_hotkeys_console">Консоль отладки</text>
     <text name="xftl_hotkeys_frame_step">Снять паузу на 10 мс</text>
     <text name="xftl_hotkeys_fast_forward">Ускорение</text>

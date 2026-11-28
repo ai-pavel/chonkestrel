@@ -22,7 +22,7 @@ Left out, for now:
 - Weapons that are part of something else: the bosses' artillery, and the
   drones' guns.
 - Anything without a rarity, as a vanilla weapon always has one (even if
-  it's 0, as many of the enemies' weapons are, such as the Burst Laser II).
+  it's 0, as many of the enemies' weapons are, such as the Dual Shot Laser).
 
 ## Balance
 

@@ -139,7 +139,9 @@ class LootPool(private val bpManager: BlueprintManager, sector: SectorType?) {
      */
     fun <T> getManyRandom(
         type: Class<T>, rand: Random, limit: Int,
-        doubleChance: Float = WeaponSizes.LOOT_DOUBLE_CHANCE, tripleChance: Float = 0f, rareBias: Boolean = false
+        doubleChance: Float = WeaponSizes.LOOT_DOUBLE_CHANCE, tripleChance: Float = 0f, rareBias: Boolean = false,
+        // (only those it's true for, such as a store's augments the player can buy)
+        allowed: (T) -> Boolean = { true },
     ): List<T> {
         // The pool has several copies of the more common blueprints, so remove
         // the duplicates after shuffling it, so the same thing doesn't
@@ -152,7 +154,7 @@ class LootPool(private val bpManager: BlueprintManager, sector: SectorType?) {
                 Math.pow(rand.nextDouble(), 1.0 / weight)
             }
         }
-        val matching = ordered.take(limit).map {
+        val matching = ordered.filter(allowed).take(limit).map {
             when (it) {
                 is AbstractWeaponBlueprint -> type.cast(maybeDouble(it, rand, doubleChance, tripleChance))
                 is DroneBlueprint -> type.cast(maybeDoubleDrone(it, rand, doubleChance, tripleChance))

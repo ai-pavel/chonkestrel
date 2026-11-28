@@ -101,23 +101,24 @@ class SectorType(private val eventManager: EventManager, elem: Element) {
     /**
      * For a sector whose boss hunts the player across the map rather than
      * holding its exit (see HunterBoss), how many of the player's jumps it
-     * takes to make one of its own: an XFTL extension (`xftlHunter`). Its
-     * event is [finishEventName], its exit is an ordinary one, and there's
-     * no Rebel fleet behind it. Null for every other sector.
+     * jumps with in a row before it stops for one (and mends): an XFTL
+     * extension (`xftlHunter`). 1 is vanilla's flagship's pace, a jump and
+     * a stop. Its event is [finishEventName], its exit is an ordinary one,
+     * and there's no Rebel fleet behind it. Null for every other sector.
      */
-    val hunterPeriod: Int? = elem.getAttributeValue("xftlHunter")?.toInt()
+    val hunterJumps: Int? = elem.getAttributeValue("xftlHunter")?.toInt()
         ?.also { require(it >= 1) { "xftlHunter on sector $name must be at least 1: $it" } }
         ?.also { require(finishEventName != null) { "xftlHunter on sector $name needs an xftlFinishEvent" } }
 
     /**
      * True if this sector's boss ([finishEventName]) holds its exit, so the
      * player has to beat it to leave (see ColossalBoss): every sector with
-     * a boss that isn't a hunter ([hunterPeriod]).
+     * a boss that isn't a hunter ([hunterJumps]).
      */
-    val bossHoldsExit: Boolean get() = finishEventName != null && hunterPeriod == null
+    val bossHoldsExit: Boolean get() = finishEventName != null && hunterJumps == null
 
-    /** True if the Rebel fleet's behind the player in this sector: not where a hunter is ([hunterPeriod]). */
-    val hasFleet: Boolean get() = hunterPeriod == null
+    /** True if the Rebel fleet's behind the player in this sector: not where a hunter is ([hunterJumps]). */
+    val hasFleet: Boolean get() = hunterJumps == null
 
     /**
      * How many exit beacons this sector has: an XFTL extension (`xftlExits`),

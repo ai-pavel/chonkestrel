@@ -104,6 +104,36 @@ class StoreSizeTest {
         assertTrue(sawOne)
     }
 
+    @Test
+    fun testAnAugmentTheShipHasThatDoesntStackIsntOnSale() {
+        val kit = InGameTest(extraBlueprints = listOf(BLUEPRINT_XML))
+        val owned = kit.state.blueprintManager["TEST_STORE_AUG_1"] as xyz.znix.xftl.augments.AugmentBlueprint
+        kit.player.augments += owned
+        for (seed in 0 until 50) {
+            val store = StoreData()
+            store.generateRandomContents(kit.state, Random(seed))
+            assertTrue(store.augments.none { it == owned })
+        }
+    }
+
+    @Test
+    fun testTheresNoSystemsSectionWithNothingToBuy() {
+        // Once the ship has all the systems it has room for, a store has no
+        // (empty) systems section in place of something to buy
+        val kit = InGameTest(extraBlueprints = listOf(BLUEPRINT_XML))
+        val player = kit.player
+        // (nowhere for any more)
+        for (slot in player.systemSlots.toList())
+            if (!slot.isInstalled && slot.room.system == null)
+                slot.room.setSystem(slot)
+        player.updateAvailableSystems()
+        for (seed in 0 until 50) {
+            val store = StoreData()
+            store.generateRandomContents(kit.state, Random(seed))
+            assertTrue(StoreData.Section.SYSTEMS !in store.sections)
+        }
+    }
+
     companion object {
         // A ship with room for a drones system, and a common drone and a
         // rare one (only the common one comes free)

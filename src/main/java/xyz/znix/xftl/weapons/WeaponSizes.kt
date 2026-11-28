@@ -180,7 +180,7 @@ object WeaponSizes {
      * Whether the weapon with this blueprint element can be combined: it
      * has to be a vanilla weapon (not from Advanced Edition, which are left
      * for later), of a type that can be, with a rarity (even if it's 0, as
-     * many of the enemies' weapons are, such as the Burst Laser II), and
+     * many of the enemies' weapons are, such as the Dual Shot Laser), and
      * not an artillery, drone or boss weapon.
      */
     fun canCombine(elem: Element, isAdvancedEdition: Boolean): Boolean {

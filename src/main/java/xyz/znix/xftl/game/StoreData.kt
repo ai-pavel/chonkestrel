@@ -100,8 +100,14 @@ class StoreData {
         possibleSections += Section.DRONES
         possibleSections += Section.WEAPONS
 
+        // With no system the ship can still buy (once it's got all it has
+        // room for), there's no systems section, rather than an empty one
+        // in place of something to buy
+        val anySystems = game.blueprintManager.blueprints.values.filterIsInstance<SystemBlueprint>()
+            .any { it.rarity != 0 && canBuy(ship, it) }
+
         // On non-AE, systems don't spawn once you've got them all.
-        if (game.content.enableAdvancedEdition || numSystems < 11) {
+        if ((game.content.enableAdvancedEdition || numSystems < 11) && anySystems) {
             possibleSections += Section.SYSTEMS
         }
 
@@ -113,7 +119,7 @@ class StoreData {
             ship.type.shipSize > 1 -> ship.systemSlots.any { it.system.rarity != 0 && it.room.system == null }
             else -> numSystems < 11
         }
-        if (wantsSystems && rand.rollChance(50)) {
+        if (wantsSystems && anySystems && rand.rollChance(50)) {
             possibleSections.remove(Section.SYSTEMS)
             sections += Section.SYSTEMS
         }
@@ -145,7 +151,14 @@ class StoreData {
                 sector?.storeTripleChance ?: profile.tripleChance, profile.rareBias
             )
         }
-        augments += getForSection(game, rand, Section.AUGMENTS, AugmentBlueprint::class.java, profile)
+        // (not those the player can't buy: one they have that doesn't stack,
+        // or a Zoltan Shield once they have as many as stack)
+        if (sections.contains(Section.AUGMENTS)) {
+            augments += game.lootPool.getManyRandom(
+                AugmentBlueprint::class.java, rand, itemsPerSection, rareBias = profile.rareBias,
+                allowed = { canBuy(game.player, it) }
+            )
+        }
         addZoltanShield(game, rand, progress)
 
         // The crew for hire, with more of their skills learnt further into
@@ -177,17 +190,6 @@ class StoreData {
                 }.coerceAtMost(SkillLevel.MAX_LEVEL)
             )
         }
-    }
-
-    private fun <T> getForSection(
-        game: InGameState, rand: Random, section: Section, type: Class<T>, profile: StoreProfile
-    ): List<T?> {
-        // Return an empty list to reduce the savefile size
-        if (!sections.contains(section)) {
-            return emptyList()
-        }
-
-        return game.lootPool.getManyRandom(type, rand, itemsPerSection, rareBias = profile.rareBias)
     }
 
     /**
@@ -292,6 +294,19 @@ class StoreData {
         systems += (forcedSystems + possibleSystems.shuffled(rand)).take(numSystems)
 
         return systems
+    }
+
+    /**
+     * Whether [ship] can buy [augment]: it doesn't have it, unless it
+     * stacks (and, for a Zoltan Shield, not as many as stack).
+     */
+    private fun canBuy(ship: Ship, augment: AugmentBlueprint): Boolean {
+        val owned = ship.augments.count { it == augment }
+        if (owned == 0)
+            return true
+        if (!augment.stackable)
+            return false
+        return augment.name != AugZoltanShield.NAME || owned < AugZoltanShield.MAX_STACKED
     }
 
     /**

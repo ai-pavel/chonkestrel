@@ -6,7 +6,6 @@ import xyz.znix.xftl.game.Achievement
 import xyz.znix.xftl.game.InGameState
 import xyz.znix.xftl.game.ShipFamily
 import xyz.znix.xftl.shipgen.EnemyShipSpec
-import java.lang.reflect.Parameter
 import kotlin.reflect.KClass
 
 /**
@@ -77,106 +76,27 @@ annotation class ParType(
 
 /**
  * Represents a class that adds console commands.
+ *
+ * Its commands are the [ConsoleCommand]-annotated methods in it, but they're
+ * not found by reflection while the game runs (the browser version can't do
+ * that): the build's tests write a table of them into the class, as
+ * [generatedCommands], from its annotations, and check it's up to date (see
+ * ConsoleCommandTableTest).
  */
 abstract class ConsoleCommandProvider(val console: DebugConsole) {
     open val ship: Ship get() = console.game.player
     open val game: InGameState get() = console.game
 
+    /** The commands, from [generatedCommands]. */
+    val commands: List<DebugConsole.Cmd> by lazy { generatedCommands() }
+
     /**
-     * A big list of commands, generated from the [ConsoleCommand]-annotated
-     * methods in this class.
+     * The table of commands, written by ConsoleCommandTableTest from the
+     * [ConsoleCommand]-annotated methods: don't write it by hand.
      */
-    val commands: List<DebugConsole.Cmd>
-
-    init {
-        commands = ArrayList()
-
-        val methods = javaClass.declaredMethods
-        for (method in methods) {
-            val cmdAnnotation = method.getAnnotation(ConsoleCommand::class.java) ?: continue
-            val helpString = method.getAnnotation(CmdHelp::class.java)?.help ?: "No help message provided."
-
-            val params = ArrayList<DebugConsole.CmdParameter>()
-            var isVarArg = false
-
-            for (param in method.parameters) {
-                // A vararg parameter must go last
-                if (isVarArg) {
-                    error("Found parameter name=${param.name} after vararg parameter for method $method")
-                }
-
-                if (param.isAnnotationPresent(CmdVarArg::class.java)) {
-                    isVarArg = true
-                    continue
-                }
-
-                val typeAnnotation = param.getAnnotation(ParType::class.java)
-
-                val type: ArgumentTypeProcessor
-
-                if (typeAnnotation != null) {
-                    type = getArgTypeInstance(typeAnnotation, param)
-                } else if (Blueprint::class.java.isAssignableFrom(param.type)) {
-                    @Suppress("UNCHECKED_CAST")
-                    type = BlueprintTypeProcessor(param.type as Class<out Blueprint>)
-                } else if (param.type.isEnum) {
-                    type = EnumTypeProcessor(param.type)
-                } else {
-                    type = when (param.type) {
-                        EnemyShipSpec::class.java -> EnemyShipSpecProcessor
-                        Achievement::class.java -> AchievementProcessor
-                        ShipFamily::class.java -> ShipFamilyProcessor
-                        String::class.java -> StringTypeProcessor
-                        Integer.TYPE -> IntTypeProcessor
-                        else -> error("Invalid parameter type ${param.type} for console command $method")
-                    }
-                }
-
-                type.validate(param)
-
-                // Note we use param.name, which isn't included in bytecode by default.
-                // For Java, pass -parameters to javac
-                // For Kotlin, set javaParameters
-                // We don't set this in the interests of file size, but
-                // we'll use it if it's available for mod convenience.
-                val nameAnnotation = param.getAnnotation(ParName::class.java)
-                val name = nameAnnotation?.name ?: param.name ?: "param${params.size}"
-
-                params.add(DebugConsole.CmdParameter(type, name))
-            }
-
-            // Allow private methods
-            method.isAccessible = true
-
-            val caller: (List<Any>) -> Unit = {
-                method.invoke(this, *it.toTypedArray())
-            }
-
-            val cmd = DebugConsole.Cmd(cmdAnnotation.name, params, isVarArg, caller, helpString)
-
-            commands.add(cmd)
-        }
-    }
+    protected abstract fun generatedCommands(): List<DebugConsole.Cmd>
 
     fun addLine(line: String) {
         console.addLine(line)
-    }
-
-    private fun getArgTypeInstance(typeAnnotation: ParType, parameter: Parameter): ArgumentTypeProcessor {
-        val type: Class<*> = typeAnnotation.type.java
-
-        val getInstance = type.methods.firstOrNull {
-            it.name == "getInstance" && it.parameters.contentEquals(arrayOf(Parameter::class.java))
-        }
-        if (getInstance != null) {
-            return getInstance.invoke(null, parameter) as ArgumentTypeProcessor
-        }
-
-        val instanceField = type.fields.firstOrNull { it.name == "INSTANCE" }
-        if (instanceField != null) {
-            return instanceField.get(null) as ArgumentTypeProcessor
-        }
-
-        error("Missing getInstance method or INSTANCE field for argument type processor: $type")
     }
 }

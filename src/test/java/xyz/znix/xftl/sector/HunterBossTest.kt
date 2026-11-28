@@ -43,7 +43,8 @@ class HunterBossTest {
 
     @Test
     fun itComesForThePlayerAJumpAtATime() {
-        val kit = createKit("""xftlHunter="1"""")
+        // (never stopping, to follow it all the way)
+        val kit = createKit("""xftlHunter="99"""")
         val sector = kit.sector
         val hunter = kit.hunter
         val start = sector.startBeacon
@@ -69,18 +70,24 @@ class HunterBossTest {
     }
 
     @Test
-    fun aSlowerOneJumpsEverySecondTurn() {
+    fun itJumpsSoManyTimesInARowThenStopsForOne() {
+        // Two jumps and a stop (the Gullet's pace; the Maw's is vanilla's
+        // flagship's, a jump and a stop; the Belly's three and a stop)
         val kit = createKit("""xftlHunter="2"""")
         val hunter = kit.hunter
-        val exit = kit.sector.finishBeacon
-        hunter.playerArrived(kit.sector.startBeacon)
+        val start = kit.sector.startBeacon
+        val beacons = ArrayList<Beacon>()
+        hunter.playerArrived(start)
+        repeat(6) {
+            beacons += hunter.beacon!!
+            hunter.advanceFleet()
+            hunter.playerArrived(start)
+        }
+        beacons += hunter.beacon!!
 
-        assertFalse(hunter.jumping)
-        hunter.advanceFleet()
-        assertEquals(exit, hunter.beacon)
-        assertTrue(hunter.jumping)
-        hunter.advanceFleet()
-        assertNotEquals(exit, hunter.beacon)
+        // It moves, moves, stays, moves, moves, stays
+        val moved = beacons.zipWithNext { a, b -> a != b }
+        assertEquals(listOf(true, true, false, true, true, false), moved.take(6))
     }
 
     @Test

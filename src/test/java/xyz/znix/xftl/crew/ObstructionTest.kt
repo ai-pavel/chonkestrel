@@ -13,6 +13,7 @@ import xyz.znix.xftl.testkit.addCrew
 /**
  * No one stands on a medbay's (or clonebay's) obstructed cell: not even
  * boarders, who teleport to the cell they stood on at home if it's free.
+ * Nor does fire get into it.
  */
 class ObstructionTest {
     @Test
@@ -40,7 +41,37 @@ class ObstructionTest {
         assertTrue(boarders.all { it.room.ship == kit.player })
     }
 
+    @Test
+    fun testFireStaysOutOfTheMedbaysObstructedCell() {
+        val kit = InGameTest(extraBlueprints = listOf(BLUEPRINT_XML), extraEvents = listOf(EVENT_XML),
+            extraAnimations = listOf(FIRE_XML), playerShip = "TEST_OBSTRUCTION_SHIP")
+        val medbay = kit.player.rooms[1]
+        val obstructed = medbay.pointToSlot(ConstPoint(1, 0))
+
+        // Not started there (by a beam, say), nor at random
+        medbay.spawnFireAt(obstructed)
+        assertEquals(null, medbay.fires[obstructed])
+        repeat(50) { medbay.spawnFire() }
+        assertEquals(null, medbay.fires[obstructed])
+        assertTrue(medbay.fires.indices.filter { it != obstructed }.all { medbay.fires[it] != null })
+
+        // Nor spread into from the cells next to it, burning for a while
+        repeat(600) {
+            medbay.oxygen = 1f
+            kit.state.updateGameState(0.1f)
+            assertEquals(null, medbay.fires[obstructed])
+        }
+    }
+
     companion object {
+        // The fire's animation
+        @Language("XML")
+        private const val FIRE_XML = """
+<FTL>
+    <anim name="fire_large"><sheet>dummy_sheet</sheet><desc length="1" x="0" y="0"/><time>1</time></anim>
+</FTL>
+"""
+
         @Language("XML")
         private const val BLUEPRINT_XML = """
 <FTL>

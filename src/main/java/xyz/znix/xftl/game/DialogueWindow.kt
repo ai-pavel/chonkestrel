@@ -300,6 +300,7 @@ class DialogueWindow private constructor(val game: InGameState, val playerShip: 
                 val textTop = textY + (boxSize.y - FONT_HEIGHT) / 2
                 val lineY = textTop + FONT_HEIGHT
                 val textEndY = drawText(lineY, text, colour, rebuildBBs, maxTextX)
+                val boxBottom: Int
 
                 if (textEndY == lineY) {
                     // The event is only one line long, draw the resource
@@ -307,6 +308,7 @@ class DialogueWindow private constructor(val game: InGameState, val playerShip: 
                     val boxX = textX + font.getWidth(text) + textResourceMargin
                     val boxPos = ConstPoint(boxX, textY)
                     drawResourceBox(g, option.choiceResources, boxPos, boxSize, colour)
+                    boxBottom = boxPos.y + boxSize.y
                 } else {
                     // The text was multiple lines long, draw the resource box
                     // on the right-mode side and centred on the text.
@@ -320,9 +322,16 @@ class DialogueWindow private constructor(val game: InGameState, val playerShip: 
                     val centreY = firstLineTop + textHeight / 2 - boxSize.y / 2
                     val boxPos = ConstPoint(maxBoxX, centreY)
                     drawResourceBox(g, option.choiceResources, boxPos, boxSize, colour)
+                    boxBottom = boxPos.y + boxSize.y
                 }
 
-                textY = max(textEndY + TEXT_OPTION_BOTTOM_MARGIN, boxSize.y + RESOURCE_BOTTOM_MARGIN)
+                // The next option goes under the text, or under the box if
+                // that's lower (a tall one, with a crewmember to hire, say):
+                // its bottom on the screen, not just its height, or it
+                // would be drawn over the next option. (Its height ends with
+                // a row's gap, so a one-row box, as most are, keeps vanilla's
+                // spacing, set by the text.)
+                textY = max(textEndY + TEXT_OPTION_BOTTOM_MARGIN, boxBottom - ROW_GAP + RESOURCE_BOTTOM_MARGIN)
             } else {
                 textY += TEXT_OPTION_TOP_OFFSET
                 textY = drawText(textY, text, colour, rebuildBBs)

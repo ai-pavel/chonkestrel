@@ -99,6 +99,14 @@ data class GameRecord(
     val augments: List<String>,
     /** The crew names preset the game was played with (see CrewNameManager). */
     val namePreset: String = CrewNameManager.DEFAULT_PRESET,
+    /**
+     * For a game lost with the ship destroyed, the enemy ship it was
+     * fighting, by its name if it has one (a boss's, such as The
+     * Stormbreaker), or its class as the game showed it (Rebel Fighter):
+     * null if there wasn't one (a sun or asteroids, say), or for a record
+     * from before it was kept.
+     */
+    val defeatedBy: String? = null,
 ) {
     /**
      * A crewmember at the end of the game: their name, their race's
@@ -129,6 +137,7 @@ data class GameRecord(
         SaveUtil.addAttrInt(elem, "scrap", scrap)
         SaveUtil.addAttrInt(elem, "crewLost", crewLost)
         SaveUtil.addAttr(elem, "names", namePreset)
+        defeatedBy?.let { SaveUtil.addAttr(elem, "defeatedBy", it) }
         for (member in crew) {
             val crewElem = Element("crew")
             SaveUtil.addAttr(crewElem, "name", member.name)
@@ -204,6 +213,10 @@ data class GameRecord(
                 drones = player.droneSystems.flatMap { it.drones }.mapNotNull { it?.type?.name },
                 augments = player.augments.map { it.name },
                 namePreset = game.namePreset ?: CrewNameManager.DEFAULT_PRESET,
+                defeatedBy = if (outcome == GameOverWindow.Outcome.LOOSE_HULL) game.enemy?.let { enemy ->
+                    // (a boss by its name, the Stormbreaker, say; others by their class)
+                    (enemy.type.shipTitle ?: enemy.type.shipClass)?.let { translator[it] } ?: enemy.name
+                } else null,
             )
         }
 
@@ -359,6 +372,7 @@ data class GameRecord(
                 drones = elem.getChildren("drone").map { it.getAttributeValue("name") ?: "" },
                 augments = elem.getChildren("augment").map { it.getAttributeValue("name") ?: "" },
                 namePreset = elem.getAttributeValue("names") ?: CrewNameManager.DEFAULT_PRESET,
+                defeatedBy = elem.getAttributeValue("defeatedBy"),
             )
         } catch (e: IllegalArgumentException) {
             // (one from a later version, say, with an outcome this one doesn't know)

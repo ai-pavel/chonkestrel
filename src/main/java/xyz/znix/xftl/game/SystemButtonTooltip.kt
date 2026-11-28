@@ -35,7 +35,9 @@ class SystemButtonTooltip(val game: InGameState, val system: AbstractSystem) : D
                 }
 
                 val lines = ArrayList<String>()
-                lines += game.translator["tooltip_" + system.codename]
+                // (cloaking gives a bigger ship less evasion than it says)
+                val tooltip = game.translator["tooltip_" + system.codename]
+                lines += if (system is Cloaking) Cloaking.withEvasion(tooltip, game.player) else tooltip
                 lines += ""
                 lines += levelText
 

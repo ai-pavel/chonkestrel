@@ -119,10 +119,11 @@ class BossesTest {
     @Test
     fun theHazardousSectorsBossesHuntThePlayer() {
         // The Maw's, the Gullet's and the Belly's hunt the player, with no
-        // fleet behind them, the Stormbreaker the fastest; the Vigilance
-        // holds the blockade's three exits, with the fleet coming on faster
-        val periods = BOSSES.keys.map { map.sectorType(it)!!.hunterPeriod }
-        assertEquals(listOf(2, null, 1, 2), periods)
+        // fleet behind them: one, two and three jumps before a stop; the
+        // Vigilance holds the blockade's three exits, with the fleet coming
+        // on faster
+        val jumps = BOSSES.keys.map { map.sectorType(it)!!.hunterJumps }
+        assertEquals(listOf(1, null, 2, 3), jumps)
         val blockade = map.sectorType("XFTL_BLOCKADE")!!
         assertTrue(blockade.bossHoldsExit)
         assertTrue(blockade.hasFleet)

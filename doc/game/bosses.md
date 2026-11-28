@@ -111,18 +111,22 @@ giving up the boss's rewards.
 - **It sets out from the exit,** and jumps a beacon at a time towards the
   beacon the player was at, as the flagship does in the last stand, and
   drawn the same way on the map: circling its beacon, with the line it'll
-  jump along, wide when it's jumping with the player's next jump. The
-  Devourer and the Ossuary jump every second turn, the Stormbreaker (built
-  to follow its prey into the storm) every turn.
+  jump along, wide when it's jumping with the player's next jump. It
+  jumps with the player a few times in a row, then stops for a jump
+  (`xftlHunter`, `SectorType.hunterJumps`): the Devourer a jump and a
+  stop, as vanilla's flagship; the Stormbreaker (built to follow its prey
+  into the storm) two jumps and a stop; the Ossuary three. Its stops are
+  the player's chances to catch it up (as it always jumps to where the
+  player was, it'd otherwise be one step behind them whichever way they
+  went), or to get ahead.
 - **When it ends up where the player does, they fight.** The first time,
   its event is shown, in place of the beacon's own; after that, it's the
   same ship, as the player left it, which travels with it.
 - **It brings its environment with it:** the beacon it's at has the boss's
   own hazards (see the table below), whatever it had before, and gets them
   back once it's gone.
-- **It mends while it waits:** on each of the player's jumps it doesn't
-  jump itself, it repairs 10% of its hull and its systems. The Stormbreaker,
-  always on the move, never does.
+- **It mends when it stops:** on each of the player's jumps it doesn't
+  jump itself, it repairs 10% of its hull and its systems.
 - **Once beaten, it's gone,** and the rest of the sector is the player's
   to explore, but not at leisure. The sector calms down a little, as if
   the boss had made it what it was: half its hazardous beacons, picked at
@@ -395,7 +399,7 @@ should be the hardest fight of its sector, but not a wall:
   while it's fighting (`InGameState.isHeldByBoss`). Its ship moves to
   whichever exit the player comes to (`InGameState`'s arrival). Each jump
   away, it mends (`InGameState.advanceFleet`).
-- **Hunting:** a sector's `xftlHunter` (`SectorType.hunterPeriod`) makes its
+- **Hunting:** a sector's `xftlHunter` (`SectorType.hunterJumps`) makes its
   boss a `HunterBoss` (a `BossManager`, as the flagship is, drawn with the
   same `BossMapIcon`), set up in `GameMap.generateSector`. Its sector has
   no fleet (`SectorType.hasFleet`, and `Sector.hasFleet` until

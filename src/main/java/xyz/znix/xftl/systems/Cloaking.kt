@@ -199,6 +199,23 @@ class Cloaking(blueprint: SystemBlueprint) : MainSystem(blueprint) {
         const val COOLDOWN = 20f
         const val TIME_PER_POWER = 5f
 
+        /** The evasion cloaking gives a ship of vanilla's size (see Ship's evasion). */
+        const val VANILLA_EVASION = 60
+
+        /**
+         * [text], one of vanilla's that says cloaking gives
+         * [VANILLA_EVASION] evasion (the system's tooltip and description,
+         * in any language), with what it gives [ship] instead: less, for a
+         * bigger ship, as it doesn't hide it as well (half, for the
+         * Chonkestrel).
+         */
+        fun withEvasion(text: String, ship: xyz.znix.xftl.Ship): String {
+            val evasion = VANILLA_EVASION / ship.type.shipSize
+            if (evasion == VANILLA_EVASION)
+                return text
+            return text.replace(VANILLA_EVASION.toString(), evasion.toString())
+        }
+
         /**
          * Past vanilla's three bars, as far as the cloaking system can be
          * upgraded (the Chonkestrel mod lets it go to six, at a steep

@@ -10,7 +10,10 @@ make web    # Builds it (./gradlew :web:site) and serves it on http://localhost:
 
 The page asks for the player's `ftl.dat`, which it reads in the browser
 (it's never uploaded), loads the Chonkestrel mod, and starts the game full
-screen. It needs WebGL 2, and about 0.4 GB of memory.
+screen. It needs WebGL 2, and about 0.4 GB of memory. As the desktop
+version, it shows its version and build date in the bottom right corner,
+and, as a prototype, the frames a second in the bottom left
+(`xftl.show-fps`, set by `WebMain`).
 
 ## How it works
 
@@ -38,9 +41,13 @@ own code is compiled as it is:
 - **`DesktopOnlyStubs`:** a TeaVM compiler plugin that empties the
   methods the browser version never runs and that use parts of Java TeaVM
   hasn't got: the mods' XML cache and XSLT patches, zipped mods, the
-  `ftl.dat` picker, the debug console's reflection, WAV sounds and so on.
+  `ftl.dat` picker, WAV sounds and so on.
   A method added to the game that uses one of them (TeaVM says which when
   it fails to compile) needs adding there, or doing another way.
+- **The debug console** (the backtick key) works too: its commands aren't
+  found by reflection, which TeaVM can't do, but listed in a table in
+  `DebugCommands`, which `ConsoleCommandTableTest` writes from their
+  annotations (and fails if it's out of date).
 - **`GameResources`:** the game's resources TeaVM embeds, for
   `getResourceAsStream` (`ClassLoader.getResource`, a URL, doesn't work).
 

@@ -422,11 +422,24 @@ class StoreWindow(val game: InGameState, val ship: Ship, val store: StoreData, p
                         return systemSlot.isInstalled
                     }
 
-                // Buying a clonebay replaces the medbay, and the other way round
+                // Buying a clonebay replaces the medbay, and the other way
+                // round; and a system that takes the last place for one
+                // (main or subsystem) leaves no room for any other, so that's
+                // asked about too
                 override val confirmKey: String?
                     get() = when (systemSlot?.room?.system) {
                         is Medbay -> "confirm_buy_clonebay"
                         is Clonebay -> "confirm_buy_medbay"
+                        null -> when {
+                            isSubSystem == true && ship.subSystems.size == ship.maxSubSystems - 1 ->
+                                "xftl_confirm_last_subsystem"
+
+                            isSubSystem != true && ship.mainSystems.size == ship.maxMainSystems - 1 ->
+                                "xftl_confirm_last_system"
+
+                            else -> null
+                        }
+
                         else -> null
                     }
 

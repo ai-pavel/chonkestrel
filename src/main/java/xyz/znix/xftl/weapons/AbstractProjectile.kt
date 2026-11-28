@@ -298,12 +298,18 @@ abstract class AbstractProjectile(
      * The edges of a ship's space (left, top, right, bottom), past which a
      * projectile leaves it: the screen's edges (with a margin) in the
      * player's space, or vanilla FTL's 800 pixels from the ship otherwise,
-     * whichever is further.
+     * whichever is further. An enemy ship too big for that (the final
+     * boss's last phase is 980 pixels across) has its space reach a margin
+     * past its furthest room, or the shots at its rooms past 800 pixels
+     * would be gone before they got there.
      */
     private fun spaceBounds(space: Ship): List<Float> {
         val vanilla = VANILLA_SPACE_SIZE.toFloat()
-        if (space != space.sys.player)
-            return listOf(-vanilla, -vanilla, vanilla, vanilla)
+        if (space != space.sys.player) {
+            val right = max(vanilla, space.rooms.maxOf { it.offsetX + it.pixelWidth } + OFF_SCREEN_MARGIN.toFloat())
+            val bottom = max(vanilla, space.rooms.maxOf { it.offsetY + it.pixelHeight } + OFF_SCREEN_MARGIN.toFloat())
+            return listOf(-vanilla, -vanilla, right, bottom)
+        }
 
         val (left, top, right, bottom) = space.sys.playerSpaceScreen.map { it.toFloat() }
         return listOf(

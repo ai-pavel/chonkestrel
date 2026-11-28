@@ -143,10 +143,10 @@
     kind of nebula, asteroids, a sun or a pulsar, see xftlHazards and
     GameMap.addHazards), besides the start, stores, quests and the events
     marked xftlNoHazards. There's no Rebel fleet here: the Devourer hunts
-    the player instead, a beacon every two jumps (xftlHunter, see
-    HunterBoss).
+    the player instead, a jump and a stop, as vanilla's flagship (xftlHunter,
+    see HunterBoss).
 -->
-<sectorDescription name="XFTL_MAW" minSector="0" unique="true" xftlAlways="true" xftlSectors="5-8" xftlWeight="2" xftlHazards="true" xftlExtraFuel="1" xftlHunter="2">
+<sectorDescription name="XFTL_MAW" minSector="0" unique="true" xftlAlways="true" xftlSectors="5-8" xftlWeight="2" xftlHazards="true" xftlExtraFuel="1" xftlHunter="1">
 	<nameList>
 		<name id="sectorname_XFTL_MAW" short="sectorname_short_XFTL_MAW"/>
 	</nameList>
@@ -179,10 +179,10 @@
     Every beacon has two or three hazards at once, mostly three
     (xftlHazards="catastrophic"), besides the start, stores, quests and the
     events marked xftlNoHazards. There's no Rebel fleet here: the
-    Stormbreaker hunts the player instead, a beacon every jump (xftlHunter,
-    see HunterBoss).
+    Stormbreaker hunts the player instead, two jumps and a stop
+    (xftlHunter, see HunterBoss).
 -->
-<sectorDescription name="XFTL_GULLET" minSector="0" unique="true" xftlAlways="true" xftlAct="2" xftlSectors="9-12" xftlHazards="catastrophic" xftlExtraFuel="1" xftlHunter="1">
+<sectorDescription name="XFTL_GULLET" minSector="0" unique="true" xftlAlways="true" xftlAct="2" xftlSectors="9-12" xftlHazards="catastrophic" xftlExtraFuel="1" xftlHunter="2">
 	<nameList>
 		<name id="sectorname_XFTL_GULLET" short="sectorname_short_XFTL_GULLET"/>
 	</nameList>
@@ -212,10 +212,10 @@
     an asteroid belt and a nebula all collide, so most beacons have all four
     at once (xftlHazards="apocalyptic"), besides the start, stores, quests
     and the events marked xftlNoHazards. There's no Rebel fleet here: the
-    Ossuary hunts the player instead, a beacon every two jumps (xftlHunter,
+    Ossuary hunts the player instead, three jumps and a stop (xftlHunter,
     see HunterBoss).
 -->
-<sectorDescription name="XFTL_BELLY" minSector="0" unique="true" xftlAlways="true" xftlAct="2" xftlSectors="11-15" xftlHazards="apocalyptic" xftlExtraFuel="1" xftlHunter="2">
+<sectorDescription name="XFTL_BELLY" minSector="0" unique="true" xftlAlways="true" xftlAct="2" xftlSectors="11-15" xftlHazards="apocalyptic" xftlExtraFuel="1" xftlHunter="3">
 	<nameList>
 		<name id="sectorname_XFTL_BELLY" short="sectorname_short_XFTL_BELLY"/>
 	</nameList>

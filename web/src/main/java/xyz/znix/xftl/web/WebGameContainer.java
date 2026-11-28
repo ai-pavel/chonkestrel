@@ -152,6 +152,10 @@ public class WebGameContainer implements GameContainer {
 
     @Override
     public void exit() {
+        // Black first: the game's last frame stays on the canvas while it
+        // shuts down (its fonts and pictures already freed, so a window
+        // over it shows boxes for its text) and the saves are kept
+        blackOut();
         running = false;
         game.shutdown();
         // There's no window to close: back to the page's start, to pick
@@ -162,6 +166,10 @@ public class WebGameContainer implements GameContainer {
 
     @JSBody(script = "window.xftlSaves.whenSaved().then(() => window.location.reload());")
     private static native void reloadWhenSaved();
+
+    @JSBody(script = "document.getElementById('game').style.visibility = 'hidden';"
+            + " document.documentElement.style.background = '#000'; document.body.style.background = '#000';")
+    private static native void blackOut();
 
     @Override
     public void setCursor(@Nullable Cursor cursor) {

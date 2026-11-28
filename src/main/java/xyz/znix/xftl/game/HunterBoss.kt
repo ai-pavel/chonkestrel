@@ -15,17 +15,18 @@ import xyz.znix.xftl.sector.Sector
  * A sector boss that hunts the player across the map (see
  * doc/game/bosses.md), rather than holding its sector's exit: the Maw's,
  * the Gullet's and the Belly's (a sector's `xftlHunter`, see
- * [xyz.znix.xftl.sector.SectorType.hunterPeriod]). There's no Rebel fleet
+ * [xyz.znix.xftl.sector.SectorType.hunterJumps]). There's no Rebel fleet
  * in its sector; it's what the player has to keep ahead of.
  *
- * It sets out from the sector's exit, and every [period] of the player's
- * jumps, it jumps one beacon towards the beacon the player was at, drawn on
- * the map as the flagship is. If it ends up where the player does, they
+ * It sets out from the sector's exit, and jumps one beacon towards the
+ * beacon the player was at with each of the player's jumps, [jumps] in a
+ * row, then stops for one (as vanilla's flagship, at 1: a jump and a
+ * stop), drawn on the map as the flagship is. If it ends up where the player does, they
  * fight: the first time, its sector's boss event ([event]) is shown, as it
  * was at the exit; after that, it's the same ship, as the player left it
  * (its ship moves with it, from beacon to beacon). It brings its own
  * environment with it ([environment]), the one its beacon had at the exit,
- * and repairs on the jumps it doesn't move (see ColossalBoss.repairWhileAway).
+ * and repairs when it stops (see ColossalBoss.repairWhileAway).
  * Once beaten, it's gone from the map, half the hazardous beacons in its
  * sector have one hazard fewer (see [Beacon.hazardsEased]), as if it had
  * been what made the sector so dangerous, and the Rebel fleet takes up the
@@ -47,12 +48,13 @@ class HunterBoss private constructor(val sector: Sector, val game: InGameState) 
 
     /** True if it jumps (to [nextBeacon]) along with the player's next jump. */
     override val jumping: Boolean
-        get() = !defeated && nextBeacon != null && turnsWaited + 1 >= period
+        get() = !defeated && nextBeacon != null && jumpsInARow < jumps
 
-    private val period: Int get() = sector.type.hunterPeriod ?: 1
+    // How many jumps it makes in a row before stopping for one
+    private val jumps: Int get() = sector.type.hunterJumps ?: 1
 
-    // How many of the player's jumps it's waited through since its last
-    private var turnsWaited = 0
+    // How many jumps it's made in a row since it last stopped
+    private var jumpsInARow = 0
 
     // Whether the player's met it (so its ship's been built, and is at its
     // beacon), and whether it's been beaten since
@@ -106,7 +108,7 @@ class HunterBoss private constructor(val sector: Sector, val game: InGameState) 
     /**
      * Called as the player jumps away from the beacon they're at (before
      * they arrive at the next): it jumps to [nextBeacon], if it's its turn,
-     * and otherwise repairs. Once it's beaten, the fleet's there instead,
+     * and otherwise stops, and repairs. Once it's beaten, the fleet's there instead,
      * and this isn't called; in a game saved after beating it but before
      * that came in, the sector changes now, as it would have then (see
      * [aftermath]).
@@ -120,7 +122,8 @@ class HunterBoss private constructor(val sector: Sector, val game: InGameState) 
 
         val next = nextBeacon
         if (!jumping || next == null) {
-            turnsWaited++
+            // (a stop: the next jumps start over)
+            jumpsInARow = 0
             ship?.colossal?.repairWhileAway()
             return
         }
@@ -140,7 +143,7 @@ class HunterBoss private constructor(val sector: Sector, val game: InGameState) 
 
         realBeacon = next
         nextBeacon = null
-        turnsWaited = 0
+        jumpsInARow++
     }
 
     /**
@@ -204,13 +207,15 @@ class HunterBoss private constructor(val sector: Sector, val game: InGameState) 
     override fun saveToXML(elem: Element, refs: ObjectRefs) {
         SaveUtil.addAttrRef(elem, "beacon", refs, realBeacon)
         SaveUtil.addAttrRef(elem, "next", refs, nextBeacon)
-        SaveUtil.addAttrInt(elem, "turnsWaited", turnsWaited)
+        SaveUtil.addAttrInt(elem, "jumpsInARow", jumpsInARow)
         SaveUtil.addAttrBool(elem, "met", met)
         SaveUtil.addAttrBool(elem, "defeated", defeated)
     }
 
     override fun loadFromXML(elem: Element, refs: RefLoader) {
-        turnsWaited = SaveUtil.getAttrInt(elem, "turnsWaited")
+        // (an older save has how long it had waited instead: it starts its
+        // jumps over)
+        jumpsInARow = SaveUtil.getOptionalAttrInt(elem, "jumpsInARow") ?: 0
         met = SaveUtil.getAttrBool(elem, "met")
         defeated = SaveUtil.getAttrBool(elem, "defeated")
         SaveUtil.getAttrRef(elem, "beacon", refs, Beacon::class.java) {

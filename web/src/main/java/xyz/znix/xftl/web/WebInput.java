@@ -65,6 +65,24 @@ public class WebInput implements Input {
         window.addEventListener("mouseup", evt -> mouseUp((MouseEvent) evt));
         canvas.addEventListener("wheel", evt -> wheel((WheelEvent) evt));
         canvas.addEventListener("contextmenu", evt -> evt.preventDefault());
+        // The page losing the keyboard (another tab or window, a browser
+        // shortcut such as Ctrl+Tab) may swallow the release of a key held
+        // down: let go of them all, or one would stay held (Ctrl, say,
+        // turning autofire round for every weapon aimed)
+        window.addEventListener("blur", evt -> releaseAll());
+        window.getDocument().addEventListener("visibilitychange", evt -> releaseAll());
+    }
+
+    // Let go of every key and mouse button held down, telling the game
+    private void releaseAll() {
+        for (int key = 0; key < keysDown.length; key++) {
+            if (!keysDown[key])
+                continue;
+            keysDown[key] = false;
+            for (KeyListener listener : new ArrayList<>(keyListeners))
+                listener.keyReleased(key, (char) 0);
+        }
+        java.util.Arrays.fill(buttonsDown, false);
     }
 
     /** Pass on any mouse movement since the last frame (as LWJGLInput.update). */

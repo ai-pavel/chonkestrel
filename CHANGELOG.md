@@ -1,5 +1,89 @@
 # Changelog
 
+## 2026-11-28: version 0.9.1-alpha
+
+Thanks to u/dougmc on Reddit for reporting many of the bugs fixed here.
+
+### Changes
+
+- **No unbuyable augments in stores:** a store doesn't offer an augment
+  you have that doesn't stack (or a Zoltan Shield once you have six).
+- **Buying the last system asks first:** a system that takes the ship's
+  last free place for one (or the last for a subsystem) asks whether
+  you're sure, as no other can be bought after it.
+- **Credits:** the main menu's Credits roll up the screen over the stars,
+  as FTL's do: thanks to the players on Reddit who reported bugs and gave
+  feedback and support, and to the authors of FTL, XFTL and the open source
+  libraries it's made with. Back (in the bottom-left corner) or escape
+  stops them.
+- **The browser version's corner:** it shows its version and build date
+  in the bottom right, as the desktop version does (rather than "vdev"),
+  and the frames a second in the bottom left.
+- **The hunters' pace:** the Maw's, the Gullet's and the Belly's bosses
+  jump with you a few times in a row, then stop for a jump (and mend): the
+  Devourer a jump and a stop, as vanilla's flagship; the Stormbreaker two
+  jumps and a stop (it never stopped, and so could never be caught up
+  with, as it always jumps to where you were); the Ossuary three (it
+  jumped every second turn).
+- **Restart asks first:** the Escape menu's Restart asks whether you're
+  sure, as all progress will be lost (vanilla's question), and back to
+  the menu if not.
+- **Who destroyed you:** the statistics screen says, under a game lost
+  with the ship destroyed, which enemy ship did it, as "(Defeated by:
+  The Stormbreaker)" (games recorded before this don't say).
+- **The main menu's ship, calm:** the saved ship the main menu shows
+  leaves out what a fight left aboard: the enemy's boarders and boarding
+  drones (both kinds), the enemies you were mind controlling, and the
+  fires (they're all still there when you continue).
+- **Health in the crew's tooltips:** hovering over the crew and drones
+  you can see, your own as well as the enemy's, shows their names and
+  health: all of them under the mouse, as yours and an enemy share a cell
+  in a fight.
+
+### Fixes
+
+- **Shots at a big boss's far rooms:** the final boss's last phase is
+  980 pixels across, and shots at its rooms past 800 pixels (such as its
+  rightmost shields) vanished before they got there, once its shields were
+  down. A ship's space now reaches past its furthest room.
+- **No empty systems section in stores:** once the ship had all the
+  systems it has room for, half the stores still had a systems section,
+  empty, in place of something to buy (often the weapons).
+- **Aiming a beam doesn't select crew:** the click aiming a weapon also
+  started a crew selection box, and could change the crew selected.
+- **No keys stuck down in the browser version:** a key whose release the
+  page missed (switching tabs, a browser shortcut) stayed held: Ctrl, say,
+  turned autofire round for every weapon aimed.
+- **Cloaking's evasion as it is:** its tooltip and description said +60
+  evasion, but a bigger ship gets less (+30 for the Chonkestrel).
+- **The browser version's debug console:** the backtick key opened
+  nothing (and hid the corners' text), as the console's commands were
+  found by reflection, which the browser version can't do. They're listed
+  in a table now, written from their annotations by a test, which fails if
+  it's out of date (XFTL_UPDATE_CONSOLE_TABLE=1 writes it again).
+- **Quitting the browser version:** the page goes black straight away,
+  rather than showing the game's last frame for a moment, its windows'
+  text as boxes, as it shuts down.
+- **Event options with a tall rewards box:** an option whose box is
+  taller than a row (a crewmember to hire, with their portrait, say)
+  pushes the options under it down, rather than being drawn over them.
+- **The autofire 'A' clear of the 9:** a weapon on autofire's yellow
+  crosshairs (weapons 5-9) have their 'A' in the bottom left corner, as
+  the top left one, where it was, is where the 9 goes.
+- **The ninth weapon's hotkey and number:** the Rock ships' ninth weapon
+  has a hotkey, 9 by default (there were only eight), and its crosshairs
+  show its number, 9, as the others' do.
+- **Mind control frees your crew first:** mind controlling a room where
+  one of your crew is under the enemy's mind control frees them, rather
+  than (at random) taking over one of the boarders with them.
+- **Mind-controlled boarders fight first:** a boarder you mind control
+  turns on the others aboard before anything else, rather than going off
+  to repair (or man) your systems: repairing the shields came first, and
+  a hurt one went to the medbay.
+- **No fire in the medbay's closed-off corner:** fire no longer starts in
+  (or spreads into) the obstructed cell of a medbay or clonebay, where no
+  one could get in to put it out.
+
 ## 2026-11-25: version 0.9-alpha
 
 ### Features

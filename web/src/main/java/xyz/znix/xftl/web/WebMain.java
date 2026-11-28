@@ -37,6 +37,9 @@ public final class WebMain {
             out.write(data);
         }
         System.setProperty("xftl.datafile-path", FTL_DAT);
+        // The frames a second in the bottom-left corner, as a prototype's
+        // worth watching (see XftlDebug.showFps)
+        System.setProperty("xftl.show-fps", "1");
         // The game reads its own copy from now on: let the browser free the page's
         data = null;
         forget("ftlDat");

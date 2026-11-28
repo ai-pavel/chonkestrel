@@ -44,6 +44,30 @@ class GameRecordTest {
     }
 
     @Test
+    fun aDestroyedShipsRecordSaysWhoBeatIt() {
+        // The enemy ship it was fighting, by its class; and nothing for a
+        // record from before it was kept
+        val record = GameRecord.of(InGameTest().state, GameOverWindow.Outcome.LOOSE_HULL)
+            .copy(defeatedBy = "Rebel Fighter")
+        assertEquals(record, GameRecord.loadFromXML(record.saveToXML()))
+
+        val older = record.saveToXML().apply { removeAttribute("defeatedBy") }
+        assertEquals(null, GameRecord.loadFromXML(older)!!.defeatedBy)
+    }
+
+    @Test
+    fun aDestroyedShipsRecordNamesTheEnemy() {
+        val kit = InGameTest(extraBlueprints = listOf(ENEMY_XML), extraEvents = listOf(ENEMY_EVENT_XML))
+        kit.state.debugSpawnShip(kit.state.eventManager.getShip("TEST_RECORD_ENEMY"), Difficulty.NORMAL, 0, 1)
+        val record = GameRecord.of(kit.state, GameOverWindow.Outcome.LOOSE_HULL)
+        val ship = kit.state.enemy!!
+        assertEquals("Test Destroyer", record.defeatedBy)
+
+        // (not for a game lost another way)
+        assertEquals(null, GameRecord.of(kit.state, GameOverWindow.Outcome.LOOSE_CREW).defeatedBy)
+    }
+
+    @Test
     fun anOlderRecordsCrewHaveNoDronesSkill() {
         // A record from before the Drones skill has six levels for each
         // crewmember, in the order of the skills before it, which it's
@@ -89,5 +113,26 @@ class GameRecordTest {
         assertEquals(1_700_000_000_000L, loaded.startTime)
         assertEquals(4, loaded.shipsDestroyed)
         assertEquals(2, loaded.crewLost)
+    }
+
+    companion object {
+        private const val ENEMY_XML = """
+<FTL>
+    <shipBlueprint name="TEST_RECORD_ENEMY_SHIP" layout="test_ship" img="test_ship">
+        <class>Test Destroyer</class>
+        <health amount="30"/>
+        <maxPower amount="30"/>
+        <systemList>
+            <pilot power="1" max="1" room="1"/>
+        </systemList>
+    </shipBlueprint>
+</FTL>
+"""
+
+        private const val ENEMY_EVENT_XML = """
+<FTL>
+    <ship name="TEST_RECORD_ENEMY" blueprint="TEST_RECORD_ENEMY_SHIP"/>
+</FTL>
+"""
     }
 }

@@ -67,6 +67,9 @@
     <text name="xftl_stats_augments">Ausbauten</text>
     <text name="xftl_stats_won">Sieg</text>
     <text name="xftl_stats_destroyed">Schiff zerstört</text>
+    <text name="xftl_stats_defeated_by">Besiegt von</text>
+    <text name="xftl_confirm_last_system">Damit ist der letzte freie Platz für ein System belegt: danach kannst du kein weiteres System mehr kaufen. Kaufen?</text>
+    <text name="xftl_confirm_last_subsystem">Damit ist der letzte freie Platz für ein Subsystem belegt: danach kannst du kein weiteres Subsystem mehr kaufen. Kaufen?</text>
     <text name="xftl_stats_crew_dead">Crew getötet</text>
     <text name="xftl_stats_lost">Verloren</text>
     <text name="xftl_mainmenu_exit">ENDE</text>
@@ -145,6 +148,7 @@
     <text name="xftl_hotkeys_weapon6">Waffenplatz 6</text>
     <text name="xftl_hotkeys_weapon7">Waffenplatz 7</text>
     <text name="xftl_hotkeys_weapon8">Waffenplatz 8</text>
+    <text name="xftl_hotkeys_weapon9">Waffenplatz 9</text>
     <text name="xftl_hotkeys_console">Debug-Konsole</text>
     <text name="xftl_hotkeys_frame_step">10 ms weiterlaufen</text>
     <text name="xftl_hotkeys_fast_forward">Vorspulen</text>

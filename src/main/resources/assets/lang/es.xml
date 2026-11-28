@@ -66,6 +66,9 @@
     <text name="xftl_stats_augments">Aumentos</text>
     <text name="xftl_stats_won">Victoria</text>
     <text name="xftl_stats_destroyed">Nave destruida</text>
+    <text name="xftl_stats_defeated_by">Derrotada por</text>
+    <text name="xftl_confirm_last_system">Esto ocupa el último hueco libre para un sistema: después no podrás comprar ningún otro sistema. ¿Comprarlo?</text>
+    <text name="xftl_confirm_last_subsystem">Esto ocupa el último hueco libre para un subsistema: después no podrás comprar ningún otro subsistema. ¿Comprarlo?</text>
     <text name="xftl_stats_crew_dead">Tripulación muerta</text>
     <text name="xftl_stats_lost">Derrota</text>
     <text name="xftl_mainmenu_exit">SALIR</text>
@@ -144,6 +147,7 @@
     <text name="xftl_hotkeys_weapon6">Ranura de arma 6</text>
     <text name="xftl_hotkeys_weapon7">Ranura de arma 7</text>
     <text name="xftl_hotkeys_weapon8">Ranura de arma 8</text>
+    <text name="xftl_hotkeys_weapon9">Ranura de arma 9</text>
     <text name="xftl_hotkeys_console">Consola de depuración</text>
     <text name="xftl_hotkeys_frame_step">Reanudar durante 10 ms</text>
     <text name="xftl_hotkeys_fast_forward">Avance rápido</text>

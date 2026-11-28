@@ -82,6 +82,8 @@
         <hotkey id="weapon_slot_6" ui_name="xftl_hotkeys_weapon6" default_bind="6"/>
         <hotkey id="weapon_slot_7" ui_name="xftl_hotkeys_weapon7" default_bind="7"/>
         <hotkey id="weapon_slot_8" ui_name="xftl_hotkeys_weapon8" default_bind="8"/>
+        <!-- (the Rock ships have nine) -->
+        <hotkey id="weapon_slot_9" ui_name="xftl_hotkeys_weapon9" default_bind="9"/>
 
         <!--
             The drone hotkeys aren't implemented yet. Vanilla binds them to
