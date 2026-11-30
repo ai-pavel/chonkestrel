@@ -9,7 +9,8 @@ import xyz.znix.xftl.sys.GameContainer
  * The main menu's credits, as FTL's: the menu and the ship go, and the
  * credits roll up the screen over the stars, as at the end of a film,
  * until they're gone (or the player goes back, with the Back button in
- * the bottom-left corner or escape, see MainMenuState). Short, as it's a mod made for fun: first the players on
+ * the bottom-left corner or escape, see MainMenuState). Short, as it's a mod made for fun: first those
+ * who've added to its code, then the players on
  * Reddit the changelog thanks by name for their bug reports, then those
  * whose words are on the site, then the authors of FTL, of XFTL (which
  * this is a fork of) and of the open source libraries it's made with.
@@ -77,11 +78,21 @@ class Credits(scene: InGameState) {
          * language): each section's heading, and its lines.
          */
         val SECTIONS: List<Pair<String, List<String>>> = listOf(
-            "Bug reports" to listOf("u/ActivityFew2621", "u/dougmc"),
+            // Who's added to the game's code, by their Reddit names
+            "Contributors" to listOf("u/kpashka", "u/4MPW"),
+            // The two who reported the most bugs, by far, first
+            "Chief bug hunters" to listOf("u/ActivityFew2621", "u/dougmc"),
+            "Bug reports" to listOf(
+                "u/Acacias2001", "u/RighteousWraith", "u/CatacombOfYarn", "u/qaser7",
+                "u/Synergiance", "u/SquidFetus", "u/Tough-Elk541", "u/r000r",
+                "u/CrashWasntYourFault", "u/4MPW", "u/TipsyTophats", "u/trifortay123",
+                "u/Lybchikfreed", "u/Romaingator", "u/NinjadudEze",
+            ),
             "Feedback & support" to listOf(
                 "u/Worldly-Mud-2600", "u/MauriceDynasty", "u/TallBluejay824", "u/SilentStorm064",
                 "u/Dynamesmouse2", "u/MaddytheBunny", "u/KrimsunV", "u/wellthathappened43",
                 "u/engiewannabe", "u/dumb_avali", "u/lonewolfempire", "u/DiksteBeer",
+                "",
                 "and everyone on r/ftlgame who played it",
             ),
             "Subset Games" to listOf("Justin Ma", "Matthew Davis", "Music by Ben Prunty"),
@@ -90,7 +101,7 @@ class Credits(scene: InGameState) {
                 "Kotlin", "LWJGL", "Slick2D", "JOrbis", "JDOM", "Slipstream Mod Manager (Vhati)",
                 "Saxon-HE", "Jackson", "SLF4J", "TeaVM", "Roboto",
             ),
-            "Thanks for playing" to listOf(),
+            "Thanks for playing!" to listOf(),
         )
 
         // How fast they roll, in pixels a second
