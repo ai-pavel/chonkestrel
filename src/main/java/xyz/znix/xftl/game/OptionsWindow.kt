@@ -38,15 +38,18 @@ class OptionsWindow(val game: InGameState, val close: () -> Unit) : Window() {
         widgetTree.addButtonListener("back", this::escapePressed)
 
         val profile = game.mainGame.profile
-        addToggle("mapAllConnections", "xftl_options_map_all_connections", profile::mapShowAllConnections)
-        addToggle("mapFleetForecast", "xftl_options_map_fleet_forecast", profile::mapShowFleetForecast)
+        addToggle("mapAllConnections", profile::mapShowAllConnections)
+        addToggle("mapFleetForecast", profile::mapShowFleetForecast)
     }
 
-    private fun addToggle(id: String, textKey: String, setting: KMutableProperty0<Boolean>) {
+    private fun addToggle(id: String, setting: KMutableProperty0<Boolean>) {
+        val button = widgetTree.byId.getValue(id)
         val label = widgetTree.byId[id + "Label"] as Label
+        val text = widgetTree.byId.getValue(id + "Text")
+        text.position.y = button.position.y + (button.size.y - text.size.y) / 2
+
         fun updateLabel() {
-            val state = game.translator[if (setting.get()) "xftl_options_on" else "xftl_options_off"]
-            label.text = game.translator[textKey].replace("\\1", state)
+            label.text = game.translator[if (setting.get()) "xftl_options_on" else "xftl_options_off"]
         }
         updateLabel()
 
