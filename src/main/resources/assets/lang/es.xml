@@ -44,6 +44,11 @@
     <text name="xftl_language_title">IDIOMA</text>
     <text name="xftl_language_desc">El idioma de los textos del juego:</text>
     <text name="xftl_language_later">Durante una partida, el nuevo idioma se usará a partir de la próxima vez que vuelvas al menú principal o empieces una partida nueva.</text>
+    <!-- The options window's jump map toggles (see OptionsWindow) -->
+    <text name="xftl_options_map_all_connections">Mapa: todas las rutas</text>
+    <text name="xftl_options_map_fleet_forecast">Mapa: avance de la flota</text>
+    <text name="xftl_options_on">SÍ</text>
+    <text name="xftl_options_off">NO</text>
     <text name="xftl_mainmenu_statistics">ESTADÍSTICAS</text>
     <text name="xftl_escape_statistics">ESTADÍSTICAS</text>
     <text name="xftl_escape_achievements_button">LOGROS</text>

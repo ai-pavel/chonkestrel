@@ -4,8 +4,10 @@ import xyz.znix.xftl.f
 import xyz.znix.xftl.math.ConstPoint
 import xyz.znix.xftl.math.IPoint
 import xyz.znix.xftl.rendering.Graphics
+import xyz.znix.xftl.ui.Label
 import xyz.znix.xftl.ui.Slider
 import xyz.znix.xftl.ui.WidgetContainer
+import kotlin.reflect.KMutableProperty0
 
 class OptionsWindow(val game: InGameState, val close: () -> Unit) : Window() {
     private val widgetTree: WidgetContainer = game.uiLoader.load("options").mainWidget
@@ -34,6 +36,27 @@ class OptionsWindow(val game: InGameState, val close: () -> Unit) : Window() {
             game.shipUI.showLanguageWindow()
         }
         widgetTree.addButtonListener("back", this::escapePressed)
+
+        val profile = game.mainGame.profile
+        addToggle("mapAllConnections", profile::mapShowAllConnections)
+        addToggle("mapFleetForecast", profile::mapShowFleetForecast)
+    }
+
+    private fun addToggle(id: String, setting: KMutableProperty0<Boolean>) {
+        val button = widgetTree.byId.getValue(id)
+        val label = widgetTree.byId[id + "Label"] as Label
+        val text = widgetTree.byId.getValue(id + "Text")
+        text.position.y = button.position.y + (button.size.y - text.size.y) / 2
+
+        fun updateLabel() {
+            label.text = game.translator[if (setting.get()) "xftl_options_on" else "xftl_options_off"]
+        }
+        updateLabel()
+
+        widgetTree.addButtonListener(id) {
+            setting.set(!setting.get())
+            updateLabel()
+        }
     }
 
     override fun draw(g: Graphics) {
