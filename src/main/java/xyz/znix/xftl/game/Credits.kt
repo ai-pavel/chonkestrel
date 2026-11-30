@@ -85,8 +85,8 @@ class Credits(scene: InGameState) {
             "Bug reports" to listOf(
                 "u/Acacias2001", "u/RighteousWraith", "u/CatacombOfYarn", "u/qaser7",
                 "u/Synergiance", "u/SquidFetus", "u/Tough-Elk541", "u/r000r",
-                "u/CrashWasntYourFault", "u/4MPW", "u/TipsyTophats", "u/trifortay123",
-                "u/Lybchikfreed", "u/Romaingator", "u/NinjadudEze",
+                "u/CrashWasntYourFault", "u/TipsyTophats", "u/trifortay123", "u/Lybchikfreed",
+                "u/Romaingator", "u/NinjadudEze",
             ),
             "Feedback & support" to listOf(
                 "u/Worldly-Mud-2600", "u/MauriceDynasty", "u/TallBluejay824", "u/SilentStorm064",
