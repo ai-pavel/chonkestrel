@@ -1,3 +1,6 @@
+import java.net.URLEncoder
+import java.util.Properties
+
 // The browser version of the game (a prototype): TeaVM compiles the game's
 // JVM bytecode to JavaScript, with web versions of its platform layer in
 // place of the desktop's: WebGL 2 for LWJGL's OpenGL (org.lwjgl.opengl
@@ -118,7 +121,26 @@ val modZip by tasks.registering(Zip::class) {
 // The page to open: index.html, the compiled game and the mod, in
 // build/site (`make web` builds it and serves it on http://localhost:8000)
 val site by tasks.registering(Sync::class) {
-    from("src/main/webapp")
+    // The page says which version and build it is (as the game's corner
+    // does, from the same file, see BuildInfo), and asks for the game's
+    // script and the mod by it, so a browser holding on to an old build's
+    // can be seen to, and gets the new ones
+    val buildInfoFile = rootProject.layout.buildDirectory.file("generated/buildInfo/xftl-build.properties")
+    dependsOn(":buildInfo")
+    inputs.file(buildInfoFile)
+    from("src/main/webapp") {
+        filesMatching("index.html") {
+            filter { line ->
+                val info = Properties()
+                buildInfoFile.get().asFile.reader().use { info.load(it) }
+                val version = info.getProperty("version")
+                val date = info.getProperty("date")
+                line.replace("@XFTL_VERSION@", version)
+                    .replace("@XFTL_DATE@", date)
+                    .replace("@XFTL_BUILD@", URLEncoder.encode("$version-$date", "UTF-8"))
+            }
+        }
+    }
     from(modZip)
     // (the desktop version's font for the screens before the game)
     from(rootProject.file("src/main/resources/roboto-font/Roboto-Regular.ttf")) {

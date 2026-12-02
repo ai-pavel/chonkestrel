@@ -430,6 +430,7 @@ class ShipEditor(val state: SelectShipState, val ship: EditableShip) {
         }
     }
 
+    @Suppress("UNUSED_PARAMETER")
     fun mouseDragged(oldX: Int, oldY: Int, newX: Int, newY: Int) {
         updateMousePos(newX, newY)
 

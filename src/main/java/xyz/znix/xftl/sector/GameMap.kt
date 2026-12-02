@@ -9,6 +9,7 @@ import xyz.znix.xftl.game.HunterBoss
 import xyz.znix.xftl.game.InGameState
 import xyz.znix.xftl.game.InGameState.GameContent
 import xyz.znix.xftl.game.StoreProfile
+import xyz.znix.xftl.game.WildSpace
 import xyz.znix.xftl.mapChildrenText
 import xyz.znix.xftl.requireAttributeValue
 import xyz.znix.xftl.savegame.ISerialReferencable
@@ -447,14 +448,18 @@ class GameMap private constructor(df: Datafile, private val eventManager: EventM
 
     /**
      * The events a sector can have, for a player ship of the given size: some
-     * are only for big ships, one act, or some sectors.
+     * are only for big ships, one act, or some sectors, and the wild ones
+     * only up to the game's [WildSpace] level.
      */
-    fun eventsFor(sectorInfo: SectorInfo, playerShipSize: Int): List<SectorType.EventInfo> {
+    @JvmOverloads
+    fun eventsFor(
+        sectorInfo: SectorInfo, playerShipSize: Int, wildSpace: WildSpace = WildSpace.OFF
+    ): List<SectorType.EventInfo> {
         val act = actOf(sectorInfo.columnNumber)
         val sectorNumber = nominalSectorNumber(sectorInfo.columnNumber)
         return sectorInfo.type.events.filter {
             playerShipSize >= it.minShipSize && (it.act == null || it.act == act) &&
-                    (it.sectors == null || sectorNumber in it.sectors)
+                    (it.sectors == null || sectorNumber in it.sectors) && it.wild <= wildSpace.level
         }
     }
 
@@ -462,7 +467,7 @@ class GameMap private constructor(df: Datafile, private val eventManager: EventM
         val eventPool = ArrayList<Event>()
         // The events that don't get a hazardous sector's hazards
         val noHazardEvents: MutableSet<Event> = Collections.newSetFromMap(IdentityHashMap())
-        for (ev in eventsFor(sectorInfo, game.playerBlueprint.shipSize)) {
+        for (ev in eventsFor(sectorInfo, game.playerBlueprint.shipSize, game.wildSpace)) {
             // There's more beacons than in vanilla, so scale up the number
             // of events to fill them. Don't scale events that only appear
             // once, though, since they're usually special.

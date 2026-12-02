@@ -41,6 +41,9 @@
     <text name="xftl_display_title">PANTALLA</text>
     <text name="xftl_display_desc">La interfaz necesita al menos 1920x1080.</text>
     <text name="xftl_options_language">Cambiar idioma</text>
+    <text name="xftl_options_export_save">EXPORTAR PARTIDA</text>
+    <text name="xftl_options_import_save">IMPORTAR PARTIDA</text>
+    <text name="xftl_options_import_failed">Eso no es una partida guardada.</text>
     <text name="xftl_language_title">IDIOMA</text>
     <text name="xftl_language_desc">El idioma de los textos del juego:</text>
     <text name="xftl_language_later">Durante una partida, el nuevo idioma se usará a partir de la próxima vez que vuelvas al menú principal o empieces una partida nueva.</text>
@@ -57,6 +60,7 @@
     <text name="xftl_stats_started">Inicio</text>
     <text name="xftl_stats_duration">Duración</text>
     <text name="xftl_stats_difficulty">Dificultad</text>
+    <text name="xftl_stats_wild">Espacio salvaje</text>
     <text name="xftl_stats_names">Nombres</text>
     <text name="xftl_stats_sector">Sector</text>
     <text name="xftl_stats_beacons">Balizas exploradas</text>
@@ -88,6 +92,16 @@
     <text name="xftl_ach_out_of_reach">Ya no se puede conseguir en esta partida</text>
     <text name="xftl_ach_insane">Desbloqueado en LOCURA</text>
     <text name="xftl_new_game_names">NOMBRES</text>
+    <!-- Wild Space, in the new game window: how strange the events get (see WildSpace) -->
+    <text name="xftl_wild_title">ESPACIO SALVAJE</text>
+    <text name="xftl_wild_off">No</text>
+    <text name="xftl_wild_strange">Extraño</text>
+    <text name="xftl_wild_unhinged">Desquiciado</text>
+
+    <!-- A ship fighting on the player's side, in its window (see Opponent.ally) -->
+    <text name="xftl_relation_ally">Aliado</text>
+    <!-- After an event hires a mercenary for the next fight (see InGameState.hireMercenary) -->
+    <text name="xftl_mercenary_hired">Los mercenarios se unirán a ti en tu próximo combate.</text>
     <text name="xftl_insane_button">LOCURA</text>
     <text name="xftl_names_default">Predet.</text>
     <text name="xftl_names_random">Al azar</text>
@@ -153,6 +167,12 @@
     <text name="xftl_hotkeys_weapon7">Ranura de arma 7</text>
     <text name="xftl_hotkeys_weapon8">Ranura de arma 8</text>
     <text name="xftl_hotkeys_weapon9">Ranura de arma 9</text>
+    <text name="xftl_hotkeys_drone4">Ranura de dron 4</text>
+    <text name="xftl_hotkeys_drone5">Ranura de dron 5</text>
+    <text name="xftl_hotkeys_drone6">Ranura de dron 6</text>
+    <text name="xftl_hotkeys_drone7">Ranura de dron 7</text>
+    <text name="xftl_hotkeys_drone8">Ranura de dron 8</text>
+    <text name="xftl_hotkeys_drone9">Ranura de dron 9</text>
     <text name="xftl_hotkeys_console">Consola de depuración</text>
     <text name="xftl_hotkeys_frame_step">Reanudar durante 10 ms</text>
     <text name="xftl_hotkeys_fast_forward">Avance rápido</text>

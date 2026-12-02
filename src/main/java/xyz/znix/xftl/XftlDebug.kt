@@ -73,6 +73,14 @@ object XftlDebug {
         ?.takeIf { it.isNotBlank() }?.trim()?.lowercase() ?: "site"
 
     /**
+     * Only these of the set's screenshots, by name, if set (a comma-separated
+     * list, `XFTL_SCREENSHOTS_ONLY=new-game,upgrades`): to take a few again
+     * without the rest changing. They keep their numbers.
+     */
+    val screenshotsOnly: Set<String>? = System.getenv("XFTL_SCREENSHOTS_ONLY")
+        ?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()?.takeIf { it.isNotEmpty() }
+
+    /**
      * The directory to record the trailer into, if the video recorder is on.
      */
     val videoDirectory: String? = (System.getenv("XFTL_VIDEO") ?: System.getProperty("xftl.video"))
@@ -187,6 +195,15 @@ object XftlDebug {
     val bulwarkDemo: Boolean = isSet(System.getenv("XFTL_BULWARK_DEMO")) || isSet(System.getProperty("xftl.bulwark-demo"))
 
     /**
+     * The events viewer (XFTL_EVENTS_DEMO, or xftl.events-demo, set to an
+     * event list's name, such as XFTL_WILD_STRANGE): a new game that plays
+     * that list's events one after another, with every blue option open
+     * (see [xyz.znix.xftl.devutil.EventsDemo]). Null if it's off.
+     */
+    val eventsDemo: String? = (System.getenv("XFTL_EVENTS_DEMO") ?: System.getProperty("xftl.events-demo"))
+        ?.trim()?.takeIf { it.isNotEmpty() }
+
+    /**
      * XFTL_SHOW_FPS (or xftl.show-fps) shows the frames a second in the
      * bottom-left corner (see MainGame.renderFps), as debug mode does, in
      * any game.
@@ -204,10 +221,10 @@ object XftlDebug {
         (System.getenv("XFTL_FULL_FPS_UNFOCUSED") ?: System.getProperty("xftl.full-fps-unfocused"))
             ?.let { isSet(it) } ?: true
 
-    // The screenshots, videos, the automatic playtest and the bulwarks'
-    // demo always skip it
+    // The screenshots, videos, the automatic playtest, the bulwarks' demo
+    // and the events viewer always skip it
     val skipMenu: Boolean = isSet(System.getenv("XFTL_SKIP_MENU")) || isSet(System.getProperty("xftl.skip-menu")) ||
-            recording || autoplay || bulwarkDemo
+            recording || autoplay || bulwarkDemo || eventsDemo != null
 
     /**
      * XFTL_SHOW_HANGAR (or xftl.show-hangar) shows the hangar buttons in the

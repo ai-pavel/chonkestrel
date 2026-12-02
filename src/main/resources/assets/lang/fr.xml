@@ -41,6 +41,9 @@
     <text name="xftl_display_title">AFFICHAGE</text>
     <text name="xftl_display_desc">L'interface nécessite au moins 1920x1080.</text>
     <text name="xftl_options_language">Changer de langue</text>
+    <text name="xftl_options_export_save">EXPORTER LA PARTIE</text>
+    <text name="xftl_options_import_save">IMPORTER UNE PARTIE</text>
+    <text name="xftl_options_import_failed">Ce n'est pas une partie sauvegardée.</text>
     <text name="xftl_language_title">LANGUE</text>
     <text name="xftl_language_desc">La langue des textes du jeu :</text>
     <text name="xftl_language_later">En cours de partie, la nouvelle langue s'appliquera au prochain retour au menu principal ou à la prochaine partie.</text>
@@ -57,6 +60,7 @@
     <text name="xftl_stats_started">Début</text>
     <text name="xftl_stats_duration">Durée de jeu</text>
     <text name="xftl_stats_difficulty">Difficulté</text>
+    <text name="xftl_stats_wild">Espace sauvage</text>
     <text name="xftl_stats_names">Noms d'équipage</text>
     <text name="xftl_stats_sector">Secteur</text>
     <text name="xftl_stats_beacons">Balises explorées</text>
@@ -88,6 +92,16 @@
     <text name="xftl_ach_out_of_reach">Impossible à obtenir dans cette partie</text>
     <text name="xftl_ach_insane">Débloqué en mode DÉMENT</text>
     <text name="xftl_new_game_names">NOMS</text>
+    <!-- Wild Space, in the new game window: how strange the events get (see WildSpace) -->
+    <text name="xftl_wild_title">ESPACE SAUVAGE</text>
+    <text name="xftl_wild_off">Non</text>
+    <text name="xftl_wild_strange">Étrange</text>
+    <text name="xftl_wild_unhinged">Délirant</text>
+
+    <!-- A ship fighting on the player's side, in its window (see Opponent.ally) -->
+    <text name="xftl_relation_ally">Allié</text>
+    <!-- After an event hires a mercenary for the next fight (see InGameState.hireMercenary) -->
+    <text name="xftl_mercenary_hired">Les mercenaires vous rejoindront lors de votre prochain combat.</text>
     <text name="xftl_insane_button">DÉMENT</text>
     <text name="xftl_names_default">Par défaut</text>
     <text name="xftl_names_random">Aléatoire</text>
@@ -153,6 +167,12 @@
     <text name="xftl_hotkeys_weapon7">Empl. arme 7</text>
     <text name="xftl_hotkeys_weapon8">Empl. arme 8</text>
     <text name="xftl_hotkeys_weapon9">Empl. arme 9</text>
+    <text name="xftl_hotkeys_drone4">Empl. drone 4</text>
+    <text name="xftl_hotkeys_drone5">Empl. drone 5</text>
+    <text name="xftl_hotkeys_drone6">Empl. drone 6</text>
+    <text name="xftl_hotkeys_drone7">Empl. drone 7</text>
+    <text name="xftl_hotkeys_drone8">Empl. drone 8</text>
+    <text name="xftl_hotkeys_drone9">Empl. drone 9</text>
     <text name="xftl_hotkeys_console">Console de débogage</text>
     <text name="xftl_hotkeys_frame_step">Reprendre 10 ms</text>
     <text name="xftl_hotkeys_fast_forward">Avance rapide</text>

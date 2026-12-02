@@ -20,9 +20,11 @@ exactly as they were.
   python3 -m pip install pillow numpy scipy
   ```
 
-  The Makefile runs the art with the first of `python3`, `python3.13`,
-  `python3.12` and `python3.11` that has them (Homebrew's newest `python3`
-  may not), or `make PYTHON=/path/to/python3 ...`.
+  The Makefile runs the art with the first Python that has them:
+  `PYTHON` if it's set (`make PYTHON=/path/to/python3 ...`), then
+  `python3`, `python3.13`, `python3.12`, `python3.11` and Homebrew's
+  (`/opt/homebrew/bin/python3*`, which another `python3.11` on the `PATH`,
+  uv's say, may shadow). Homebrew's newest `python3` may not have them.
 
 ## 1. The art
 

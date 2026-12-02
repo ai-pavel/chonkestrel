@@ -9,6 +9,17 @@
 	<event load="XFTL_CIV_MEDICAL"/>
 	<event load="XFTL_CIV_ARCHIVIST"/>
 	<event load="XFTL_CIV_DESERTER"/>
+	<event load="XFTL_CIV_SELLSWORDS"/>
+</eventList>
+
+<!-- XFTL_MORE_CIVILIAN without the events whose blue options need what a ship
+     only has later on (see sector_data.xml.append): for sectors 1 to 5 -->
+<eventList name="XFTL_MORE_CIVILIAN_EARLY">
+	<event load="XFTL_CIV_FERRY"/>
+	<event load="XFTL_CIV_MEDICAL"/>
+	<event load="XFTL_CIV_ARCHIVIST"/>
+	<event load="XFTL_CIV_DESERTER"/>
+	<event load="XFTL_CIV_SELLSWORDS"/>
 </eventList>
 
 <textList name="XFTL_CIV_FERRY">
@@ -31,6 +42,14 @@
 	<choice>
 		<text id="event_XFTL_CIV_FERRY_c3_choice"/>
 		<event/>
+	</choice>
+	<choice req="FTL_BOOSTER" hidden="true">
+		<text id="event_XFTL_CIV_FERRY_c4_choice"/>
+		<event>
+			<text id="event_XFTL_CIV_FERRY_c4_text"/>
+			<crewMember amount="1" class="human"/>
+			<autoReward level="MED">standard</autoReward>
+		</event>
 	</choice>
 </event>
 <eventList name="XFTL_CIV_FERRY_FIX">
@@ -94,10 +113,7 @@
 	<text id="event_XFTL_CIV_MEDICAL_text"/>
 	<choice>
 		<text id="event_XFTL_CIV_MEDICAL_c1_choice"/>
-		<event>
-			<text id="event_XFTL_CIV_MEDICAL_c1_text"/>
-			<autoReward level="LOW">stuff</autoReward>
-		</event>
+		<event load="XFTL_CIV_MEDICAL_OUTCOME"/>
 	</choice>
 	<choice req="medbay" lvl="2" hidden="true">
 		<text id="event_XFTL_CIV_MEDICAL_c2_choice"/>
@@ -110,7 +126,29 @@
 		<text id="event_XFTL_CIV_MEDICAL_c3_choice"/>
 		<event/>
 	</choice>
+	<choice req="medbay" lvl="4" hidden="true">
+		<text id="event_XFTL_CIV_MEDICAL_c4_choice"/>
+		<event>
+			<text id="event_XFTL_CIV_MEDICAL_c4_text"/>
+			<crewMember amount="1" class="human" pilot="1"/>
+			<autoReward level="LOW">stuff</autoReward>
+		</event>
+	</choice>
 </event>
+<eventList name="XFTL_CIV_MEDICAL_OUTCOME">
+	<event>
+		<text id="event_XFTL_CIV_MEDICAL_c1_text"/>
+		<autoReward level="LOW">stuff</autoReward>
+	</event>
+	<event>
+		<text id="event_XFTL_CIV_MEDICAL_c1_text"/>
+		<autoReward level="LOW">stuff</autoReward>
+	</event>
+	<event>
+		<text id="event_XFTL_CIV_MEDICAL_OUTCOME_2_text"/>
+		<ship load="REBEL" hostile="true"/>
+	</event>
+</eventList>
 
 <event name="XFTL_CIV_ARCHIVIST">
 	<text id="event_XFTL_CIV_ARCHIVIST_text"/>
@@ -131,6 +169,14 @@
 	<choice>
 		<text id="event_XFTL_CIV_ARCHIVIST_c3_choice"/>
 		<event/>
+	</choice>
+	<choice req="xftl_ship_size" lvl="2" hidden="true">
+		<text id="event_XFTL_CIV_ARCHIVIST_c4_choice"/>
+		<event>
+			<text id="event_XFTL_CIV_ARCHIVIST_c4_text"/>
+			<reveal_map/>
+			<weapon name="RANDOM"/>
+		</event>
 	</choice>
 </event>
 
@@ -198,6 +244,21 @@
 		<text id="event_XFTL_CIV_DESERTER_c2_choice"/>
 		<event/>
 	</choice>
+	<choice req="teleporter" hidden="true">
+		<text id="event_XFTL_CIV_DESERTER_c3_choice"/>
+		<event>
+			<text id="event_XFTL_CIV_DESERTER_c3_text"/>
+			<crewMember amount="1" class="human" combat="1"/>
+		</event>
+	</choice>
+	<choice req="human" lvl="3" hidden="true">
+		<text id="event_XFTL_CIV_DESERTER_c4_choice"/>
+		<event>
+			<text id="event_XFTL_CIV_DESERTER_c4_text"/>
+			<crewMember amount="1" class="human" combat="1"/>
+			<autoReward level="LOW">standard</autoReward>
+		</event>
+	</choice>
 </event>
 <eventList name="XFTL_CIV_DESERTER_OUTCOME">
 	<event>
@@ -223,3 +284,54 @@
 		</mod:findLike>
 	</mod:findLike>
 </mod:findName>
+
+<!--
+    Mercenaries (see InGameState.hireMercenary): a ship hired for the next
+    fight, on the player's side, which leaves once it's over.
+-->
+<event name="XFTL_CIV_SELLSWORDS">
+	<text id="event_XFTL_CIV_SELLSWORDS_text"/>
+	<choice>
+		<text id="event_XFTL_CIV_SELLSWORDS_c1_choice"/>
+		<event>
+			<text id="event_XFTL_CIV_SELLSWORDS_c1_text"/>
+			<item_modify>
+				<item type="scrap" min="-30" max="-30"/>
+			</item_modify>
+			<xftlMercenary ship="MANTIS_FIGHT"/>
+			<!-- Paid in full: the guild remembers (XFTL_MANTIS_GUILD_HALL) -->
+			<xftlCounter name="XFTL_GUILD_FAVOUR"/>
+		</event>
+	</choice>
+	<choice>
+		<text id="event_XFTL_CIV_SELLSWORDS_c2_choice"/>
+		<event load="XFTL_CIV_SELLSWORDS_HAGGLE"/>
+	</choice>
+	<choice req="mantis" lvl="2" hidden="true">
+		<text id="event_XFTL_CIV_SELLSWORDS_c3_choice"/>
+		<event>
+			<text id="event_XFTL_CIV_SELLSWORDS_c3_text"/>
+			<xftlMercenary ship="MANTIS_FIGHT"/>
+		</event>
+	</choice>
+	<choice>
+		<text id="event_XFTL_CIV_SELLSWORDS_c4_choice"/>
+		<event/>
+	</choice>
+</event>
+<eventList name="XFTL_CIV_SELLSWORDS_HAGGLE">
+	<event>
+		<text id="event_XFTL_CIV_SELLSWORDS_HAGGLE_1_text"/>
+		<item_modify>
+			<item type="scrap" min="-20" max="-20"/>
+		</item_modify>
+		<xftlMercenary ship="MANTIS_FIGHT"/>
+	</event>
+	<event>
+		<text id="event_XFTL_CIV_SELLSWORDS_HAGGLE_2_text"/>
+	</event>
+	<event>
+		<text id="event_XFTL_CIV_SELLSWORDS_HAGGLE_3_text"/>
+		<ship load="MANTIS_FIGHT" hostile="true"/>
+	</event>
+</eventList>

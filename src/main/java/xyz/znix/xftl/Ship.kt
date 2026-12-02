@@ -1868,7 +1868,7 @@ class Ship(
      * already on their way still hit it, but harmlessly (see [damage]).
      */
     val isAtPeace: Boolean
-        get() = this != sys.player && sys.isShipPresent(this) && !sys.isEnemyOf(sys.player, this)
+        get() = this != sys.player && sys.isShipPresent(this) && !sys.isEnemyOf(sys.player, this) && !sys.isAlly(this)
 
     /**
      * Whether the last hit on the hull was a drone's shot (see
@@ -2806,14 +2806,15 @@ class Ship(
 
     /**
      * Whether the shots at this ship from [shooter] (if it's known) should
-     * miss, as the fight's over: if this is an enemy ship that's been beaten
-     * (surrendered, or its crew killed), or this is the player's and
-     * [shooter] is an enemy that's stopped fighting (made peace, or
-     * surrendered).
+     * miss, as the fight between them's over: they're no longer enemies (one
+     * of them surrendered, made peace or lost its crew, or an enemy wingman's
+     * turned to the player's side, see InGameState.turncoatAccepted, so the
+     * player's shots still on their way to it miss, as its old leader's
+     * hit). With no shooter known (a drone's shot, say), an enemy ship
+     * that's been beaten.
      */
     fun isOutOfTheFightWith(shooter: Ship?): Boolean = when {
-        !isPlayerShip -> sys.getEnemyOf(this) == null
-        shooter == null || shooter == this -> false
+        shooter == null || shooter == this -> !isPlayerShip && sys.getEnemyOf(this) == null
         else -> !sys.isEnemyOf(this, shooter)
     }
 

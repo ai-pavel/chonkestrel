@@ -29,8 +29,37 @@ import kotlin.random.Random
  *
  * It specifically does not handle crew - see [FriendlyCrewAI] for that.
  */
-class ShipAI(val ship: Ship, val player: Ship) {
+class ShipAI(val ship: Ship, private val playerShip: Ship) {
     private val fireAtChargeLevel = HashMap<AbstractWeaponInstance, Int>()
+
+    /**
+     * The ship it's fighting, which its weapons, drones, hacking and mind
+     * control go for (named for the player, which an enemy ship fights
+     * most of the time): an ally's is the player's enemy; an enemy ship's,
+     * the player, or now and then one of its allies (see [chooseTarget]).
+     */
+    val player: Ship get() = target
+
+    private var target: Ship = playerShip
+    private var retargetTime = 0f
+
+    // Pick [target] for this update; false if there's nobody to fight
+    private fun chooseTarget(dt: Float): Boolean {
+        val game = ship.sys
+        if (game.isAlly(ship)) {
+            target = game.getEnemyOf(ship) ?: return false
+            return true
+        }
+        // An enemy ship sticks with its choice a while, so its volleys
+        // aren't split every frame
+        retargetTime -= dt
+        val allies = game.getOpponentShips(ship).filter { it != playerShip && !it.isDead }
+        if (retargetTime > 0f && (target == playerShip || target in allies))
+            return true
+        retargetTime = RETARGET_TIME
+        target = if (allies.isNotEmpty() && Random.nextFloat() < ALLY_TARGET_CHANCE) allies.random() else playerShip
+        return true
+    }
 
     // A ship loaded from a save already has its shields in the state they
     // were saved in, so only a new ship gets them charged up
@@ -39,6 +68,10 @@ class ShipAI(val ship: Ship, val player: Ship) {
     fun update(dt: Float) {
         // If the ship is dying, don't do anything.
         if (ship.isDead)
+            return
+
+        // (an ally with no enemy left has nothing to do)
+        if (!chooseTarget(dt))
             return
 
         if (!hadFirstUpdate) {
@@ -153,7 +186,7 @@ class ShipAI(val ship: Ship, val player: Ship) {
     }
 
     private fun updateWeapons() {
-        for ((slot, hp) in ship.hardpoints.withIndex()) {
+        for (hp in ship.hardpoints) {
             val weapon = hp.weapon ?: continue
             if (!weapon.isPowered)
                 continue
@@ -345,6 +378,11 @@ class ShipAI(val ship: Ship, val player: Ship) {
     }
 
     companion object {
+        // How long an enemy ship keeps to the target it picked, and the
+        // chance it picks one of the player's allies rather than the player
+        private const val RETARGET_TIME = 10f
+        private const val ALLY_TARGET_CHANCE = 0.35f
+
         /**
          * The player's systems the enemies aim for first on insane (see
          * [keySystemTarget]), most valuable first: the shields, the weapons

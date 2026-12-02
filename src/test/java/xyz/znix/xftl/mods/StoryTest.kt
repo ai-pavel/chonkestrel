@@ -18,6 +18,7 @@ import xyz.znix.xftl.sector.EventList
 import xyz.znix.xftl.sector.GameMap
 import xyz.znix.xftl.sector.EventManager
 import xyz.znix.xftl.sector.IEvent
+import xyz.znix.xftl.sector.Sector
 import java.io.File
 import kotlin.random.Random
 
@@ -159,6 +160,14 @@ class StoryTest {
         // At the end, in place of the Federation base and the flagship, is
         // the Mainframe: a size 4 boss. Its first phase is the Mind
         assertEquals("XFTL_MAINFRAME", capital.type.finishEventName)
+        // in CONCORD's hangar (tools/capital_art.py), whose pictures are
+        // there for every column
+        assertEquals("img/stars/xftl_capital", capital.type.columnBackdrop)
+        // (indoors, so no nebulas, asteroids, suns or other hazards)
+        assertTrue(capital.type.indoors)
+        for (column in 0 until Sector.GRID_SIZE.x)
+            for (variant in 0 until capital.type.columnBackdropVariants)
+                assertTrue(File(MOD_DIR, "img/stars/xftl_capital_${column}_$variant.png").isFile)
         val first = reachable(events["XFTL_MAINFRAME"]).filterIsInstance<Event>().mapNotNull { it.loadShipName }.toSet()
         assertEquals(setOf("XFTL_MAINFRAME_MIND"), first)
         val mind = (events.getShip("XFTL_MAINFRAME_MIND").autoBlueprint.list().single() as LazyShipBlueprint).real
@@ -171,7 +180,7 @@ class StoryTest {
         assertEquals(4, firewalls.size)
         for (firewall in firewalls) {
             assertEquals(ColossalBoss.Kind.MAINFRAME, firewall.bossKind)
-            assertEquals(3, firewall.loadElem().getChild("systemList").getChildren("shields").size)
+            assertEquals(3, firewall.systems.count { it.systemName == "shields" })
         }
 
         // Its other two phases come from their own events, after the one
@@ -183,8 +192,8 @@ class StoryTest {
         for ((phase, expected) in phases) {
             val (shipName, kind) = expected
             val event = events[InGameState.MAINFRAME_PHASE_EVENT + phase]
-            val ships = reachable(event).filterIsInstance<Event>().mapNotNull { it.loadShipName }.toSet()
-            assertEquals(setOf(shipName), ships)
+            val loaded = reachable(event).filterIsInstance<Event>().mapNotNull { it.loadShipName }.toSet()
+            assertEquals(setOf(shipName), loaded)
             val blueprints = events.getShip(shipName).autoBlueprint.list().map { (it as LazyShipBlueprint).real }
             assertTrue(shipName, blueprints.all { it.bossKind == kind })
             assertEquals(phase, kind.mainframePhase)
@@ -207,7 +216,7 @@ class StoryTest {
             val shipName = blueprint.name
             assertEquals(shipName, ShipShape.TITAN, blueprint.shape)
             assertEquals(shipName, 4, blueprint.shipSize)
-            val races = blueprint.loadElem().getChildren("crewCount").map { it.getAttributeValue("class") }.toSet()
+            val races = blueprint.initialCrew.map { it.race }.toSet()
             assertEquals(shipName, setOf("human", "engi", "mantis", "rock", "energy", "slug", "crystal", "anaerobic"), races)
             assertEquals(shipName, 48, blueprint.initialCrew.sumOf { it.amount })
             val drones = blueprint.initialDrones
@@ -222,13 +231,13 @@ class StoryTest {
         // start empty (three drones to each of the others), and the drones
         // they build are all real
         val bays = (events.getShip("XFTL_MAINFRAME_BAYS").autoBlueprint.list().single() as LazyShipBlueprint).real
-        val bayDronesSystems = bays.loadElem().getChild("systemList").getChildren("drones").size
+        val bayDronesSystems = bays.systems.count { it.systemName == "drones" }
         assertEquals((bayDronesSystems - ColossalBoss.MAX_BAYS) * 3, bays.initialDrones.size)
         assertTrue(ColossalBoss.BAY_DRONES.all { blueprints.getOrNull(it) is DroneBlueprint })
 
         // The Mind has a mind control system for its Chorus pulses, and the
         // Zoltan Shield Bypass, so the player's super shield doesn't stop them
-        assertEquals(1, mind.loadElem().getChild("systemList").getChildren("mind").size)
+        assertEquals(1, mind.systems.count { it.systemName == "mind" })
         assertTrue("ZOLTAN_BYPASS" in mind.initialAugments)
     }
 

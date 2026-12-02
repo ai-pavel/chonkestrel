@@ -149,7 +149,25 @@ abstract class AbstractEnvironment(val game: InGameState, val beacon: Beacon) {
 
     open fun renderBackground(gc: GameContainer, g: Graphics) {
         renderBackdrop(gc, g)
+        renderColumnBackdrop(gc)
         renderScenery(gc, g)
+    }
+
+    /**
+     * The path of the sector's picture for this beacon's column, over its
+     * background, if it has them (see SectorType.columnBackdrop): the
+     * Silent Capital's hangar.
+     */
+    val columnBackdrop: String? by lazy {
+        val type = beacon.sectorOrNull?.info?.type ?: return@lazy null
+        val path = type.columnBackdrop ?: return@lazy null
+        val variant = Math.floorMod(beacon.environmentSeed, type.columnBackdropVariants)
+        "${path}_${beacon.gridPos.x}_$variant.png"
+    }
+
+    private fun renderColumnBackdrop(gc: GameContainer) {
+        val path = columnBackdrop ?: return
+        drawCoveringScreen(gc, game.getImg(path), pauseShade(game))
     }
 
     /**

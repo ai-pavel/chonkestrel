@@ -36,6 +36,7 @@ import xyz.znix.xftl.systems.*
 import xyz.znix.xftl.weapons.AbstractWeaponBlueprint
 import xyz.znix.xftl.weapons.AbstractWeaponInstance
 import xyz.znix.xftl.weapons.BeamBlueprint
+import xyz.znix.xftl.weapons.DroneBlueprint
 import xyz.znix.xftl.weapons.IRoomTargetingWeapon
 import xyz.znix.xftl.weapons.ShadowTargets
 import xyz.znix.xftl.weapons.WeaponSizes
@@ -612,6 +613,16 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
                 mouseY in crewPos.y..crewPos.y + crew.icon.height
     }
 
+    // Whether [rect] (a selection box) overlaps [crew]'s box in the crew list
+    private fun crewListBoxTouches(crew: AbstractCrew, rect: Rectangle): Boolean {
+        val index = game.playerCrew.indexOf(crew)
+        if (index < 0)
+            return false
+        val boxY = crewBaseY + index * crewBoxSpacing
+        return rect.x < crewX + CREW_BOX_WIDTH && crewX < rect.x + rect.width &&
+                rect.y < boxY + CREW_BOX_HEIGHT && boxY < rect.y + rect.height
+    }
+
     private fun crewListCrewAt(mouseX: Int, mouseY: Int): AbstractCrew? =
         game.playerCrew.withIndex().firstOrNull { (index, _) ->
             val boxY = crewBaseY + index * crewBoxSpacing
@@ -627,6 +638,54 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
 
             if (crew.room.ship == enemyShip)
                 crew.setTargetRoom(room)
+        }
+    }
+
+    // A drone's slot counting every drones system's, in order: what its
+    // hotkey is (VanillaHotkeys.DRONE_SLOTS)
+    private fun droneSlotIndex(drones: Drones, slot: Int): Int =
+        ship.droneSystems.takeWhile { it !== drones }.sumOf { it.drones.size } + slot
+
+    private fun droneTooltip(drone: DroneBlueprint, index: Int): ITooltipProvider {
+        val tr = game.translator
+        return AbstractWeaponInstance.WeaponButtonTooltip(game) {
+            val lines = ArrayList<String>()
+            lines += drone.translateTitle(game)
+            drone.desc?.let { lines += ""; lines += tr[it] }
+            lines += ""
+            VanillaHotkeys.DRONE_SLOTS.getOrNull(index)?.let { game.getButtonNameForHotkey(it, null) }
+                ?.let { lines += tr["hotkey"].replaceArg(it) }
+            lines += tr["rearrange"]
+            lines.joinToString("\n")
+        }
+    }
+
+    /**
+     * A drone slot's hotkey ([id], counting every drones system's slots, see
+     * droneSlotIndex): it turns the drone on, or with shift, off, as
+     * clicking it does.
+     */
+    fun droneHotkeyPressed(id: Int, shiftPressed: Boolean) {
+        if (pauseWindow != null || currentWindow != null) return
+
+        var index = id
+        for (drones in ship.droneSystems) {
+            if (index >= drones.drones.size) {
+                index -= drones.drones.size
+                continue
+            }
+            if (drones.isHackActive || drones.drones[index] == null)
+                return
+            val info = drones.drones[index]
+            val wasPowered = info?.instance?.isPowered ?: false
+            drones.setDronePower(index, !shiftPressed)
+            val nowPowered = info?.instance?.isPowered ?: false
+            when {
+                wasPowered && !nowPowered -> powerDownSound.play()
+                !wasPowered && nowPowered -> powerUpSound.play()
+                !wasPowered && !shiftPressed -> powerUpFailSound.play()
+            }
+            return
         }
     }
 
@@ -1200,7 +1259,9 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
                     override val isBeingHacked: Boolean get() = drones.isHackActive && info?.instance != null
                     override val droneCooldownProgress: Float?
                         get() = info?.cooldown?.let { it / AbstractDrone.DRONE_DESTROYED_COOLDOWN }
-                    override val tooltip: ITooltipProvider? get() = null // TODO
+                    // Its name and what it does, and its hotkey (see droneHotkeyPressed)
+                    override val tooltip: ITooltipProvider?
+                        get() = drone?.let { droneTooltip(it, droneSlotIndex(drones, i)) }
 
                     override fun click(button: Int) {
                         val wasPowered = info?.instance?.isPowered ?: false
@@ -2286,11 +2347,14 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
                                 mouseY in rowY until rowY + SKILL_ROW_HEIGHT
                     }
                     val lines = when (skill) {
-                        null -> listOf(
+                        // (and the key that selects them, if it's bound)
+                        null -> listOfNotNull(
                             game.translator["health_tooltip"]
                                 .replaceArg(crew.health.roundToInt())
                                 .replaceArg(crew.maxHealth.roundToInt(), 2),
-                            game.translator["hotkey"] // TODO
+                            VanillaHotkeys.SELECT_CREW.getOrNull(game.playerCrew.indexOf(crew))
+                                ?.let { game.getButtonNameForHotkey(it, null) }
+                                ?.let { game.translator["hotkey"].replaceArg(it) }
                         )
 
                         else -> skillTooltip(crew, skill)
@@ -2598,6 +2662,12 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
     }
 
     private fun eventDialogueClosed() {
+        // The game's over (the event, or skipping it in debug mode, won or
+        // lost it, see InGameState.debugSkipEvent): the game over screen
+        // stays, and nothing else that would follow the event comes
+        if (currentWindow is GameOverWindow)
+            return
+
         currentWindow = null
         game.eventDialogueClosed()
 
@@ -3121,9 +3191,11 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
 
             @Suppress("IfThenToElvis")
             val hovered = if (rect != null) {
-                // If we're in rectangle mode, check that it intersects the centre of the player's body
-                // TODO also check if the player is selecting the crew name box
-                rect.contains(crewPos.x + ROOM_SIZE / 2f, crewPos.y + ROOM_SIZE / 2f)
+                // If we're in rectangle mode, check that it intersects the
+                // centre of the crewmember's body, or their box in the crew
+                // list on the left (as vanilla's: drag over the names)
+                rect.contains(crewPos.x + ROOM_SIZE / 2f, crewPos.y + ROOM_SIZE / 2f) ||
+                        crewListBoxTouches(crew, rect)
             } else {
                 // Otherwise check the point overlaps the player
                 isCrewHovered(crew, mouseX, mouseY, crewPos)

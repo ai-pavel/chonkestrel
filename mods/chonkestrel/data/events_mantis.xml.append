@@ -7,6 +7,7 @@
 	<event load="XFTL_MANTIS_ARENA"/>
 	<event load="XFTL_MANTIS_HATCHERY"/>
 	<event load="XFTL_MANTIS_OUTCAST"/>
+	<event load="XFTL_MANTIS_GUILD_HALL"/>
 </eventList>
 
 <event name="XFTL_MANTIS_HUNT">
@@ -20,11 +21,29 @@
 	</choice>
 	<choice>
 		<text id="event_XFTL_MANTIS_HUNT_c2_choice"/>
+		<event load="XFTL_MANTIS_HUNT_OUTCOME"/>
+	</choice>
+	<choice req="mantis" lvl="2" hidden="true">
+		<text id="event_XFTL_MANTIS_HUNT_c3_choice"/>
 		<event>
-			<text id="event_XFTL_MANTIS_HUNT_c2_text"/>
+			<text id="event_XFTL_MANTIS_HUNT_c3_text"/>
+			<crewMember amount="1" class="human"/>
+			<autoReward level="MED">standard</autoReward>
 		</event>
 	</choice>
 </event>
+<eventList name="XFTL_MANTIS_HUNT_OUTCOME">
+	<event>
+		<text id="event_XFTL_MANTIS_HUNT_c2_text"/>
+	</event>
+	<event>
+		<text id="event_XFTL_MANTIS_HUNT_c2_text"/>
+	</event>
+	<event>
+		<text id="event_XFTL_MANTIS_HUNT_OUTCOME_2_text"/>
+		<ship load="MANTIS_FIGHT" hostile="true"/>
+	</event>
+</eventList>
 <ship name="XFTL_MANTIS_HUNTERS" auto_blueprint="SHIPS_MANTIS">
 	<destroyed>
 		<text id="ship_XFTL_MANTIS_HUNTERS_destroyed_text"/>
@@ -64,6 +83,14 @@
 			<ship load="MANTIS_FIGHT" hostile="true"/>
 		</event>
 	</choice>
+	<choice req="mantis" lvl="3" hidden="true">
+		<text id="event_XFTL_MANTIS_ARENA_c5_choice"/>
+		<event>
+			<text id="event_XFTL_MANTIS_ARENA_c5_text"/>
+			<crewMember amount="1" class="mantis"/>
+			<autoReward level="HIGH">standard</autoReward>
+		</event>
+	</choice>
 </event>
 <eventList name="XFTL_MANTIS_ARENA_OUTCOME">
 	<event>
@@ -93,6 +120,20 @@
 			<text id="event_XFTL_MANTIS_HATCHERY_c2_text"/>
 		</event>
 	</choice>
+	<choice req="cloaking" hidden="true">
+		<text id="event_XFTL_MANTIS_HATCHERY_c3_choice"/>
+		<event>
+			<text id="event_XFTL_MANTIS_HATCHERY_c3_text"/>
+			<autoReward level="LOW">stuff</autoReward>
+		</event>
+	</choice>
+	<choice req="LIFE_SCANNER" hidden="true">
+		<text id="event_XFTL_MANTIS_HATCHERY_c4_choice"/>
+		<event>
+			<text id="event_XFTL_MANTIS_HATCHERY_c4_text"/>
+			<autoReward level="MED">standard</autoReward>
+		</event>
+	</choice>
 </event>
 
 <event name="XFTL_MANTIS_OUTCAST">
@@ -104,6 +145,21 @@
 	<choice>
 		<text id="event_XFTL_MANTIS_OUTCAST_c2_choice"/>
 		<event/>
+	</choice>
+	<choice req="mantis" hidden="true">
+		<text id="event_XFTL_MANTIS_OUTCAST_c3_choice"/>
+		<event>
+			<text id="event_XFTL_MANTIS_OUTCAST_c3_text"/>
+			<crewMember amount="1" class="mantis"/>
+		</event>
+	</choice>
+	<choice req="mind" lvl="4" hidden="true">
+		<text id="event_XFTL_MANTIS_OUTCAST_c4_choice"/>
+		<event>
+			<text id="event_XFTL_MANTIS_OUTCAST_c4_text"/>
+			<crewMember amount="1" class="mantis"/>
+			<autoReward level="LOW">stuff</autoReward>
+		</event>
 	</choice>
 </event>
 <eventList name="XFTL_MANTIS_OUTCAST_OUTCOME">
@@ -118,6 +174,72 @@
 	<event>
 		<text id="event_XFTL_MANTIS_OUTCAST_OUTCOME_3_text"/>
 		<boarders min="1" max="1" class="mantis"/>
+		<ship load="MANTIS_FIGHT" hostile="true"/>
+	</event>
+</eventList>
+
+<!--
+    The Mantis mercenary guild's hall: a mercenary for hire (see
+    InGameState.hireMercenary), dearer than the sell-swords in the civilian
+    sectors (XFTL_CIV_SELLSWORDS), and free for a guild friend, who paid
+    those sell-swords in full (the XFTL_GUILD_FAVOUR counter).
+-->
+<event name="XFTL_MANTIS_GUILD_HALL">
+	<text id="event_XFTL_MANTIS_GUILD_HALL_text"/>
+	<choice>
+		<text id="event_XFTL_MANTIS_GUILD_HALL_c1_choice"/>
+		<event>
+			<text id="event_XFTL_MANTIS_GUILD_HALL_c1_text"/>
+			<item_modify>
+				<item type="scrap" min="-40" max="-40"/>
+			</item_modify>
+			<xftlMercenary ship="MANTIS_FIGHT"/>
+		</event>
+	</choice>
+	<choice>
+		<text id="event_XFTL_MANTIS_GUILD_HALL_c2_choice"/>
+		<event load="XFTL_MANTIS_GUILD_HALL_CONTRACT"/>
+	</choice>
+	<choice req="mantis" hidden="true">
+		<text id="event_XFTL_MANTIS_GUILD_HALL_c3_choice"/>
+		<event>
+			<text id="event_XFTL_MANTIS_GUILD_HALL_c3_text"/>
+			<item_modify>
+				<item type="scrap" min="-20" max="-20"/>
+			</item_modify>
+			<xftlMercenary ship="MANTIS_FIGHT"/>
+		</event>
+	</choice>
+	<choice req="xftl_ship_size" lvl="2" hidden="true">
+		<text id="event_XFTL_MANTIS_GUILD_HALL_c4_choice"/>
+		<event>
+			<text id="event_XFTL_MANTIS_GUILD_HALL_c4_text"/>
+			<autoReward level="MED">standard</autoReward>
+		</event>
+	</choice>
+	<choice req="xftl_counter:XFTL_GUILD_FAVOUR" hidden="true">
+		<text id="event_XFTL_MANTIS_GUILD_HALL_c5_choice"/>
+		<event>
+			<text id="event_XFTL_MANTIS_GUILD_HALL_c5_text"/>
+			<xftlMercenary ship="MANTIS_FIGHT"/>
+		</event>
+	</choice>
+	<choice>
+		<text id="event_XFTL_MANTIS_GUILD_HALL_c6_choice"/>
+		<event/>
+	</choice>
+</event>
+<eventList name="XFTL_MANTIS_GUILD_HALL_CONTRACT">
+	<event>
+		<text id="event_XFTL_MANTIS_GUILD_HALL_CONTRACT_1_text"/>
+		<ship load="PIRATE" hostile="true"/>
+	</event>
+	<event>
+		<text id="event_XFTL_MANTIS_GUILD_HALL_CONTRACT_2_text"/>
+		<autoReward level="LOW">standard</autoReward>
+	</event>
+	<event>
+		<text id="event_XFTL_MANTIS_GUILD_HALL_CONTRACT_3_text"/>
 		<ship load="MANTIS_FIGHT" hostile="true"/>
 	</event>
 </eventList>

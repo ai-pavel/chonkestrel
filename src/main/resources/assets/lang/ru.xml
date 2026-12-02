@@ -44,6 +44,9 @@
     <text name="xftl_display_title">НАСТРОЙКИ ЭКРАНА</text>
     <text name="xftl_display_desc">Интерфейсу нужно не меньше 1920x1080.</text>
     <text name="xftl_options_language">Сменить язык</text>
+    <text name="xftl_options_export_save">ЭКСПОРТ СЕЙВА</text>
+    <text name="xftl_options_import_save">ИМПОРТ СЕЙВА</text>
+    <text name="xftl_options_import_failed">Это не сохраненная игра.</text>
     <text name="xftl_language_title">ЯЗЫК</text>
     <text name="xftl_language_desc">Язык текста игры:</text>
     <text name="xftl_language_later">В начатой игре новый язык появится, когда вы вернетесь в главное меню или начнете новую игру.</text>
@@ -62,6 +65,7 @@
     <text name="xftl_stats_started">Начало</text>
     <text name="xftl_stats_duration">Длительность</text>
     <text name="xftl_stats_difficulty">Сложность</text>
+    <text name="xftl_stats_wild">Дикий космос</text>
     <text name="xftl_stats_names">Имена экипажа</text>
     <text name="xftl_stats_sector">Сектор</text>
     <text name="xftl_stats_beacons">Посещено маяков</text>
@@ -97,6 +101,16 @@
 
     <!-- New game -->
     <text name="xftl_new_game_names">ИМЕНА ЭКИПАЖА</text>
+    <!-- Wild Space, in the new game window: how strange the events get (see WildSpace) -->
+    <text name="xftl_wild_title">ДИКИЙ КОСМОС</text>
+    <text name="xftl_wild_off">Выкл</text>
+    <text name="xftl_wild_strange">Странный</text>
+    <text name="xftl_wild_unhinged">Безумный</text>
+
+    <!-- A ship fighting on the player's side, in its window (see Opponent.ally) -->
+    <text name="xftl_relation_ally">Союзник</text>
+    <!-- After an event hires a mercenary for the next fight (see InGameState.hireMercenary) -->
+    <text name="xftl_mercenary_hired">Наемники присоединятся к вам в следующем бою.</text>
     <text name="xftl_insane_button">БЕЗУМИЕ</text>
     <text name="xftl_names_default">Стандартные</text>
     <text name="xftl_names_random">Случайные</text>
@@ -166,6 +180,12 @@
     <text name="xftl_hotkeys_weapon7">Оружие в ячейке 7</text>
     <text name="xftl_hotkeys_weapon8">Оружие в ячейке 8</text>
     <text name="xftl_hotkeys_weapon9">Оружие в ячейке 9</text>
+    <text name="xftl_hotkeys_drone4">Дрон в ячейке 4</text>
+    <text name="xftl_hotkeys_drone5">Дрон в ячейке 5</text>
+    <text name="xftl_hotkeys_drone6">Дрон в ячейке 6</text>
+    <text name="xftl_hotkeys_drone7">Дрон в ячейке 7</text>
+    <text name="xftl_hotkeys_drone8">Дрон в ячейке 8</text>
+    <text name="xftl_hotkeys_drone9">Дрон в ячейке 9</text>
     <text name="xftl_hotkeys_console">Консоль отладки</text>
     <text name="xftl_hotkeys_frame_step">Снять паузу на 10 мс</text>
     <text name="xftl_hotkeys_fast_forward">Ускорение</text>

@@ -9,6 +9,14 @@
 	<event load="XFTL_ZOLTAN_PEACEKEEPERS"/>
 </eventList>
 
+<!-- XFTL_MORE_ZOLTAN without the events whose blue options need what a ship
+     only has later on (see sector_data.xml.append): for sectors 1 to 5 -->
+<eventList name="XFTL_MORE_ZOLTAN_EARLY">
+	<event load="XFTL_ZOLTAN_PILGRIMS"/>
+	<event load="XFTL_ZOLTAN_ENERGY_MARKET"/>
+	<event load="XFTL_ZOLTAN_PEACEKEEPERS"/>
+</eventList>
+
 <event name="XFTL_ZOLTAN_PILGRIMS">
 	<text id="event_XFTL_ZOLTAN_PILGRIMS_text"/>
 	<choice>
@@ -26,6 +34,14 @@
 		<event>
 			<text id="event_XFTL_ZOLTAN_PILGRIMS_c2_text"/>
 			<autoReward level="MED">stuff</autoReward>
+		</event>
+	</choice>
+	<choice req="energy" lvl="2" hidden="true">
+		<text id="event_XFTL_ZOLTAN_PILGRIMS_c4_choice"/>
+		<event>
+			<text id="event_XFTL_ZOLTAN_PILGRIMS_c4_text"/>
+			<autoReward level="MED">stuff</autoReward>
+			<crewMember amount="1" class="energy"/>
 		</event>
 	</choice>
 	<choice>
@@ -47,6 +63,13 @@
 		<event>
 			<text id="event_XFTL_ZOLTAN_TRIAL_c2_text"/>
 			<ship load="ZOLTAN_SHIP" hostile="true"/>
+		</event>
+	</choice>
+	<choice req="ENERGY_SHIELD" lvl="3" hidden="true">
+		<text id="event_XFTL_ZOLTAN_TRIAL_c3_choice"/>
+		<event>
+			<text id="event_XFTL_ZOLTAN_TRIAL_c3_text"/>
+			<autoReward level="MED">standard</autoReward>
 		</event>
 	</choice>
 </event>
@@ -86,6 +109,13 @@
 			<autoReward level="MED">scrap_only</autoReward>
 		</event>
 	</choice>
+	<choice req="battery" lvl="3" hidden="true">
+		<text id="event_XFTL_ZOLTAN_ENERGY_MARKET_c4_choice"/>
+		<event>
+			<text id="event_XFTL_ZOLTAN_ENERGY_MARKET_c4_text"/>
+			<upgrade amount="1" system="reactor"/>
+		</event>
+	</choice>
 	<choice>
 		<text id="event_XFTL_ZOLTAN_ENERGY_MARKET_c3_choice"/>
 		<event/>
@@ -104,6 +134,13 @@
 	<choice>
 		<text id="event_XFTL_ZOLTAN_PEACEKEEPERS_c2_choice"/>
 		<event/>
+	</choice>
+	<choice req="hacking" xftlCount="2" hidden="true">
+		<text id="event_XFTL_ZOLTAN_PEACEKEEPERS_c3_choice"/>
+		<event>
+			<text id="event_XFTL_ZOLTAN_PEACEKEEPERS_c3_text"/>
+			<autoReward level="MED">standard</autoReward>
+		</event>
 	</choice>
 </event>
 <ship name="XFTL_ZOLTAN_REBEL_INTRUDER" auto_blueprint="SHIPS_REBEL">

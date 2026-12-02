@@ -7,7 +7,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import xyz.znix.xftl.sector.Event
 import xyz.znix.xftl.LazyShipBlueprint
 import xyz.znix.xftl.Ship
 import xyz.znix.xftl.crew.AbstractCrew
@@ -309,7 +308,7 @@ class WingmanTest {
     }
 
     private fun acceptSurrender(kit: InGameTest) =
-        kit.state.loadEventShip(kit.state.eventManager["TEST_ACCEPT_SURRENDER"].resolve() as Event)
+        kit.state.loadEventShip(kit.state.eventManager["TEST_ACCEPT_SURRENDER"].resolve())
 
     @Test
     fun testAWingmansSurrenderIsForItself() {

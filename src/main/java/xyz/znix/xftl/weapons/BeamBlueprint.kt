@@ -587,6 +587,7 @@ class BeamBlueprint(xml: Element) : AbstractWeaponBlueprint(xml) {
             originPos += target.targetShip.shieldOrigin
         }
 
+        @Suppress("UNUSED_PARAMETER")
         fun fireFromDrone(drone: CombatDrone, target: SelectedTarget.BeamAim, duration: Float) {
             this.target = target
             fireDuration = duration
@@ -688,9 +689,13 @@ class BeamBlueprint(xml: Element) : AbstractWeaponBlueprint(xml) {
             SaveUtil.addTagBoolIfTrue(elem, "superShieldReady", superShieldReady)
             SaveUtil.addTagInt(elem, "superShieldCopies", superShieldCopies, 1)
 
-            if (target != null) {
+            // (not a ship that's gone since it started firing, such as an
+            // enemy that jumped away or an ally that left: it's not saved,
+            // so it couldn't be referred to, and the beam's done with it)
+            val target = target
+            if (target != null && refs.contains(target.targetShip)) {
                 val targetElem = Element("target")
-                target!!.saveToXML(targetElem, refs)
+                target.saveToXML(targetElem, refs)
                 elem.addContent(targetElem)
             }
 

@@ -625,6 +625,7 @@ data class Room(val ship: Ship, val id: Int, val x: Int, val y: Int, val width: 
         }
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun drawFireLight(g: Graphics) {
         if (fires.all { it == null } && breaches.all { it == null }) {
             fireLightTimer = 0f

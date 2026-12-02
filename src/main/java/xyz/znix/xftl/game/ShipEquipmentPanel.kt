@@ -38,6 +38,11 @@ class ShipEquipmentPanel(private val game: InGameState, val ship: Ship) {
     private val sellPriceFont = game.getFont("num_font")
     private val augmentFont = game.getFont("JustinFont12Bold")
 
+    // Smaller fonts for an augment's name too long for its box in the
+    // usual one (a translation's, such as Russian's "Восстанавливающий
+    // гель"), biggest first
+    private val augmentSmallerFonts = listOf(game.getFont("JustinFont11Bold"), game.getFont("JustinFont10"))
+
     private val sellSound = game.sounds.getSample("sell")
 
     private val buttons = ArrayList<Button>()
@@ -450,9 +455,15 @@ class ShipEquipmentPanel(private val game: InGameState, val ship: Ship) {
                 g.fillRect(pos.x + 3f, pos.y + 3f, size.x - 6f, size.y - 6f)
 
                 // Draw the name
+                // (its capitals are 12px tall, centred in the 40px box), in
+                // the biggest font it fits in, inside the border with a
+                // margin, or cut short in the smallest
                 val name = aug.translateTitle(game)
-                // (its capitals are 12px tall, centred in the 40px box)
-                augmentFont.drawStringCentred(pos.x.f, pos.y.f + 26f, size.x.f, name, Constants.AUGMENT_NAME_TEXT)
+                val room = size.x - 2 * AUGMENT_NAME_MARGIN
+                val font = (listOf(augmentFont) + augmentSmallerFonts).firstOrNull { it.getWidth(name) <= room }
+                    ?: augmentSmallerFonts.last()
+                val shown = if (font.getWidth(name) <= room) name else ShortNames.fit(name, font, room, 1)
+                font.drawStringCentred(pos.x.f, pos.y.f + 26f, size.x.f, shown, Constants.AUGMENT_NAME_TEXT)
             }
         }
         return button
@@ -830,6 +841,10 @@ class ShipEquipmentPanel(private val game: InGameState, val ship: Ship) {
         private const val OVERFLOW_TOP = 107
         private const val OVERFLOW_SPACING = 10
         private const val AUGMENT_BOX_WIDTH = 235
+
+        // The least gap between an augment's name and its box's sides (the
+        // border's 3px of it)
+        private const val AUGMENT_NAME_MARGIN = 8
         private const val OVERFLOW_CARGO_SPACING = 14
         private const val OVERFLOW_FRAME_PADDING = 16
 

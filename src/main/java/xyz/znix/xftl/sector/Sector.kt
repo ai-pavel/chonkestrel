@@ -229,9 +229,12 @@ class Sector {
         // (Its event's swapped for the nebula one later if it ends up in a
         // nebula cloud, see nebulaExit.)
         // In the last stand, these are the vanilla columns scaled to the
-        // size of the map.
+        // size of the map; or, where the sector has its own boss at the base
+        // (the Mainframe, see doc/game/mainframe.md), the last column, so
+        // the player crosses the whole sector to get there.
         val exitRange = when {
             !isLastStand -> LAST_TWO_COLUMNS
+            type.finishEventName != null -> LAST_COLUMN
             difficulty.atLeast(Difficulty.HARD) -> scaleVanillaColumns(3..4)
             else -> scaleVanillaColumns(2..3)
         }
@@ -933,6 +936,9 @@ class Sector {
          * The two right-most columns of the map, where the exit and flagship go.
          */
         val LAST_TWO_COLUMNS = (GRID_SIZE.x - 2) until GRID_SIZE.x
+
+        /** The right-most column of the map, where the Mainframe goes. */
+        val LAST_COLUMN = (GRID_SIZE.x - 1) until GRID_SIZE.x
 
         /**
          * Convert a range of columns on vanilla's 6-column map to the

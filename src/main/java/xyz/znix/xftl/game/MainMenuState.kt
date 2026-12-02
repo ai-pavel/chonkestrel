@@ -382,8 +382,8 @@ class MainMenuState(private val main: MainGame, content: InGameState.GameContent
      */
     private fun newGameClicked(hasSave: Boolean) {
         lateinit var setup: NewGameWindow
-        setup = NewGameWindow(scene, { difficulty, namePreset ->
-            val start = { main.startNewGameFromMenu(difficulty, namePreset) }
+        setup = NewGameWindow(scene, { difficulty, namePreset, wildSpace ->
+            val start = { main.startNewGameFromMenu(difficulty, namePreset, wildSpace) }
             if (hasSave) {
                 val message = scene.translator["xftl_confirm_overwrite_save"]
                 ui.showMenuWindow(ConfirmWindow(scene, message, start) { ui.showMenuWindow(setup) })

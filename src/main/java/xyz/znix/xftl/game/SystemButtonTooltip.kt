@@ -87,13 +87,21 @@ class SystemButtonTooltip(val game: InGameState, val system: AbstractSystem) : D
                     lines += "-" + game.translator["xftl_sensors_nebula"]
                 }
 
-                // TODO hacking
+                // An enemy's hacking drone at work on it
+                if (system.isHackActive) {
+                    lines += "-" + game.translator["hacked"]
+                }
 
+                // The keys that power it up and down, if they're bound
+                // (the medbay and clonebay share the medical ones)
                 if (system is MainSystem) {
-                    lines += ""
-                    // TODO inject hotkey strings
-                    lines += game.translator["add_power"]
-                    lines += game.translator["remove_power"]
+                    val id = "sys_power_" + if (system is Medbay || system is Clonebay) "medical" else system.codename
+                    val add = game.getButtonNameForHotkey(id, null)
+                    val remove = game.getButtonNameForHotkey(id + "_off", null)
+                    if (add != null || remove != null)
+                        lines += ""
+                    add?.let { lines += game.translator["add_power"].replaceArg(it) }
+                    remove?.let { lines += game.translator["remove_power"].replaceArg(it) }
                 }
 
                 return lines.joinToString("\n")

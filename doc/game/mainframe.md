@@ -33,10 +33,26 @@ A city of a sector: the Rebellion's capital worlds, where everyone joined
 the Chorus in one night. Nobody's fighting in the streets. Nobody's doing
 anything. The traffic control still works, and is very polite.
 
-**The map.** About 20 beacons, as a vanilla sector. The player arrives at
-the left, and the Mainframe is at the right, at vanilla's Federation base
-(the sector's finish event, as a boss holds a hazardous sector's exit),
-marked on the map from the start. There's no next sector button: the only way out is through it.
+**The map.** The player arrives at the left, and the Mainframe is in the
+map's last column (`Sector.LAST_COLUMN`, rather than vanilla's base's
+middle columns), at vanilla's Federation base (the sector's finish event,
+as a boss holds a hazardous sector's exit), marked on the map from the
+start: the whole sector to cross, about 8 to 9 jumps at the fewest.
+
+**The hangar.** The sector is CONCORD's gigafactory, and the player fights
+their way into it: over each beacon's background is the hangar, by the
+beacon's column (`xftlColumnBackdrop`, see `SectorType.columnBackdrop`).
+At the start it's a sliver at the right of the screen, its edge torn; a
+column further in, more of it, holed by missiles and torpedoes and cracked
+from the fighting, most of all near the way in; and at the Mainframe, all
+of it, whole. The pictures are made by `tools/capital_art.py`, two for each
+column. The texts say so: the sector's start (vanilla's `LAST_STAND_START`,
+rewritten) shows the hangar from outside, torn open where the Rebels'
+last fleet tried to get in, and some of the quiet beacons, sentries and
+patrols are in it (assembly arms laying down half-built hulls, a torpedo
+hole patched with its own torpedo boats' wrecks, the hum the crew start
+breathing in time with). The Mainframe's at its heart, where every
+assembly line runs to, and there isn't a scratch on anything. There's no next sector button: the only way out is through it.
 
 **The fleet** chases as in vanilla's Last Stand, at the usual speed, and
 takes two beacons a jump, as vanilla's does (but never the Mainframe's).
@@ -116,6 +132,33 @@ to four, weakens the Mainframe in turn (`ColossalBoss.relayCodes`):
 | 3 | The Firewall's super shield comes back 1.6 times as slowly (every 40 seconds, not 25) |
 | 4 | Each layer starts with a fifth of its hull gone |
 
+Once the player has all four, the relays are done with: no more codes,
+and no more relays (`<xftlInstead>` on their events, see
+`InGameState.insteadOf`). A hybrid sector's start says so instead of
+marking its relay (`XFTL_HYBRIDSEC_START_*_DONE`), and a relay the player
+comes across anyway is silent (`XFTL_HYBRIDSEC_RELAY_SILENT`).
+
+Each hybrid sector's relay is one of eight, one for each of the races the
+sector mixes (`XFTL_HYBRIDSEC_RELAY_<RACE>`, picked by
+`tools/hybrid_sectors.py`: the first race's in one sector, the second's in
+the next): an Engi relay can be talked round by Engi crew, a Mantis one is
+guarded by a fighting pit, and so on. Each has its own blue options for the
+codes, and a fight with its guard (`XFTL_HYBRIDSEC_RELAY_GUARD`) for anyone
+else.
+
+## Preparing for the Mainframe
+
+Each of the three campaign sectors of act 2 has a quest whose last step
+can weaken one of the Mainframe's phases for good, instead of a prize
+(its counter, `ColossalBoss.isWeakened`), as the hunting bosses' quests do
+(see [bosses.md](bosses.md)):
+
+| Sector | Quest | Counter | The phase |
+|---|---|---|---|
+| The Quiet | Ilo's hermitage (`XFTL_QUIET_HERMITAGE`) | `XFTL_QUIET_ILO` | The Mind's Chorus pulses last half as long |
+| The Anvil Yards | The prototype's wreck (`XFTL_ANVIL_PROTOTYPE_WRECK`) | `XFTL_ANVIL_PROTOTYPE` | The Splicing Bays start the fight broken |
+| The Federation Remnant | The courier's delivery (`XFTL_REMNANT_COURIER_DELIVERY`) | `XFTL_REMNANT_EVACUATION` | The Firewall's first shields system starts broken, so its super shield doesn't come back until it's repaired |
+
 The design below, four relays in the Mainframe's sector, is still to do.
 
 Four relays, at beacons spread around the map, away from the shortest way
@@ -159,12 +202,14 @@ bosses' are): inside, a dozen or more anti-personnel drones guarding its
 rooms, among them twin and triple bulwarks, and system repair drones; outside,
 defence drones and combat drones.
 
-**Three phases**, each a layer of it, one after another at the same
-beacon. When a phase is beaten, that layer breaks away, its hybrids jump
-away, the player's boarders come home, and there are **20 seconds** before
-the next starts (counting while the player's at its beacon, once the
-hybrids have gone): time to repair, or jump away. Coming back, the next
-phase is waiting. The station stays where it is.
+**Three phases**, each a layer of it, one after another. When a phase is
+beaten, that layer breaks away, its hybrids jump away, the player's
+boarders come home, and the Mainframe moves on to a beacon next to that
+one, picked at random (one the fleet hasn't taken, with no ship or store,
+if there's one like that; `InGameState.mainframeMovesTo`), which the map
+then marks as its: the next phase is waiting there, a jump away, and
+meets the player as they jump in. (If it had nowhere to go, the next
+phase would start at the same beacon after a break of **20 seconds**.)
 
 **Jumping away** is allowed, between phases or during one (if the FTL drive
 is charged). The Mainframe mends while the player's gone, as the hazardous

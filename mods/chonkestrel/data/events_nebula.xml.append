@@ -9,6 +9,13 @@
 	<event load="XFTL_NEBULA_HIDING_FLEET"/>
 </eventList>
 
+<!-- XFTL_MORE_NEBULA without the events whose blue options need what a ship
+     only has later on (see sector_data.xml.append): for sectors 1 to 5 -->
+<eventList name="XFTL_MORE_NEBULA_EARLY">
+	<event load="XFTL_NEBULA_COLLISION"/>
+	<event load="XFTL_NEBULA_HIDING_FLEET"/>
+</eventList>
+
 <event name="XFTL_NEBULA_SIGNAL">
 	<text id="event_XFTL_NEBULA_SIGNAL_text"/>
 	<environment type="nebula"/>
@@ -19,6 +26,13 @@
 	<choice>
 		<text id="event_XFTL_NEBULA_SIGNAL_c2_choice"/>
 		<event/>
+	</choice>
+	<choice req="ADV_SCANNERS" hidden="true">
+		<text id="event_XFTL_NEBULA_SIGNAL_c3_choice"/>
+		<event>
+			<text id="event_XFTL_NEBULA_SIGNAL_c3_text"/>
+			<autoReward level="MED">stuff</autoReward>
+		</event>
 	</choice>
 </event>
 <eventList name="XFTL_NEBULA_SIGNAL_OUTCOME">
@@ -50,6 +64,13 @@
 			<autoReward level="LOW">standard</autoReward>
 		</event>
 	</choice>
+	<choice req="xftl_ship_size" lvl="2" hidden="true">
+		<text id="event_XFTL_NEBULA_COLLISION_c3_choice"/>
+		<event>
+			<text id="event_XFTL_NEBULA_COLLISION_c3_text"/>
+			<autoReward level="MED">standard</autoReward>
+		</event>
+	</choice>
 </event>
 <eventList name="XFTL_NEBULA_COLLISION_OUTCOME">
 	<event>
@@ -78,6 +99,15 @@
 		<text id="event_XFTL_NEBULA_GAS_HARVEST_c2_choice"/>
 		<event/>
 	</choice>
+	<choice req="oxygen" lvl="4" hidden="true">
+		<text id="event_XFTL_NEBULA_GAS_HARVEST_c3_choice"/>
+		<event>
+			<text id="event_XFTL_NEBULA_GAS_HARVEST_c3_text"/>
+			<item_modify>
+				<item type="fuel" min="3" max="5"/>
+			</item_modify>
+		</event>
+	</choice>
 </event>
 
 <event name="XFTL_NEBULA_HIDING_FLEET">
@@ -97,6 +127,13 @@
 	<choice>
 		<text id="event_XFTL_NEBULA_HIDING_FLEET_c2_choice"/>
 		<event/>
+	</choice>
+	<choice req="xftl_ship_size" lvl="2" hidden="true">
+		<text id="event_XFTL_NEBULA_HIDING_FLEET_c3_choice"/>
+		<event>
+			<text id="event_XFTL_NEBULA_HIDING_FLEET_c3_text"/>
+			<crewMember amount="1"/>
+		</event>
 	</choice>
 </event>
 
@@ -135,10 +172,7 @@ XFTL'S OWN NEBULAS (see doc/game/nebulas.md)
 	<environment type="radiation"/>
 	<choice>
 		<text id="event_XFTL_RADIATION_ISOTOPES_c1_choice"/>
-		<event>
-			<text id="event_XFTL_RADIATION_ISOTOPES_c1_text"/>
-			<autoReward level="MED">scrap_only</autoReward>
-		</event>
+		<event load="XFTL_RADIATION_ISOTOPES_OUTCOME"/>
 	</choice>
 	<choice req="rock" hidden="true">
 		<text id="event_XFTL_RADIATION_ISOTOPES_c2_choice"/>
@@ -151,7 +185,32 @@ XFTL'S OWN NEBULAS (see doc/game/nebulas.md)
 		<text id="event_XFTL_RADIATION_ISOTOPES_c3_choice"/>
 		<event/>
 	</choice>
+	<choice req="rock" lvl="2" hidden="true">
+		<text id="event_XFTL_RADIATION_ISOTOPES_c4_choice"/>
+		<event>
+			<text id="event_XFTL_RADIATION_ISOTOPES_c4_text"/>
+			<autoReward level="HIGH">scrap_only</autoReward>
+			<item_modify>
+				<item type="fuel" min="2" max="2"/>
+			</item_modify>
+		</event>
+	</choice>
 </event>
+
+<eventList name="XFTL_RADIATION_ISOTOPES_OUTCOME">
+	<event>
+		<text id="event_XFTL_RADIATION_ISOTOPES_c1_text"/>
+		<autoReward level="MED">scrap_only</autoReward>
+	</event>
+	<event>
+		<text id="event_XFTL_RADIATION_ISOTOPES_c1_text"/>
+		<autoReward level="MED">scrap_only</autoReward>
+	</event>
+	<event>
+		<text id="event_XFTL_RADIATION_ISOTOPES_OUTCOME_2_text"/>
+		<damage amount="2" system="random"/>
+	</event>
+</eventList>
 
 <!-- Dark nebulas: sensors and drones don't work -->
 <eventList name="XFTL_DARK_NEBULA">
@@ -186,6 +245,14 @@ XFTL'S OWN NEBULAS (see doc/game/nebulas.md)
 	<choice>
 		<text id="event_XFTL_DARK_DERELICT_c2_choice"/>
 		<event/>
+	</choice>
+	<choice req="teleporter" xftlCount="2" hidden="true">
+		<text id="event_XFTL_DARK_DERELICT_c3_choice"/>
+		<event>
+			<text id="event_XFTL_DARK_DERELICT_c3_text"/>
+			<autoReward level="MED">stuff</autoReward>
+			<weapon name="RANDOM"/>
+		</event>
 	</choice>
 </event>
 <eventList name="XFTL_DARK_DERELICT_OUTCOME">
@@ -243,6 +310,13 @@ XFTL'S OWN NEBULAS (see doc/game/nebulas.md)
 			<autoReward level="LOW">stuff</autoReward>
 		</event>
 	</choice>
+	<choice req="sensors" xftlCount="2" hidden="true">
+		<text id="event_XFTL_MIRAGE_FLEET_c4_choice"/>
+		<event>
+			<text id="event_XFTL_MIRAGE_FLEET_c4_text"/>
+			<autoReward level="MED">stuff</autoReward>
+		</event>
+	</choice>
 </event>
 <eventList name="XFTL_MIRAGE_FLEET_OUTCOME">
 	<event>
@@ -264,6 +338,13 @@ XFTL'S OWN NEBULAS (see doc/game/nebulas.md)
 	<choice>
 		<text id="event_XFTL_MIRAGE_TRADER_c2_choice"/>
 		<event/>
+	</choice>
+	<choice req="sensors" lvl="3" hidden="true">
+		<text id="event_XFTL_MIRAGE_TRADER_c3_choice"/>
+		<event>
+			<text id="event_XFTL_MIRAGE_TRADER_c3_text"/>
+			<store/>
+		</event>
 	</choice>
 </event>
 <eventList name="XFTL_MIRAGE_TRADER_OUTCOME">
@@ -325,6 +406,14 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 		<text id="event_XFTL_RADFIELDS_COLONY_c3_choice"/>
 		<event/>
 	</choice>
+	<choice req="NANO_MEDBAY" hidden="true">
+		<text id="event_XFTL_RADFIELDS_COLONY_c4_choice"/>
+		<event>
+			<text id="event_XFTL_RADFIELDS_COLONY_c4_text"/>
+			<crewMember amount="1"/>
+			<autoReward level="MED">scrap_only</autoReward>
+		</event>
+	</choice>
 </event>
 
 <event name="XFTL_RADFIELDS_PIRATE_BASE">
@@ -340,6 +429,20 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 	<choice>
 		<text id="event_XFTL_RADFIELDS_PIRATE_BASE_c2_choice"/>
 		<event/>
+	</choice>
+	<choice req="rock" hidden="true">
+		<text id="event_XFTL_RADFIELDS_PIRATE_BASE_c3_choice"/>
+		<event>
+			<text id="event_XFTL_RADFIELDS_PIRATE_BASE_c3_text"/>
+			<autoReward level="LOW">standard</autoReward>
+		</event>
+	</choice>
+	<choice req="hacking" xftlCount="2" hidden="true">
+		<text id="event_XFTL_RADFIELDS_PIRATE_BASE_c4_choice"/>
+		<event>
+			<text id="event_XFTL_RADFIELDS_PIRATE_BASE_c4_text"/>
+			<autoReward level="MED">standard</autoReward>
+		</event>
 	</choice>
 </event>
 <ship name="XFTL_RADFIELDS_PIRATE" auto_blueprint="SHIPS_PIRATE">
@@ -370,6 +473,14 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 	<choice>
 		<text id="event_XFTL_RADFIELDS_PILGRIMS_c3_choice"/>
 		<event/>
+	</choice>
+	<choice req="ROCK_ARMOR" hidden="true">
+		<text id="event_XFTL_RADFIELDS_PILGRIMS_c4_choice"/>
+		<event>
+			<text id="event_XFTL_RADFIELDS_PILGRIMS_c4_text"/>
+			<crewMember amount="1" class="rock"/>
+			<autoReward level="LOW">standard</autoReward>
+		</event>
 	</choice>
 </event>
 <eventList name="XFTL_RADFIELDS_PILGRIMS_OUTCOME">
@@ -411,6 +522,13 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 	<choice>
 		<text id="event_XFTL_MIRAGE_DISTRESS_c3_choice"/>
 		<event/>
+	</choice>
+	<choice req="cloaking" lvl="4" hidden="true">
+		<text id="event_XFTL_MIRAGE_DISTRESS_c4_choice"/>
+		<event>
+			<text id="event_XFTL_MIRAGE_DISTRESS_c4_text"/>
+			<autoReward level="HIGH">standard</autoReward>
+		</event>
 	</choice>
 </event>
 <eventList name="XFTL_MIRAGE_DISTRESS_OUTCOME">
@@ -454,6 +572,14 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 		<text id="event_XFTL_MIRAGE_ILLUSIONISTS_c3_choice"/>
 		<event/>
 	</choice>
+	<choice req="slug" lvl="2" hidden="true">
+		<text id="event_XFTL_MIRAGE_ILLUSIONISTS_c4_choice"/>
+		<event>
+			<text id="event_XFTL_MIRAGE_ILLUSIONISTS_c4_text"/>
+			<modifyPursuit amount="-1"/>
+			<autoReward level="LOW">scrap_only</autoReward>
+		</event>
+	</choice>
 </event>
 
 <event name="XFTL_MIRAGE_REFLECTION">
@@ -467,6 +593,20 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 		<text id="event_XFTL_MIRAGE_REFLECTION_c2_choice"/>
 		<event>
 			<text id="event_XFTL_MIRAGE_REFLECTION_c2_text"/>
+		</event>
+	</choice>
+	<choice req="cloaking" hidden="true">
+		<text id="event_XFTL_MIRAGE_REFLECTION_c3_choice"/>
+		<event>
+			<text id="event_XFTL_MIRAGE_REFLECTION_c3_text"/>
+			<autoReward level="LOW">stuff</autoReward>
+		</event>
+	</choice>
+	<choice req="DEFENSE_SCRAMBLER" hidden="true">
+		<text id="event_XFTL_MIRAGE_REFLECTION_c4_choice"/>
+		<event>
+			<text id="event_XFTL_MIRAGE_REFLECTION_c4_text"/>
+			<autoReward level="MED">stuff</autoReward>
 		</event>
 	</choice>
 </event>
@@ -497,21 +637,57 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 	<environment type="dark"/>
 	<choice>
 		<text id="event_XFTL_DARK_LIGHTHOUSE_c1_choice"/>
-		<event>
-			<text id="event_XFTL_DARK_LIGHTHOUSE_c1_text"/>
-			<reveal_map/>
-		</event>
+		<event load="XFTL_DARK_LIGHTHOUSE_OUTCOME"/>
 	</choice>
 	<choice>
 		<text id="event_XFTL_DARK_LIGHTHOUSE_c2_choice"/>
+		<event load="XFTL_DARK_LIGHTHOUSE_SUPPLIES"/>
+	</choice>
+	<choice req="battery" xftlCount="2" hidden="true">
+		<text id="event_XFTL_DARK_LIGHTHOUSE_c3_choice"/>
 		<event>
-			<text id="event_XFTL_DARK_LIGHTHOUSE_c2_text"/>
+			<text id="event_XFTL_DARK_LIGHTHOUSE_c3_text"/>
+			<reveal_map/>
 			<item_modify>
-				<item type="fuel" min="1" max="3"/>
+				<item type="fuel" min="2" max="3"/>
 			</item_modify>
 		</event>
 	</choice>
 </event>
+
+<eventList name="XFTL_DARK_LIGHTHOUSE_OUTCOME">
+	<event>
+		<text id="event_XFTL_DARK_LIGHTHOUSE_c1_text"/>
+		<reveal_map/>
+	</event>
+	<event>
+		<text id="event_XFTL_DARK_LIGHTHOUSE_c1_text"/>
+		<reveal_map/>
+	</event>
+	<event>
+		<text id="event_XFTL_DARK_LIGHTHOUSE_OUTCOME_2_text"/>
+		<reveal_map/>
+		<modifyPursuit amount="1"/>
+	</event>
+</eventList>
+<eventList name="XFTL_DARK_LIGHTHOUSE_SUPPLIES">
+	<event>
+		<text id="event_XFTL_DARK_LIGHTHOUSE_c2_text"/>
+		<item_modify>
+			<item type="fuel" min="1" max="3"/>
+		</item_modify>
+	</event>
+	<event>
+		<text id="event_XFTL_DARK_LIGHTHOUSE_c2_text"/>
+		<item_modify>
+			<item type="fuel" min="1" max="3"/>
+		</item_modify>
+	</event>
+	<event>
+		<text id="event_XFTL_DARK_LIGHTHOUSE_SUPPLIES_2_text"/>
+		<ship load="PIRATE" hostile="true"/>
+	</event>
+</eventList>
 
 <event name="XFTL_DARK_LURKERS">
 	<text id="event_XFTL_DARK_LURKERS_text"/>
@@ -530,6 +706,13 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 			<autoReward level="LOW">scrap_only</autoReward>
 		</event>
 	</choice>
+	<choice req="anaerobic" lvl="2" hidden="true">
+		<text id="event_XFTL_DARK_LURKERS_c3_choice"/>
+		<event>
+			<text id="event_XFTL_DARK_LURKERS_c3_text"/>
+			<autoReward level="MED">scrap_only</autoReward>
+		</event>
+	</choice>
 </event>
 
 <event name="XFTL_DARK_BLIND_TRADER">
@@ -545,6 +728,15 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 	<choice>
 		<text id="event_XFTL_DARK_BLIND_TRADER_c2_choice"/>
 		<event load="XFTL_DARK_BLIND_TRADER_OUTCOME"/>
+	</choice>
+	<choice req="slug" hidden="true">
+		<text id="event_XFTL_DARK_BLIND_TRADER_c3_choice"/>
+		<event>
+			<text id="event_XFTL_DARK_BLIND_TRADER_c3_text"/>
+			<item_modify>
+				<item type="scrap" min="25" max="35"/>
+			</item_modify>
+		</event>
 	</choice>
 </event>
 <eventList name="XFTL_DARK_BLIND_TRADER_OUTCOME">
@@ -587,6 +779,14 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 			<quest event="XFTL_RADFIELDS_CORE" xftlAhead="true"/>
 		</event>
 	</choice>
+	<choice req="medbay" lvl="4" hidden="true">
+		<text id="event_XFTL_RADFIELDS_STATION_c4_choice"/>
+		<event>
+			<text id="event_XFTL_RADFIELDS_STATION_c4_text"/>
+			<autoReward level="MED">standard</autoReward>
+			<quest event="XFTL_RADFIELDS_CORE" xftlAhead="true"/>
+		</event>
+	</choice>
 	<choice>
 		<text id="event_XFTL_RADFIELDS_STATION_c3_choice"/>
 		<event/>
@@ -600,6 +800,14 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 		<event>
 			<text id="event_XFTL_RADFIELDS_CORE_c1_text"/>
 			<ship load="XFTL_RADFIELDS_SCAVENGER" hostile="true"/>
+		</event>
+	</choice>
+	<choice req="teleporter" xftlCount="2" hidden="true">
+		<text id="event_XFTL_RADFIELDS_CORE_c3_choice"/>
+		<event>
+			<text id="event_XFTL_RADFIELDS_CORE_c3_text"/>
+			<augment name="XFTL_RADIATION_SHIELDING"/>
+			<autoReward level="MED">standard</autoReward>
 		</event>
 	</choice>
 	<choice>
@@ -676,24 +884,46 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 	<text id="event_XFTL_MIRAGE_DERELICT_text"/>
 	<choice>
 		<text id="event_XFTL_MIRAGE_DERELICT_c1_choice"/>
+		<event load="XFTL_MIRAGE_DERELICT_OUTCOME"/>
+	</choice>
+	<choice req="cloaking" xftlCount="2" hidden="true">
+		<text id="event_XFTL_MIRAGE_DERELICT_c2_choice"/>
 		<event>
-			<text id="event_XFTL_MIRAGE_DERELICT_c1_text"/>
+			<text id="event_XFTL_MIRAGE_DERELICT_c2_text"/>
 			<augment name="XFTL_PHANTOM_PROJECTOR"/>
 			<weapon name="RANDOM" xftlCombined="true"/>
 		</event>
 	</choice>
+	<choice>
+		<text id="event_XFTL_MIRAGE_DERELICT_c3_choice"/>
+		<event/>
+	</choice>
 </event>
+<!-- One in three, the emitters flare as the projector comes away, and a pirate sees the real ship -->
+<eventList name="XFTL_MIRAGE_DERELICT_OUTCOME">
+	<event>
+		<text id="event_XFTL_MIRAGE_DERELICT_c1_text"/>
+		<augment name="XFTL_PHANTOM_PROJECTOR"/>
+		<weapon name="RANDOM" xftlCombined="true"/>
+	</event>
+	<event>
+		<text id="event_XFTL_MIRAGE_DERELICT_c1_text"/>
+		<augment name="XFTL_PHANTOM_PROJECTOR"/>
+		<weapon name="RANDOM" xftlCombined="true"/>
+	</event>
+	<event>
+		<text id="event_XFTL_MIRAGE_DERELICT_OUTCOME_3_text"/>
+		<augment name="XFTL_PHANTOM_PROJECTOR"/>
+		<ship load="PIRATE" hostile="true"/>
+	</event>
+</eventList>
 
 <!-- The Dark Reach: the dreadnought's trail, and its wreck -->
 <event name="XFTL_DARK_HULK_TRAIL">
 	<text id="event_XFTL_DARK_HULK_TRAIL_text"/>
 	<choice>
 		<text id="event_XFTL_DARK_HULK_TRAIL_c1_choice"/>
-		<event>
-			<text id="event_XFTL_DARK_HULK_TRAIL_c1_text"/>
-			<autoReward level="LOW">scrap_only</autoReward>
-			<quest event="XFTL_DARK_HULK" xftlAhead="true"/>
-		</event>
+		<event load="XFTL_DARK_HULK_TRAIL_OUTCOME"/>
 	</choice>
 	<choice req="anaerobic" hidden="true">
 		<text id="event_XFTL_DARK_HULK_TRAIL_c2_choice"/>
@@ -703,22 +933,43 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 			<quest event="XFTL_DARK_HULK" xftlAhead="true"/>
 		</event>
 	</choice>
+	<choice req="sensors" xftlCount="2" hidden="true">
+		<text id="event_XFTL_DARK_HULK_TRAIL_c4_choice"/>
+		<event>
+			<text id="event_XFTL_DARK_HULK_TRAIL_c4_text"/>
+			<autoReward level="MED">scrap_only</autoReward>
+			<quest event="XFTL_DARK_HULK" xftlAhead="true"/>
+		</event>
+	</choice>
 	<choice>
 		<text id="event_XFTL_DARK_HULK_TRAIL_c3_choice"/>
 		<event/>
 	</choice>
 </event>
+<!-- One in three, a plate out of the dark holes the hull -->
+<eventList name="XFTL_DARK_HULK_TRAIL_OUTCOME">
+	<event>
+		<text id="event_XFTL_DARK_HULK_TRAIL_c1_text"/>
+		<autoReward level="LOW">scrap_only</autoReward>
+		<quest event="XFTL_DARK_HULK" xftlAhead="true"/>
+	</event>
+	<event>
+		<text id="event_XFTL_DARK_HULK_TRAIL_c1_text"/>
+		<autoReward level="LOW">scrap_only</autoReward>
+		<quest event="XFTL_DARK_HULK" xftlAhead="true"/>
+	</event>
+	<event>
+		<text id="event_XFTL_DARK_HULK_TRAIL_OUTCOME_3_text"/>
+		<damage amount="3"/>
+		<quest event="XFTL_DARK_HULK" xftlAhead="true"/>
+	</event>
+</eventList>
 
 <event name="XFTL_DARK_HULK">
 	<text id="event_XFTL_DARK_HULK_text"/>
 	<choice>
 		<text id="event_XFTL_DARK_HULK_c1_choice"/>
-		<event>
-			<text id="event_XFTL_DARK_HULK_c1_text"/>
-			<damage amount="4"/>
-			<augment name="XFTL_DEEP_FIELD_SENSORS"/>
-			<crewMember amount="1" all_skills="2"/>
-		</event>
+		<event load="XFTL_DARK_HULK_OUTCOME"/>
 	</choice>
 	<choice req="anaerobic" hidden="true">
 		<text id="event_XFTL_DARK_HULK_c2_choice"/>
@@ -728,8 +979,38 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 			<crewMember amount="1" all_skills="2"/>
 		</event>
 	</choice>
+	<choice req="drones" xftlCount="2" hidden="true">
+		<text id="event_XFTL_DARK_HULK_c4_choice"/>
+		<event>
+			<text id="event_XFTL_DARK_HULK_c4_text"/>
+			<augment name="XFTL_DEEP_FIELD_SENSORS"/>
+			<crewMember amount="1" all_skills="2"/>
+			<autoReward level="LOW">scrap_only</autoReward>
+		</event>
+	</choice>
 	<choice>
 		<text id="event_XFTL_DARK_HULK_c3_choice"/>
 		<event/>
 	</choice>
 </event>
+<!-- One in three, the dreadnought's reactor wakes with its turrets, and the pod doesn't survive the surge -->
+<eventList name="XFTL_DARK_HULK_OUTCOME">
+	<event>
+		<text id="event_XFTL_DARK_HULK_c1_text"/>
+		<damage amount="4"/>
+		<augment name="XFTL_DEEP_FIELD_SENSORS"/>
+		<crewMember amount="1" all_skills="2"/>
+	</event>
+	<event>
+		<text id="event_XFTL_DARK_HULK_c1_text"/>
+		<damage amount="4"/>
+		<augment name="XFTL_DEEP_FIELD_SENSORS"/>
+		<crewMember amount="1" all_skills="2"/>
+	</event>
+	<event>
+		<text id="event_XFTL_DARK_HULK_OUTCOME_3_text"/>
+		<damage amount="5"/>
+		<damage amount="2" system="random"/>
+		<augment name="XFTL_DEEP_FIELD_SENSORS"/>
+	</event>
+</eventList>

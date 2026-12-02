@@ -32,14 +32,32 @@
     #drop:hover, #drop.over { background: var(--drop-hover); border-color: var(--accent); }
     #drop:hover .browse, #drop.over .browse { color: var(--accent); }
     #drop svg { color: var(--text); margin-bottom: 10px; }
+    /* With ftl.dat remembered: a big play button, as a video player's, in
+       place of the upload arrow and its text */
+    #play { display: none; }
+    #drop.remembered #upload, #drop.remembered #status, #drop.remembered .browse { display: none; }
+    #drop.remembered, #drop.remembered:hover { border-color: transparent; background: none; }
+    #drop.remembered #play { display: block; margin-bottom: 4px; transition: transform 0.1s; }
+    #drop.remembered #play circle { fill: var(--accent); stroke: none; }
+    #drop.remembered #play path { fill: var(--panel); stroke: none; }
+    #drop.remembered:hover #play { transform: scale(1.08); }
     #drop.busy { cursor: default; border-color: var(--accent); }
+    /* (reading ftl.dat and starting the game: no upload arrow) */
+    #drop.busy #upload { display: none; }
     .browse { color: var(--muted); }
     #file { display: none; }
     #bar { width: 80%; height: 8px; background: var(--panel-border); overflow: hidden; display: none; }
     #fill { height: 100%; width: 0; background: var(--accent); transition: width 0.1s; }
     #status { min-height: 1.45em; }
     #status.error { color: var(--error); }
+    #build { position: absolute; right: 16px; bottom: 12px; color: var(--faint); font-size: 15px; }
     .note { margin: 24px 0 0; color: var(--faint); font-size: 17px; }
+    #remember { display: flex; align-items: center; justify-content: center; gap: 10px;
+                margin: 18px 0 0; color: var(--muted); cursor: pointer; }
+    #remember input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+    #forget { display: none; margin: 18px 0 0; color: var(--muted); }
+    #forget button { font: inherit; color: var(--accent); background: none; border: none;
+                     padding: 0; cursor: pointer; text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -50,20 +68,27 @@
       <p class="desc">This game runs on the assets of FTL: Faster Than Light, so it needs your copy of the
         game's <code>ftl.dat</code>, from its install folder.</p>
       <div id="drop" tabindex="0">
-        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3">
+        <svg id="upload" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3">
           <path d="M24 34V6M14 16l10-10 10 10M6 32v10h36V32"/>
+        </svg>
+        <svg id="play" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Play">
+          <circle cx="60" cy="60" r="56"/>
+          <path d="M48 36v48l38-24z"/>
         </svg>
         <div id="status">Drop ftl.dat here</div>
         <div class="browse" id="browse">or click to choose it</div>
         <div id="bar"><div id="fill"></div></div>
       </div>
       <input type="file" id="file">
-      <p class="note">It's read here, in your browser, and isn't uploaded anywhere. Your saves are kept in this
-        browser. The game goes full screen: hold Esc to leave it.</p>
+      <label id="remember"><input type="checkbox" id="remember-box" checked> Remember it in this browser</label>
+      <p id="forget">Using the ftl.dat you chose last time. <button type="button" id="forget-button">Forget it</button></p>
+      <p class="note">It's read here, in your browser, and isn't uploaded anywhere. Your saves (and ftl.dat, if
+        you ask) are kept in this browser. The game goes full screen: hold Esc to leave it.</p>
     </div>
+    <div id="build">v@XFTL_VERSION@ &nbsp;@XFTL_DATE@</div>
   </div>
   <script>Error.stackTraceLimit = 60;</script>
-  <script src="js/web.js"></script>
+  <script src="js/web.js?v=@XFTL_BUILD@"></script>
   <script>
     // The game's saves, kept in IndexedDB (see WebSaves): read before the
     // game starts, and written as it changes them
@@ -105,6 +130,31 @@
       whenSaved() { return Promise.all([...this.pending]); },
     };
 
+    // The player's ftl.dat, if they asked for it to be remembered: kept in
+    // a database of its own (not with the saves, which WebSaves restores
+    // file by file), as the File itself
+    const FTL_DAT_DB = 'xftl-ftl-dat', FTL_DAT_STORE = 'files', FTL_DAT_KEY = 'ftl.dat';
+    function openFtlDat() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(FTL_DAT_DB, 1);
+        request.onupgradeneeded = () => request.result.createObjectStore(FTL_DAT_STORE);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+    async function ftlDatStore(mode, use) {
+      const db = await openFtlDat();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(FTL_DAT_STORE, mode);
+        const request = use(tx.objectStore(FTL_DAT_STORE));
+        tx.oncomplete = () => { db.close(); resolve(request.result); };
+        tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+      });
+    }
+    const loadFtlDat = () => ftlDatStore('readonly', store => store.get(FTL_DAT_KEY));
+    const rememberFtlDat = (file) => ftlDatStore('readwrite', store => store.put(file, FTL_DAT_KEY));
+    const forgetFtlDat = () => ftlDatStore('readwrite', store => store.delete(FTL_DAT_KEY));
+
     const status = document.getElementById('status');
     const bar = document.getElementById('bar');
     const fill = document.getElementById('fill');
@@ -112,7 +162,30 @@
     const drop = document.getElementById('drop');
     const browse = document.getElementById('browse');
     const input = document.getElementById('file');
+    const remember = document.getElementById('remember');
+    const rememberBox = document.getElementById('remember-box');
+    const forget = document.getElementById('forget');
     let started = false;
+    // The ftl.dat remembered from last time, if there is one: clicking the
+    // drop area plays with it
+    // (and with one, the drop area's just the play button: another can be
+    // dropped once it's forgotten)
+    let remembered = null;
+
+    function showRemembered(file) {
+      remembered = file;
+      drop.classList.toggle('remembered', !!file);
+      status.textContent = file ? 'Play' : 'Drop ftl.dat here';
+      browse.textContent = file ? '' : 'or click to choose it';
+      remember.style.display = file ? 'none' : '';
+      forget.style.display = file ? 'block' : 'none';
+    }
+    loadFtlDat().then(file => { if (file && !started) showRemembered(file); })
+      .catch(err => console.log('No remembered ftl.dat: ' + err));
+    document.getElementById('forget-button').addEventListener('click', () => {
+      showRemembered(null);
+      forgetFtlDat().catch(err => console.log('Couldn\'t forget ftl.dat: ' + err));
+    });
 
     function progress(text, done, total) {
       status.textContent = text + (total ? ' ' + Math.floor(100 * done / total) + '%' : '');
@@ -167,22 +240,40 @@
     window.addEventListener('keydown', resumeAudio);
 
     // Click the drop area to choose the file, or drop it there
-    drop.addEventListener('click', () => { if (!started) input.click(); });
-    drop.addEventListener('keydown', (e) => { if (!started && (e.key === 'Enter' || e.key === ' ')) input.click(); });
-    drop.addEventListener('dragover', (e) => { e.preventDefault(); if (!started) drop.classList.add('over'); });
+    function choose() {
+      if (started) return;
+      if (remembered) start(remembered, false);
+      else input.click();
+    }
+    drop.addEventListener('click', choose);
+    drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') choose(); });
+    drop.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      // (no dropping another over the remembered one: forget it first)
+      if (remembered) { e.dataTransfer.dropEffect = 'none'; return; }
+      if (!started) drop.classList.add('over');
+    });
     drop.addEventListener('dragleave', () => drop.classList.remove('over'));
     drop.addEventListener('drop', (e) => {
       e.preventDefault();
       drop.classList.remove('over');
-      if (e.dataTransfer.files.length) start(e.dataTransfer.files[0]);
+      if (remembered) return;
+      if (e.dataTransfer.files.length) start(e.dataTransfer.files[0], true);
     });
-    input.addEventListener('change', () => { if (input.files.length) start(input.files[0]); });
+    input.addEventListener('change', () => { if (input.files.length) start(input.files[0], true); });
 
-    async function start(file) {
+    // Play with [file]; [picked] if the player's just chosen it (rather than
+    // it being the one remembered), to remember it if they asked
+    async function start(file, picked) {
       if (started) return;
       started = true;
+      // (the play button gives way to how far reading it's got)
+      drop.classList.remove('remembered');
       drop.classList.add('busy');
       browse.textContent = '';
+      remember.style.display = 'none';
+      forget.style.display = 'none';
+      status.classList.remove('error');
       // Straight away, while picking the file still counts as the player
       // asking for something: full screen, and the sound (see WebAudio)
       goFullScreen();
@@ -192,11 +283,39 @@
         console.log('No sound: ' + err);
       }
 
-      window.ftlDat = await readAll(file.stream(), file.size, 'Reading ' + file.name + '...');
+      try {
+        window.ftlDat = await readAll(file.stream(), file.size, 'Reading ' + (file.name || 'ftl.dat') + '...');
+      } catch (err) {
+        // (the remembered one gone, say, if the browser cleared its storage)
+        started = false;
+        drop.classList.remove('busy');
+        bar.style.display = 'none';
+        showRemembered(null);
+        status.textContent = 'Couldn\'t read ' + (file.name || 'ftl.dat') + ': choose it again';
+        status.classList.add('error');
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        if (!picked) forgetFtlDat().catch(() => {});
+        return;
+      }
+
+      // Kept for next time (as the File: the browser copies it), or the
+      // one remembered forgotten, as the player asked
+      if (picked) {
+        try {
+          if (rememberBox.checked) {
+            if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+            await rememberFtlDat(file);
+          } else {
+            await forgetFtlDat();
+          }
+        } catch (err) {
+          console.log('Couldn\'t remember ftl.dat: ' + err);
+        }
+      }
 
       // The Chonkestrel mod, zipped by the build (without it, it's vanilla FTL)
       try {
-        const mod = await fetch('chonkestrel.zip');
+        const mod = await fetch('chonkestrel.zip?v=@XFTL_BUILD@');
         if (mod.ok) {
           const total = Number(mod.headers.get('Content-Length')) || 0;
           window.modZip = await readAll(mod.body, total, 'Loading the Chonkestrel mod...');

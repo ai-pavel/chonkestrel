@@ -36,7 +36,7 @@
             <widget type="label" class="main-label" text="xftl_options_map_fleet_forecast" pLeft="83" pTop="160" id="mapFleetForecastText"/>
         </widget>
 
-        <widget type="window" w="400" h="150" pLeft="0" pTop="300" pBottom="0">
+        <widget type="window" w="400" h="150" pLeft="0" pTop="300" pBottom="0" id="audio">
             <title font="HL2" text="options_frame_audio" scale="2" colour="text-dark"/>
 
             <widget type="label" class="main-label" text="sound_volume" pLeft="30" pTop="50"/>
@@ -45,6 +45,18 @@
             <widget type="label" class="main-label" text="music_volume" pLeft="30" pTop="90"/>
             <widget type="slider" id="music" pLeft="200" pTop="87" pRight="30"/>
         </widget>
+
+        <!-- The browser version's saved game, out of the browser and back
+             (see SaveTransfer), only there: laid out in a row above the back
+             button, at the column's sides, its size, by
+             OptionsWindow.layOutSaveTransfer -->
+        <widget type="button" pLeft="450" pTop="275" id="exportSave" bordered="true">
+            <widget type="label" text="xftl_options_export_save"/>
+        </widget>
+        <widget type="button" pLeft="450" pTop="300" id="importSave" bordered="true">
+            <widget type="label" text="xftl_options_import_save"/>
+        </widget>
+        <widget type="label" class="main-label" text="xftl_options_import_failed" pLeft="450" pTop="325" id="importFailed"/>
 
         <!-- In the corner below the gameplay window, beside the audio one -->
         <widget type="button" pRight="0" pBottom="0" id="back" bordered="true">

@@ -54,9 +54,10 @@ class BoardingDroneSabotageTest {
     }
 
     // (it lands in a random room, which may be the crew's, so it's given a
-    // few goes at getting to a system)
+    // good few goes at getting to a system: with five, now and then none of
+    // them did)
     private fun checkItShoots(size: Int) {
-        assertTrue((1..5).any { sabotages(size) })
+        assertTrue((1..15).any { sabotages(size) })
     }
 
     @Test

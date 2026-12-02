@@ -35,6 +35,9 @@
     <text name="xftl_display_desc">The interface needs at least 1920x1080.</text>
     <!-- The language options (LanguageWindow), which show each language's name in itself -->
     <text name="xftl_options_language">Change Language</text>
+    <text name="xftl_options_export_save">EXPORT SAVE</text>
+    <text name="xftl_options_import_save">IMPORT SAVE</text>
+    <text name="xftl_options_import_failed">That isn't a saved game.</text>
     <text name="xftl_language_title">LANGUAGE</text>
     <text name="xftl_language_desc">The language of the game's text:</text>
     <text name="xftl_language_later">In a game, the new language is used from the next time you go back to the main menu or start a new game.</text>
@@ -56,6 +59,7 @@
     <text name="xftl_stats_started">Started</text>
     <text name="xftl_stats_duration">Played for</text>
     <text name="xftl_stats_difficulty">Difficulty</text>
+    <text name="xftl_stats_wild">Wild Space</text>
     <text name="xftl_stats_names">Crew names</text>
     <text name="xftl_stats_sector">Sector</text>
     <text name="xftl_stats_beacons">Beacons explored</text>
@@ -95,6 +99,16 @@
     <text name="xftl_ach_insane">Unlocked on INSANE</text>
     <!-- The main menu's new game window -->
     <text name="xftl_new_game_names">CREW NAMES</text>
+    <!-- Wild Space, in the new game window: how strange the events get (see WildSpace) -->
+    <text name="xftl_wild_title">WILD SPACE</text>
+    <text name="xftl_wild_off">Off</text>
+    <text name="xftl_wild_strange">Strange</text>
+    <text name="xftl_wild_unhinged">Unhinged</text>
+
+    <!-- A ship fighting on the player's side, in its window (see Opponent.ally) -->
+    <text name="xftl_relation_ally">Ally</text>
+    <!-- After an event hires a mercenary for the next fight (see InGameState.hireMercenary) -->
+    <text name="xftl_mercenary_hired">The mercenaries will join you in your next fight.</text>
     <!-- The fourth difficulty's name (see Difficulty), as vanilla's easy_button and so on -->
     <text name="xftl_insane_button">INSANE</text>
     <text name="xftl_names_default">Default</text>
@@ -180,6 +194,12 @@
     <text name="xftl_hotkeys_weapon7">Weapon 7</text>
     <text name="xftl_hotkeys_weapon8">Weapon 8</text>
     <text name="xftl_hotkeys_weapon9">Weapon 9</text>
+    <text name="xftl_hotkeys_drone4">Drone Slot 4</text>
+    <text name="xftl_hotkeys_drone5">Drone Slot 5</text>
+    <text name="xftl_hotkeys_drone6">Drone Slot 6</text>
+    <text name="xftl_hotkeys_drone7">Drone Slot 7</text>
+    <text name="xftl_hotkeys_drone8">Drone Slot 8</text>
+    <text name="xftl_hotkeys_drone9">Drone Slot 9</text>
 
     <text name="xftl_hotkeys_console">Debug console</text>
     <text name="xftl_hotkeys_frame_step">Unpause for 10ms</text>

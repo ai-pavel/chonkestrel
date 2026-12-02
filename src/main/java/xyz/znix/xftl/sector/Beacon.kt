@@ -35,9 +35,11 @@ class Beacon(
     val isExit: Boolean,
 
     /**
-     * True if this is the location of the rebel base, in the last stand.
+     * True if this is the location of the rebel base, in the last stand (or
+     * the Mainframe, which moves on to a beacon next to it as each of its
+     * phases is beaten, see InGameState.mainframePhaseBeaten).
      */
-    val isBase: Boolean,
+    var isBase: Boolean,
 
     /**
      * The seed used for this beacon to generate the seeds for everything
@@ -102,6 +104,10 @@ class Beacon(
      */
     val environmentTypes: List<EnvironmentType>
         get() {
+            // Indoors, there's nothing (see SectorType.indoors)
+            if (sectorOrNull?.info?.type?.indoors == true)
+                return listOf(EnvironmentType.NORMAL)
+
             // A hunting boss brings its own (see HunterBoss)
             hunterEnvironment?.let { return it }
 
@@ -187,6 +193,9 @@ class Beacon(
      */
     lateinit var sector: Sector
         private set
+
+    /** Its [sector], if it's been set (a beacon for the main menu's backdrop has none). */
+    val sectorOrNull: Sector? get() = if (::sector.isInitialized) sector else null
 
     /**
      * The beacons connected this beacon on the star map, to which the player can jump from here.

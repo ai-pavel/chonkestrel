@@ -275,7 +275,7 @@ class ShipBlueprint(private val elem: Element, df: Datafile) : Blueprint(elem) {
         for (node in layoutElem.getChild("weaponMounts").children) {
             // In rebel_long.xml the hardpoint direction is missing for some testing stuff.
             // Artillery (used in the boss and federation cruiser) has slide set to 'no'
-            val dirName = node.getAttributeValue("slide")?.toUpperCase(Locale.UK) ?: continue
+            val dirName = node.getAttributeValue("slide")?.uppercase() ?: continue
 
             // To get this into the proper ship space, we have to use the ship's
             // hullOffset, which includes the room offset. This is a bit ugly, but it'll do.
@@ -298,7 +298,7 @@ class ShipBlueprint(private val elem: Element, df: Datafile) : Blueprint(elem) {
 
             val slotElem: Element? = systemElem.getChild("slot")
             val slotDirection: Direction? = slotElem?.getChildTextTrim("direction")
-                ?.let { Direction.valueOf(it.toUpperCase(Locale.UK)) }
+                ?.let { Direction.valueOf(it.uppercase()) }
             val slotNumber: Int? = slotElem?.getChildTextTrim("number")?.toInt()
 
             systems += ParsedSystem(room, slotNumber, slotDirection, index, systemElem, isPlayerShip)

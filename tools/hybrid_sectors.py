@@ -103,6 +103,12 @@ WEIGHT = 0.5
 # The start events' last words, about the sector's relay
 RELAY_HINT = ("Somewhere ahead, one of CONCORD's relays carries the hum across the sector. "
               "Its codes could open a gap in the Mainframe's defences.")
+# Once the player has all the codes the Mainframe's defences can be
+# weakened by (ColossalBoss.MAX_RELAY_CODES), the start's in its place
+# (xftlInstead), with no relay to mark
+DONE_HINT = ("CONCORD's relays still carry the hum here, but your codes already open "
+             "every gap they can in the Mainframe's defences.")
+CODES = ('\t<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="%s"/>\n')
 
 
 def start_event(index, first, second):
@@ -110,19 +116,28 @@ def start_event(index, first, second):
     The sector's start event: the sector's name, what each race's space
     looks like under the hum, and the joined ships between them, with no
     choices or hazards (the start beacon's calm, see GameMap.calmStart).
-    It marks the sector's CONCORD relay (XFTL_HYBRIDSEC_RELAY, a quest on
-    the way to the exit), whose codes weaken the Mainframe. This returns
-    the event, and its text's line for text_events.xml.append.
+    It marks the sector's CONCORD relay (a quest on the way to the exit),
+    whose codes weaken the Mainframe: one of the races' own relay
+    (XFTL_HYBRIDSEC_RELAY_<race>, held its way), the first's in every other
+    sector and the second's in the rest, so each turns up a few times. This
+    returns the events (the start, and the one in its place once the
+    player has all the codes, see DONE_HINT), and their texts' lines for
+    text_events.xml.append.
     """
     (key_a, name_a, _), (key_b, name_b, _) = first, second
     ending = START_ENDINGS[index % len(START_ENDINGS)].format(a=name_a, b=name_b)
-    text = "You enter the %s-%s Controlled Sector. %s %s %s %s" % (
-        name_a, name_b, START[key_a], START[key_b], ending, RELAY_HINT)
+    text = "You enter the %s-%s Controlled Sector. %s %s %s" % (
+        name_a, name_b, START[key_a], START[key_b], ending)
     name = "XFTL_HYBRIDSEC_START_%s_%s" % (key_a, key_b)
+    done = name + "_DONE"
     key = mod_text.owned_key(name, "event_%s_text" % name)
-    event = ('<event name="%s">\n\t<text id="%s"/>\n'
-             '\t<quest event="XFTL_HYBRIDSEC_RELAY" xftlAhead="true"/>\n</event>' % (name, key))
-    return event, mod_text.text_entry(key, text)
+    done_key = mod_text.owned_key(done, "event_%s_text" % done)
+    relay = "XFTL_HYBRIDSEC_RELAY_%s" % (key_a if index % 2 == 0 else key_b)
+    event = ('<event name="%s">\n\t<text id="%s"/>\n' % (name, key) + CODES % done +
+             '\t<quest event="%s" xftlAhead="true"/>\n</event>\n' % relay +
+             '<event name="%s">\n\t<text id="%s"/>\n</event>' % (done, done_key))
+    return event, [mod_text.text_entry(key, text + " " + RELAY_HINT),
+                   mod_text.text_entry(done_key, text + " " + DONE_HINT)]
 
 
 def sector(dat_sectors, first, second):
@@ -188,6 +203,12 @@ def sector(dat_sectors, first, second):
     # get in act 2)
     lines.append('\t<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>')
     lines.append('\t<event name="XFTL_CHORUS" min="1" max="1"/>')
+    # Wild Space's (see doc/game/events.md): the general ones now and then,
+    # and the Chorus's, one a sector of each level the game has
+    lines.append('\t<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>')
+    lines.append('\t<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>')
+    lines.append('\t<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>')
+    lines.append('\t<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>')
     lines.append('</sectorDescription>')
 
     title = "%s-%s Controlled" % (name_a, name_b)
@@ -258,7 +279,7 @@ def main():
     for index, (first, second) in enumerate(itertools.combinations(RACES, 2)):
         event, start_text = start_event(index, first, second)
         starts.append(event)
-        start_texts.append(start_text)
+        start_texts += start_text
         name, xml, text, row = sector(dat_sectors, first, second)
         names.append(name)
         sectors.append(xml)

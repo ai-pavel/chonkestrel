@@ -175,15 +175,22 @@ public class WebInput implements Input {
             listener.mouseWheelMoved(change);
     }
 
-    // The mouse's position in the game, from where it is on the canvas
-    // (which the page scales to fit the window)
+    // The mouse's position in the game, from where it is on the canvas.
+    // The canvas element fills the window, and the page fits the game's
+    // picture inside it (object-fit: contain), as big as it goes without
+    // changing its shape, in the middle: on a screen that isn't 16:9 (such
+    // as a 3:2 laptop's, or an ultrawide), with bars above and below or at
+    // the sides, which aren't part of the game
     private void setRaw(MouseEvent event) {
         double left = rectLeft(canvas);
         double top = rectTop(canvas);
         double width = rectWidth(canvas);
         double height = rectHeight(canvas);
-        rawX = (int) ((event.getClientX() - left) * gameWidth / width);
-        rawY = (int) ((event.getClientY() - top) * gameHeight / height);
+        double scale = Math.min(width / gameWidth, height / gameHeight);
+        double pictureLeft = left + (width - gameWidth * scale) / 2;
+        double pictureTop = top + (height - gameHeight * scale) / 2;
+        rawX = (int) ((event.getClientX() - pictureLeft) / scale);
+        rawY = (int) ((event.getClientY() - pictureTop) / scale);
     }
 
     @JSBody(params = "e", script = "return e.getBoundingClientRect().left;")

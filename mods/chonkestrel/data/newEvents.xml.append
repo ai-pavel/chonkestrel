@@ -116,10 +116,7 @@ CIVILIAN
 	<text id="event_XFTL_BIG_DOCKING_text"/>
 	<choice>
 		<text id="event_XFTL_BIG_DOCKING_c1_choice"/>
-		<event>
-			<text id="event_XFTL_BIG_DOCKING_c1_text"/>
-			<autoReward level="LOW">standard</autoReward>
-		</event>
+		<event load="XFTL_BIG_DOCKING_OUTCOME"/>
 	</choice>
 	<choice req="xftl_ship_size" lvl="2" hidden="true">
 		<text id="event_XFTL_BIG_DOCKING_c2_choice"/>
@@ -128,11 +125,32 @@ CIVILIAN
 			<autoReward level="MED" xftlScale="size">scrap_only</autoReward>
 		</event>
 	</choice>
+	<choice req="teleporter" xftlCount="2" hidden="true">
+		<text id="event_XFTL_BIG_DOCKING_c4_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_DOCKING_c4_text"/>
+			<autoReward level="MED">standard</autoReward>
+		</event>
+	</choice>
 	<choice>
 		<text id="event_XFTL_BIG_DOCKING_c3_choice"/>
 		<event/>
 	</choice>
 </event>
+<eventList name="XFTL_BIG_DOCKING_OUTCOME">
+	<event>
+		<text id="event_XFTL_BIG_DOCKING_c1_text"/>
+		<autoReward level="LOW">standard</autoReward>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_DOCKING_c1_text"/>
+		<autoReward level="LOW">standard</autoReward>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_DOCKING_OUTCOME_2_text"/>
+		<damage amount="2"/>
+	</event>
+</eventList>
 
 <textList name="XFTL_BIG_FAME">
 	<text id="text_XFTL_BIG_FAME_1"/>
@@ -143,15 +161,17 @@ CIVILIAN
 	<text load="XFTL_BIG_FAME"/>
 	<choice>
 		<text id="event_XFTL_BIG_FAME_c1_choice"/>
-		<event>
-			<text id="event_XFTL_BIG_FAME_c1_text"/>
-			<crewMember amount="1"/>
-		</event>
+		<event load="XFTL_BIG_FAME_OUTCOME"/>
 	</choice>
 	<choice>
 		<text id="event_XFTL_BIG_FAME_c2_choice"/>
+		<event load="XFTL_BIG_FAME_SUPPLIES_OUTCOME"/>
+	</choice>
+	<choice req="human" lvl="3" hidden="true">
+		<text id="event_XFTL_BIG_FAME_c3_choice"/>
 		<event>
-			<text id="event_XFTL_BIG_FAME_c2_text"/>
+			<text id="event_XFTL_BIG_FAME_c3_text"/>
+			<crewMember amount="1"/>
 			<item_modify xftlScale="size">
 				<item type="fuel" min="1" max="3"/>
 				<item type="missiles" min="1" max="2"/>
@@ -159,6 +179,40 @@ CIVILIAN
 		</event>
 	</choice>
 </event>
+<eventList name="XFTL_BIG_FAME_OUTCOME">
+	<event>
+		<text id="event_XFTL_BIG_FAME_c1_text"/>
+		<crewMember amount="1"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_FAME_c1_text"/>
+		<crewMember amount="1"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_FAME_OUTCOME_2_text"/>
+		<modifyPursuit amount="1"/>
+	</event>
+</eventList>
+<eventList name="XFTL_BIG_FAME_SUPPLIES_OUTCOME">
+	<event>
+		<text id="event_XFTL_BIG_FAME_c2_text"/>
+		<item_modify xftlScale="size">
+			<item type="fuel" min="1" max="3"/>
+			<item type="missiles" min="1" max="2"/>
+		</item_modify>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_FAME_c2_text"/>
+		<item_modify xftlScale="size">
+			<item type="fuel" min="1" max="3"/>
+			<item type="missiles" min="1" max="2"/>
+		</item_modify>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_FAME_SUPPLIES_OUTCOME_2_text"/>
+		<ship load="PIRATE" hostile="true"/>
+	</event>
+</eventList>
 
 <event name="XFTL_BIG_TOW">
 	<text id="event_XFTL_BIG_TOW_text"/>
@@ -168,6 +222,16 @@ CIVILIAN
 			<text id="event_XFTL_BIG_TOW_c1_text"/>
 			<item_modify>
 				<item type="fuel" min="-2" max="-2"/>
+			</item_modify>
+			<autoReward level="HIGH" xftlScale="size">standard</autoReward>
+		</event>
+	</choice>
+	<choice req="pilot" lvl="3" hidden="true">
+		<text id="event_XFTL_BIG_TOW_c3_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_TOW_c3_text"/>
+			<item_modify>
+				<item type="fuel" min="-1" max="-1"/>
 			</item_modify>
 			<autoReward level="HIGH" xftlScale="size">standard</autoReward>
 		</event>
@@ -202,6 +266,14 @@ CIVILIAN
 			</item_modify>
 		</event>
 	</choice>
+	<choice req="medbay" lvl="4" hidden="true">
+		<text id="event_XFTL_BIG_REFUGEES_c4_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_REFUGEES_c4_text"/>
+			<crewMember amount="1"/>
+			<autoReward level="LOW">standard</autoReward>
+		</event>
+	</choice>
 	<choice>
 		<text id="event_XFTL_BIG_REFUGEES_c3_choice"/>
 		<event/>
@@ -213,6 +285,13 @@ CIVILIAN
 	<choice>
 		<text id="event_XFTL_BIG_ENGINEERS_c1_choice"/>
 		<event load="XFTL_BIG_ENGINEERS_OUTCOME"/>
+	</choice>
+	<choice req="doors" lvl="3" hidden="true">
+		<text id="event_XFTL_BIG_ENGINEERS_c3_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_ENGINEERS_c3_text"/>
+			<upgrade amount="1" system="reactor"/>
+		</event>
 	</choice>
 	<choice>
 		<text id="event_XFTL_BIG_ENGINEERS_c2_choice"/>
@@ -247,19 +326,45 @@ CIVILIAN
 			</item_modify>
 		</event>
 	</choice>
-	<choice>
-		<text id="event_XFTL_BIG_CUSTOMS_c2_choice"/>
+	<choice req="hacking" xftlCount="2" hidden="true">
+		<text id="event_XFTL_BIG_CUSTOMS_c3_choice"/>
 		<event>
-			<text id="event_XFTL_BIG_CUSTOMS_c2_text"/>
+			<text id="event_XFTL_BIG_CUSTOMS_c3_text"/>
+			<item_modify xftlScale="size">
+				<item type="fuel" min="2" max="2"/>
+			</item_modify>
 		</event>
 	</choice>
+	<choice>
+		<text id="event_XFTL_BIG_CUSTOMS_c2_choice"/>
+		<event load="XFTL_BIG_CUSTOMS_OUTCOME"/>
+	</choice>
 </event>
+<eventList name="XFTL_BIG_CUSTOMS_OUTCOME">
+	<event>
+		<text id="event_XFTL_BIG_CUSTOMS_c2_text"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_CUSTOMS_c2_text"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_CUSTOMS_OUTCOME_2_text"/>
+		<modifyPursuit amount="1"/>
+	</event>
+</eventList>
 
 <event name="XFTL_BIG_ESCORT">
 	<text id="event_XFTL_BIG_ESCORT_text"/>
 	<choice>
 		<text id="event_XFTL_BIG_ESCORT_c1_choice"/>
 		<event load="XFTL_BIG_ESCORT_OUTCOME"/>
+	</choice>
+	<choice req="drones" xftlCount="2" hidden="true">
+		<text id="event_XFTL_BIG_ESCORT_c3_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_ESCORT_c3_text"/>
+			<autoReward level="MED" xftlScale="size">standard</autoReward>
+		</event>
 	</choice>
 	<choice>
 		<text id="event_XFTL_BIG_ESCORT_c2_choice"/>
@@ -296,6 +401,17 @@ CIVILIAN
 			<item_modify>
 				<item type="scrap" min="-25" max="-25"/>
 			</item_modify>
+			<damage amount="-6" xftlScale="size"/>
+		</event>
+	</choice>
+	<choice req="engi" lvl="2" hidden="true">
+		<text id="event_XFTL_BIG_TRADER_c4_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_TRADER_c4_text"/>
+			<item_modify>
+				<item type="scrap" min="-40" max="-40"/>
+			</item_modify>
+			<augment name="RANDOM"/>
 			<damage amount="-6" xftlScale="size"/>
 		</event>
 	</choice>
@@ -352,6 +468,13 @@ HOSTILE
 		<text id="event_XFTL_BIG_PIRATES_c2_choice"/>
 		<event load="XFTL_BIG_PIRATES_STANDOFF"/>
 	</choice>
+	<choice req="ENERGY_SHIELD" lvl="3" hidden="true">
+		<text id="event_XFTL_BIG_PIRATES_c3_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_PIRATES_c3_text"/>
+			<autoReward level="MED">scrap_only</autoReward>
+		</event>
+	</choice>
 </event>
 <eventList name="XFTL_BIG_PIRATES_STANDOFF">
 	<event>
@@ -391,6 +514,13 @@ HOSTILE
 			<text id="event_XFTL_BIG_MINEFIELD_c3_text"/>
 		</event>
 	</choice>
+	<choice req="sensors" lvl="3" hidden="true">
+		<text id="event_XFTL_BIG_MINEFIELD_c4_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_MINEFIELD_c4_text"/>
+			<autoReward level="MED">stuff</autoReward>
+		</event>
+	</choice>
 </event>
 <eventList name="XFTL_BIG_MINEFIELD_OUTCOME">
 	<event>
@@ -425,6 +555,13 @@ HOSTILE
 			<autoReward level="LOW">standard</autoReward>
 		</event>
 	</choice>
+	<choice req="FTL_JAMMER" hidden="true">
+		<text id="event_XFTL_BIG_RAM_c4_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_RAM_c4_text"/>
+			<autoReward level="LOW">standard</autoReward>
+		</event>
+	</choice>
 	<choice>
 		<text id="event_XFTL_BIG_RAM_c3_choice"/>
 		<event>
@@ -436,8 +573,21 @@ HOSTILE
 
 <event name="XFTL_BIG_INTERDICTOR">
 	<text id="event_XFTL_BIG_INTERDICTOR_text"/>
-	<status type="limit" target="player" system="engines" amount="2"/>
-	<ship load="XFTL_REBEL_BATTLEGROUP" hostile="true"/>
+	<choice>
+		<text id="event_XFTL_BIG_INTERDICTOR_c1_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_INTERDICTOR_c1_text"/>
+			<status type="limit" target="player" system="engines" amount="2"/>
+			<ship load="XFTL_REBEL_BATTLEGROUP" hostile="true"/>
+		</event>
+	</choice>
+	<choice req="battery" xftlCount="2" hidden="true">
+		<text id="event_XFTL_BIG_INTERDICTOR_c2_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_INTERDICTOR_c2_text"/>
+			<ship load="XFTL_REBEL_BATTLEGROUP" hostile="true"/>
+		</event>
+	</choice>
 </event>
 
 <event name="XFTL_BIG_MANTIS">
@@ -453,6 +603,13 @@ HOSTILE
 		<text id="event_XFTL_BIG_MANTIS_c2_choice"/>
 		<event load="XFTL_BIG_MANTIS_OUTCOME"/>
 	</choice>
+	<choice req="mantis" lvl="2" hidden="true">
+		<text id="event_XFTL_BIG_MANTIS_c3_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_MANTIS_c3_text"/>
+			<autoReward level="LOW">standard</autoReward>
+		</event>
+	</choice>
 </event>
 <eventList name="XFTL_BIG_MANTIS_OUTCOME">
 	<event>
@@ -466,7 +623,20 @@ HOSTILE
 
 <event name="XFTL_BIG_ROCK">
 	<text id="event_XFTL_BIG_ROCK_text"/>
-	<ship load="XFTL_ROCK_PACK" hostile="true"/>
+	<choice>
+		<text id="event_XFTL_BIG_ROCK_c1_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_ROCK_c1_text"/>
+			<ship load="XFTL_ROCK_PACK" hostile="true"/>
+		</event>
+	</choice>
+	<choice req="rock" lvl="3" hidden="true">
+		<text id="event_XFTL_BIG_ROCK_c2_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_ROCK_c2_text"/>
+			<autoReward level="LOW">standard</autoReward>
+		</event>
+	</choice>
 </event>
 
 
@@ -493,6 +663,13 @@ NEBULA
 			<item_modify xftlScale="size">
 				<item type="fuel" min="-1" max="-1"/>
 			</item_modify>
+			<modifyPursuit amount="-1"/>
+		</event>
+	</choice>
+	<choice req="cloaking" xftlCount="2" hidden="true">
+		<text id="event_XFTL_BIG_NEBULA_WAKE_c3_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_NEBULA_WAKE_c3_text"/>
 			<modifyPursuit amount="-1"/>
 		</event>
 	</choice>
@@ -524,6 +701,15 @@ NEBULA
 			<text id="event_XFTL_BIG_NEBULA_SLUG_c2_text"/>
 			<item_modify xftlScale="size">
 				<item type="scrap" min="-10" max="-10"/>
+				<item type="fuel" min="4" max="4"/>
+			</item_modify>
+		</event>
+	</choice>
+	<choice req="slug" lvl="2" hidden="true">
+		<text id="event_XFTL_BIG_NEBULA_SLUG_c4_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_NEBULA_SLUG_c4_text"/>
+			<item_modify xftlScale="size">
 				<item type="fuel" min="4" max="4"/>
 			</item_modify>
 		</event>
@@ -561,6 +747,13 @@ NEBULA
 			<modifyPursuit amount="1"/>
 		</event>
 	</choice>
+	<choice req="REPAIR_ARM" hidden="true">
+		<text id="event_XFTL_BIG_NEBULA_HIDE_c3_choice"/>
+		<event>
+			<text id="event_XFTL_BIG_NEBULA_HIDE_c3_text"/>
+			<damage amount="-3" xftlScale="size"/>
+		</event>
+	</choice>
 	<choice>
 		<text id="event_XFTL_BIG_NEBULA_HIDE_c2_choice"/>
 		<event/>
@@ -578,48 +771,130 @@ ACT 2 SECTORS
 	<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_text"/>
 	<choice>
 		<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_c1_choice"/>
-		<event>
-			<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_c1_text"/>
-			<crewMember amount="1" all_skills="1"/>
-		</event>
+		<event load="XFTL_BIG_REMNANT_FLAGSHIP_CREW_OUTCOME"/>
 	</choice>
 	<choice>
 		<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_c2_choice"/>
-		<event>
-			<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_c2_text"/>
-			<damage amount="-8" xftlScale="size"/>
-		</event>
+		<event load="XFTL_BIG_REMNANT_FLAGSHIP_REPAIRS_OUTCOME"/>
 	</choice>
 	<choice>
 		<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_c3_choice"/>
+		<event load="XFTL_BIG_REMNANT_FLAGSHIP_WEAPON_OUTCOME"/>
+	</choice>
+	<choice req="xftl_combined_weapon" lvl="2" hidden="true">
+		<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_c4_choice"/>
 		<event>
-			<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_c3_text"/>
+			<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_c4_text"/>
 			<weapon name="RANDOM"/>
+			<autoReward level="LOW">standard</autoReward>
 		</event>
 	</choice>
 </event>
+<eventList name="XFTL_BIG_REMNANT_FLAGSHIP_CREW_OUTCOME">
+	<event>
+		<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_c1_text"/>
+		<crewMember amount="1" all_skills="1"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_c1_text"/>
+		<crewMember amount="1" all_skills="1"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_CREW_OUTCOME_2_text"/>
+		<modifyPursuit amount="1"/>
+	</event>
+</eventList>
+<eventList name="XFTL_BIG_REMNANT_FLAGSHIP_REPAIRS_OUTCOME">
+	<event>
+		<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_c2_text"/>
+		<damage amount="-8" xftlScale="size"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_c2_text"/>
+		<damage amount="-8" xftlScale="size"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_REPAIRS_OUTCOME_2_text"/>
+		<damage amount="2" system="random"/>
+	</event>
+</eventList>
+<eventList name="XFTL_BIG_REMNANT_FLAGSHIP_WEAPON_OUTCOME">
+	<event>
+		<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_c3_text"/>
+		<weapon name="RANDOM"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_c3_text"/>
+		<weapon name="RANDOM"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_REMNANT_FLAGSHIP_WEAPON_OUTCOME_2_text"/>
+		<ship load="REBEL" hostile="true"/>
+	</event>
+</eventList>
 
 <event name="XFTL_BIG_ANVIL_SISTER">
 	<text id="event_XFTL_BIG_ANVIL_SISTER_text"/>
 	<choice>
 		<text id="event_XFTL_BIG_ANVIL_SISTER_c1_choice"/>
-		<event>
-			<text id="event_XFTL_BIG_ANVIL_SISTER_c1_text"/>
-			<augment name="RANDOM"/>
-		</event>
+		<event load="XFTL_BIG_ANVIL_SISTER_SYSTEMS_OUTCOME"/>
 	</choice>
 	<choice>
 		<text id="event_XFTL_BIG_ANVIL_SISTER_c2_choice"/>
-		<event>
-			<text id="event_XFTL_BIG_ANVIL_SISTER_c2_text"/>
-			<damage amount="-15" xftlScale="size"/>
-		</event>
+		<event load="XFTL_BIG_ANVIL_SISTER_PLATING_OUTCOME"/>
 	</choice>
 	<choice>
 		<text id="event_XFTL_BIG_ANVIL_SISTER_c3_choice"/>
+		<event load="XFTL_BIG_ANVIL_SISTER_REACTOR_OUTCOME"/>
+	</choice>
+	<choice req="xftl_combined_weapon" lvl="3" hidden="true">
+		<text id="event_XFTL_BIG_ANVIL_SISTER_c4_choice"/>
 		<event>
-			<text id="event_XFTL_BIG_ANVIL_SISTER_c3_text"/>
-			<upgrade amount="2" system="reactor"/>
+			<text id="event_XFTL_BIG_ANVIL_SISTER_c4_text"/>
+			<augment name="RANDOM"/>
+			<upgrade amount="1" system="reactor"/>
 		</event>
 	</choice>
 </event>
+<eventList name="XFTL_BIG_ANVIL_SISTER_SYSTEMS_OUTCOME">
+	<event>
+		<text id="event_XFTL_BIG_ANVIL_SISTER_c1_text"/>
+		<augment name="RANDOM"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_ANVIL_SISTER_c1_text"/>
+		<augment name="RANDOM"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_ANVIL_SISTER_SYSTEMS_OUTCOME_2_text"/>
+		<damage amount="2" system="random"/>
+	</event>
+</eventList>
+<eventList name="XFTL_BIG_ANVIL_SISTER_PLATING_OUTCOME">
+	<event>
+		<text id="event_XFTL_BIG_ANVIL_SISTER_c2_text"/>
+		<damage amount="-15" xftlScale="size"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_ANVIL_SISTER_c2_text"/>
+		<damage amount="-15" xftlScale="size"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_ANVIL_SISTER_PLATING_OUTCOME_2_text"/>
+		<damage amount="2" system="room" effect="fire"/>
+	</event>
+</eventList>
+<eventList name="XFTL_BIG_ANVIL_SISTER_REACTOR_OUTCOME">
+	<event>
+		<text id="event_XFTL_BIG_ANVIL_SISTER_c3_text"/>
+		<upgrade amount="2" system="reactor"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_ANVIL_SISTER_c3_text"/>
+		<upgrade amount="2" system="reactor"/>
+	</event>
+	<event>
+		<text id="event_XFTL_BIG_ANVIL_SISTER_REACTOR_OUTCOME_2_text"/>
+		<modifyPursuit amount="1"/>
+	</event>
+</eventList>

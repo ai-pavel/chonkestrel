@@ -127,8 +127,7 @@ class PauseWindow(val game: InGameState, val close: () -> Unit) : Window() {
         if (mousePos.containedInBox(questBox.position, questBox.size) && questBox.isVisible) {
             g.colour = Constants.UI_BUTTON_HOVER
             drawOutline(g, questBox)
-
-            // TODO tooltip
+            g.tooltip = textTooltip(questTooltip())
         }
 
         val victoryBox = widgetTree.byId["victory"]!!
@@ -213,6 +212,18 @@ class PauseWindow(val game: InGameState, val close: () -> Unit) : Window() {
         return lines.joinToString("\n")
     }
 
+    // The ship's unlock quest (vanilla's ships'): what it is, and whether
+    // it's done
+    private fun questTooltip(): String {
+        val t = game.translator
+        val family = shipFamily ?: return ""
+        val shipClass = game.player.type.shipClass?.let { t[it] } ?: game.player.type.name
+        val lines = arrayListOf(t["quest_ach_title"].replace("\\1", shipClass), t["quest_ach"].replace("\\1", shipClass))
+        family.ships.firstNotNullOfOrNull { t.getOrNull("ship_${it}_unlock") }?.let { lines += it }
+        lines += if (game.mainGame.profile.getShipUnlock(family) != null) t["ship_unlocked"] else t["xftl_ach_locked"]
+        return lines.joinToString("\n")
+    }
+
     private fun textTooltip(text: String): ITooltipProvider = object : StandardTooltip(game) {
         override val customMaxWidth: Int get() = TOOLTIP_WIDTH
         override fun getText(): String = text
@@ -283,9 +294,12 @@ class PauseWindow(val game: InGameState, val close: () -> Unit) : Window() {
         game.mainGame.switchToMainMenu()
     }
 
+    // Going to the hangar loses this game, so ask first, as restarting does
     private fun hangarClicked() {
-        // TODO warning box
-        game.mainGame.switchToShipSelect()
+        val ui = game.shipUI
+        ui.showMenuWindow(ConfirmWindow(game, game.translator["confirm_end_game"], {
+            game.mainGame.switchToShipSelect()
+        }) { ui.showPauseWindow() })
     }
 
     // Starting again loses this game, so ask first (vanilla's question),

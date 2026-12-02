@@ -1,4 +1,4 @@
-.PHONY: art run test debug rich randomize window icon release bulwarks web
+.PHONY: art run test debug rich randomize window icon release bulwarks web strange unhinged events
 
 # `ftl.dat`'s location: XFTL_DATAFILE if it's set, or else a copy (or a
 # link) in this directory, which git ignores
@@ -41,23 +41,24 @@ $(MOD_ORDER):
 # (wide_passages adds doors to the layouts of the four ship scripts, so it
 # comes after them.)
 ART = mods/chonkestrel/img/.generated
-ART_TOOLS = ship_variants hybrid_ships boss_ships weapon_sizes system_buttons drone_sizes door_sizes chonkestrel_art race_ships wide_passages hangar_art achievement_art skill_icons
+ART_TOOLS = ship_variants hybrid_ships boss_ships weapon_sizes system_buttons drone_sizes door_sizes chonkestrel_art race_ships wide_passages hangar_art capital_art achievement_art skill_icons
 $(ART): $(ART_TOOLS:%=tools/%.py)
 	$(MAKE) art
 
 # They're run by tools/make_art.py, which shows a progress bar, the command
 # running and the last line it printed, and keeps their output in
 # cache/art.log. The Python they run with: the first of these that has
-# Pillow, NumPy and SciPy (Homebrew's newest python3 may not), unless
-# PYTHON is set
-PYTHON ?= $(shell for p in python3 python3.13 python3.12 python3.11; do $$p -c 'import PIL, numpy, scipy' 2>/dev/null && { echo $$p; break; }; done)
+# Pillow, NumPy and SciPy, trying PYTHON first if it's set (Homebrew's
+# newest python3 may not have them, and another python3.11 on the PATH,
+# uv's say, may shadow Homebrew's)
+ART_PYTHON = $(shell for p in $(PYTHON) python3 python3.13 python3.12 python3.11 /opt/homebrew/bin/python3 /opt/homebrew/bin/python3.1[0-9] /usr/local/bin/python3; do $$p -c 'import PIL, numpy, scipy' 2>/dev/null && { echo $$p; break; }; done)
 
 art:
-	@test -n "$(PYTHON)" || { echo "No python3 with Pillow, NumPy and SciPy: python3 -m pip install pillow numpy scipy (see BUILD.md)"; exit 1; }
-	$(PYTHON) tools/make_art.py $(DATAFILE) cache/art.log $(ART_TOOLS)
+	@test -n "$(ART_PYTHON)" || { echo "No python3 with Pillow, NumPy and SciPy (tried: $(or $(PYTHON),) python3, python3.11-3.13, /opt/homebrew/bin/python3*): python3 -m pip install pillow numpy scipy (see BUILD.md)"; exit 1; }
+	$(ART_PYTHON) tools/make_art.py $(DATAFILE) cache/art.log $(ART_TOOLS)
 	touch $(ART)
 
-randomize debug rich run window icon bulwarks: $(MOD_ORDER) $(ART)
+randomize debug rich run window icon bulwarks strange unhinged events: $(MOD_ORDER) $(ART)
 
 randomize:
 	XFTL_DEBUG=1 XFTL_RANDOMIZE=1 $(RUNNER)
@@ -78,6 +79,22 @@ run:
 # saved apart from the usual game
 bulwarks:
 	XFTL_DEBUG=1 XFTL_BULWARK_DEMO=1 $(PARAM1) XFTL_SAVE_DIR=$(abspath cache/bulwarks) ./gradlew run
+
+# The events viewer: a new debug game that plays an event list's events one
+# after another, with every blue option open, to read and try them (see
+# doc/game/events.md), saved apart from the usual game. `make strange` and
+# `make unhinged` play Wild Space's; any other list with
+# make events EVENTS=XFTL_MORE_ENGI. They're in Russian (XFTL_LANG, see
+# Language), or another language with make strange EVENTS_LANG=en (de, es,
+# fr, it); the game's own language option isn't touched.
+EVENTS = XFTL_WILD_STRANGE
+EVENTS_LANG ?= ru
+events:
+	XFTL_DEBUG=1 XFTL_EVENTS_DEMO=$(EVENTS) XFTL_LANG=$(EVENTS_LANG) $(PARAM1) $(PARAM3) XFTL_SAVE_DIR=$(abspath cache/events) ./gradlew run
+strange:
+	$(MAKE) events EVENTS=XFTL_WILD_STRANGE_ALL
+unhinged:
+	$(MAKE) events EVENTS=XFTL_WILD_UNHINGED_ALL
 
 # Run the tests (see doc/tools/tests.md), or only some of them:
 # make test TESTS='*CrewTest'. The totals are in build/test-results/test/.

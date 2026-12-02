@@ -96,7 +96,7 @@ class BombBlueprint(xml: Element) : AbstractWeaponBlueprint(xml) {
             val missed = !firedAtSelf && target.ship.pickMissed(-type.accuracyModifier, shooter = ship)
             val hitSuperShield = !firedAtSelf && target.ship.superShield > 0 && !missed
 
-            target.ship.projectiles += makeBomb(target, missed, hitSuperShield)
+            target.ship.projectiles += makeBomb(target, missed, hitSuperShield).also { it.firedFrom = ship }
         }
 
         override fun fire(targetSource: () -> Room) {
@@ -158,6 +158,13 @@ class BombBlueprint(xml: Element) : AbstractWeaponBlueprint(xml) {
         val missed: Boolean,
         val hitSuperShield: Boolean
     ) : IProjectile {
+        /**
+         * The ship that fired it, if it's known (it isn't saved): a bomb
+         * that explodes after the two have stopped fighting (an enemy that
+         * turned to the player's side, say, see Ship.isOutOfTheFightWith)
+         * does no harm, as a shot on its way would miss.
+         */
+        var firedFrom: xyz.znix.xftl.Ship? = null
 
         override var position: ConstFPoint = ConstFPoint.ZERO
             private set
@@ -231,7 +238,8 @@ class BombBlueprint(xml: Element) : AbstractWeaponBlueprint(xml) {
             val damage = Damage(type)
             // TODO implement chain damage for bombs
 
-            if (missed) {
+            val firedFrom = firedFrom
+            if (missed || (firedFrom != null && currentSpace.isOutOfTheFightWith(firedFrom))) {
                 // Don't deal any damage
             } else if (hitSuperShield) {
                 // Add sys to hull damage for super shield damage, and for popping

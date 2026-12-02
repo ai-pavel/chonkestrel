@@ -15,6 +15,7 @@ import xyz.znix.xftl.augments.AugZoltanShield;
 import xyz.znix.xftl.augments.AugmentBlueprint;
 import xyz.znix.xftl.crew.*;
 import xyz.znix.xftl.devutil.AutoplayDirector;
+import xyz.znix.xftl.devutil.EventsDemo;
 import xyz.znix.xftl.devutil.DebugConsole;
 import xyz.znix.xftl.devutil.DebugFlagManager;
 import xyz.znix.xftl.drones.AbstractExternalDrone;
@@ -69,6 +70,11 @@ public class InGameState extends MainGame.GameState {
 
     private Difficulty difficulty = Difficulty.NORMAL;
 
+    // How strange its events get (see WildSpace): picked in the new game
+    // window (see MainGame.getNewGameWildSpace), and the game's own from
+    // then on, kept in its save
+    private WildSpace wildSpace = WildSpace.OFF;
+
     // These are copied from the GameContent object for convenience
     private final Datafile df;
     private final boolean enableAdvancedEdition;
@@ -117,6 +123,11 @@ public class InGameState extends MainGame.GameState {
     private Room hoveredRoom;
     private RoomClickListener clickEvent;
     private final boolean[] mouseDownPrev = new boolean[3];
+
+    /** Whether the mouse's [button] was held down at the last update, for dragging (see Slider). */
+    public boolean isMouseButtonDown(int button) {
+        return button >= 0 && button < mouseDownPrev.length && mouseDownPrev[button];
+    }
 
     private ITooltipProvider lastFameTooltip;
 
@@ -201,6 +212,21 @@ public class InGameState extends MainGame.GameState {
         return counters.getOrDefault(name, 0);
     }
 
+    /**
+     * The event to show for [event]: another one in its place if a counter's
+     * reached the value it names (see Event.instead), and so on.
+     */
+    public Event insteadOf(Event event) {
+        // (a few steps at most, in case they point at each other)
+        for (int i = 0; i < 8; i++) {
+            Event.Instead instead = event.getInstead();
+            if (instead == null || getCounter(instead.getCounter()) < instead.getAtLeast())
+                return event;
+            event = eventManager.get(instead.getEvent()).resolve();
+        }
+        return event;
+    }
+
     /** Add [amount] to a game-wide counter (see {@link #counters}), returning its new value. */
     public int addToCounter(String name, int amount) {
         int value = getCounter(name) + amount;
@@ -278,6 +304,10 @@ public class InGameState extends MainGame.GameState {
         this.difficulty = difficulty;
         // Before the crew are made, as they're named straight away
         this.namePreset = namePreset;
+        // Before the first sector's made, as it picks its events by it (the
+        // menu's ship and the tests, without a profile, have none)
+        if (mainGame != null && !menuScene)
+            this.wildSpace = mainGame.getNewGameWildSpace();
         startingShipBlueprint = blueprintManager.getShip(playerShipName);
 
         gameMap = new GameMap(df, eventManager, enableAdvancedEdition, Random.Default);
@@ -330,6 +360,8 @@ public class InGameState extends MainGame.GameState {
         difficulty = Difficulty.valueOf(root.getAttributeValue("difficulty"));
         // Older saves don't have one, and use the one XFTL_NAMES picks
         namePreset = root.getAttributeValue("namePreset");
+        // (nor this, and were off)
+        wildSpace = WildSpace.Companion.parse(root.getAttributeValue("wildSpace"));
 
         isCurrentlyLoadingSave = true;
         loadGameState(root);
@@ -777,7 +809,11 @@ public class InGameState extends MainGame.GameState {
                 shipUI.weaponHotkeyPressed(i, shiftPressed);
             }
         }
-        // TODO drone hotkeys
+        for (int i = 0; i < VanillaHotkeys.DRONE_SLOTS.size(); i++) {
+            if (key.getId().equals(VanillaHotkeys.DRONE_SLOTS.get(i))) {
+                shipUI.droneHotkeyPressed(i, shiftPressed);
+            }
+        }
 
         shipUI.hotkeyPressed(key, in);
     }
@@ -826,7 +862,8 @@ public class InGameState extends MainGame.GameState {
         // the player still has crew inside, they can see inside, to control
         // and recover them.
         for (Opponent opponent : opponents) {
-            opponent.getUi().render(container, g, hoveredRoom, opponent.isInteriorVisible(player), opponent.getHostile());
+            opponent.getUi().render(container, g, hoveredRoom, opponent.isInteriorVisible(player), opponent.getHostile(),
+                    opponent.getAlly());
         }
 
         // The ships jumping away (see JumpAwayEffect)
@@ -894,6 +931,9 @@ public class InGameState extends MainGame.GameState {
         // (in the same small font as the build's version, in the bottom right),
         // or in debug mode, where the player is
         String autoplayStatus = AutoplayDirector.getStatus();
+        // (or the events viewer's, which event it's on)
+        if (autoplayStatus == null)
+            autoplayStatus = EventsDemo.getStatus();
         if (autoplayStatus == null && XftlDebug.INSTANCE.getEnabled() && !XftlDebug.INSTANCE.getRecording()) {
             autoplayStatus = debugStatus();
         }
@@ -1300,6 +1340,35 @@ public class InGameState extends MainGame.GameState {
      * the debug option that skips events. Bosses are left alone, as
      * removing them would break the boss fight.
      */
+    /**
+     * The debug option to skip an event (see DialogueWindow): the enemy ship
+     * it brought goes, as if it had never come. But at the Mainframe, it
+     * beats the phase the event's for, as if it had been destroyed, so the
+     * next one comes (or, after the last, the game's won), rather than the
+     * Mainframe going for good.
+     */
+    public void debugSkipEvent() {
+        Sector sector = currentBeacon.getSector();
+        boolean mainframe = sector.isLastStand() && sector.getType().getFinishEventName() != null
+                && currentBeacon.isBase();
+        Ship enemy = getEnemy();
+        if (enemy != null && enemy.getColossal() != null
+                && enemy.getColossal().getKind().getMainframePhase() > 0) {
+            int phase = enemy.getColossal().getKind().getMainframePhase();
+            setEnemy(null, false);
+            currentBeacon.setShip(null);
+            mainframePhaseBeaten(null, phase);
+            return;
+        }
+        // (its ship not there yet: the phase's event, before its fight, and
+        // not the break after one's beaten)
+        if (mainframe && enemy == null && sector.getMainframeBreak() <= 0f) {
+            mainframePhaseBeaten(null, sector.getMainframePhase());
+            return;
+        }
+        debugRemoveEnemy();
+    }
+
     public void debugRemoveEnemy() {
         if (getEnemy() == null || getEnemy().getBoss() != null)
             return;
@@ -1375,7 +1444,261 @@ public class InGameState extends MainGame.GameState {
 
             drone.setPowered(false);
         }
+
     }
+
+    /**
+     * Whether [opponent] can offer to turn on its leader for a bribe (see
+     * {@link #offerTurncoat}): a wingman still fighting (not the main enemy
+     * ship, nor a boss), with a crew to take the money (not an automated
+     * ship), that isn't running, and while neither side's boarders are
+     * aboard the other.
+     */
+    public boolean canTurncoat(@NotNull Opponent opponent) {
+        Ship ship = opponent.getShip();
+        if (!opponent.getHostile() || opponent == getMainOpponent() || ship.getBoss() != null
+                || ship.getColossal() != null || ship.getAutomated() || ship.isDead() || ship.getEscapeTimer() != null)
+            return false;
+        for (AbstractCrew crew : player.getCrew()) {
+            if (crew instanceof LivingCrew living && living.getOwnerShip() == ship)
+                return false;
+        }
+        for (AbstractCrew crew : ship.getCrew()) {
+            if (crew instanceof LivingCrew living && living.getOwnerShip() == player)
+                return false;
+        }
+        return true;
+    }
+
+    /**
+     * Once in a fight, a hurt enemy wingman may offer to turn on its leader,
+     * for scrap, as a ship offers to surrender: an event (XFTL_TURNCOAT_1, _2
+     * or _3, dearer further in), whose `<xftlTurncoat/>` choice, paid for,
+     * makes it the player's ally (see {@link #turncoatAccepted}). Called as
+     * it's updated (see updateOpponents).
+     */
+    private void offerTurncoat(Opponent opponent) {
+        float chance = TURNCOAT_CHANCE * turncoatWillingness(opponent.getShip());
+        offerTurncoat(opponent, Random.Default.nextFloat() < chance);
+    }
+
+    /** [offerTurncoat], with whether it [offers] once it's hurt enough (for the tests). */
+    void offerTurncoat(Opponent opponent, boolean offers) {
+        Ship ship = opponent.getShip();
+        if (opponent.getTurncoatOffered() || ship.getHealth() > ship.getMaxHealth() * TURNCOAT_HULL
+                || !canTurncoat(opponent))
+            return;
+        opponent.setTurncoatOffered(true);
+        if (offers)
+            showTurncoat(opponent, false);
+    }
+
+    /**
+     * As the fight starts (once the event that started it is closed), each
+     * enemy wingman may offer to turn before it's been hurt, for twice as
+     * much: [EARLY_TURNCOAT_CHANCE], times how willing its kind is (see
+     * turncoatWillingness). Only one offer at the start of a fight.
+     */
+    private void offerEarlyTurncoats() {
+        if (shipUI != null && shipUI.isWindowOpen())
+            return;
+        for (Opponent opponent : getWingmen()) {
+            float chance = EARLY_TURNCOAT_CHANCE * turncoatWillingness(opponent.getShip());
+            if (offerEarlyTurncoat(opponent, Random.Default.nextFloat() < chance))
+                return;
+        }
+    }
+
+    /**
+     * [offerEarlyTurncoats] for one wingman, with whether it [offers] (for
+     * the tests). Returns whether it did, and if so, no other wingman gets
+     * its chance in this fight.
+     */
+    boolean offerEarlyTurncoat(Opponent opponent, boolean offers) {
+        if (opponent.getEarlyTurncoatRolled())
+            return false;
+        opponent.setEarlyTurncoatRolled(true);
+        if (!offers || !canTurncoat(opponent))
+            return false;
+        for (Opponent other : getWingmen())
+            other.setEarlyTurncoatRolled(true);
+        showTurncoat(opponent, true);
+        return true;
+    }
+
+    // Show [opponent]'s offer to turn: the event for this part of the game,
+    // XFTL_TURNCOAT_<n>, or XFTL_TURNCOAT_EARLY_<n> at the start of a fight
+    private void showTurncoat(Opponent opponent, boolean early) {
+        IEvent event = eventManager.getOrNull(turncoatEventName(kindOf(opponent.getShip()), early));
+        if (event == null)
+            event = eventManager.getOrNull(turncoatEventName(null, early));
+        if (event == null)
+            return;
+        turncoatOpponent = opponent;
+        showEventDialogue(event.resolve(), Random.Default.nextInt());
+    }
+
+    /**
+     * The turncoat's offer for a ship of [kind] (or the general one, for
+     * null), as it's turning [early] or not: each kind has its own ways of
+     * getting it for less, by who's aboard and what the ship has
+     * (XFTL_TURNCOAT_EARLY_PIRATE, say; see doc/game/allies.md). Its prices
+     * go up every sector (xftlScale="sector", see Event.sectorPriceFactor).
+     */
+    @NotNull
+    public static String turncoatEventName(@Nullable ShipKind kind, boolean early) {
+        return "XFTL_TURNCOAT" + (early ? "_EARLY" : "") + (kind != null ? "_" + kind.name() : "");
+    }
+
+    /**
+     * The kinds of ship that turn on their leaders and surrender more or
+     * less readily (see turncoatWillingness and surrenderWillingness).
+     */
+    public enum ShipKind { CHORUS, REBEL, DESERTER, PIRATE, SLUG, ZOLTAN, CRYSTAL, MANTIS, ENGI, ROCK, OTHER }
+
+    /**
+     * [ship]'s kind, by its ship spec's and blueprint's names: anyone the
+     * Chorus holds (CONCORD's ships, the joined and hybrid ships, and the
+     * Rebels in act 2, whose fleet CONCORD runs), or a faction.
+     */
+    @NotNull
+    public ShipKind kindOf(@NotNull Ship ship) {
+        String names = ((ship.getSpec() != null ? ship.getSpec().getName() : "") + " " + ship.getType().getName())
+                .toUpperCase(java.util.Locale.ROOT);
+        for (String chorus : CHORUS_NAMES) {
+            if (names.contains(chorus))
+                return ShipKind.CHORUS;
+        }
+        if (names.contains("DESERTER"))
+            return ShipKind.DESERTER;
+        if (names.contains("REBEL")) {
+            boolean act2 = currentBeacon != null
+                    && gameMap.actOf(currentBeacon.getSector().getInfo().getColumnNumber()) >= 2;
+            return act2 ? ShipKind.CHORUS : ShipKind.REBEL;
+        }
+        if (names.contains("PIRATE"))
+            return ShipKind.PIRATE;
+        if (names.contains("SLUG"))
+            return ShipKind.SLUG;
+        if (names.contains("ZOLTAN"))
+            return ShipKind.ZOLTAN;
+        if (names.contains("CRYSTAL"))
+            return ShipKind.CRYSTAL;
+        if (names.contains("MANTIS"))
+            return ShipKind.MANTIS;
+        if (names.contains("ENGI"))
+            return ShipKind.ENGI;
+        if (names.contains("ROCK"))
+            return ShipKind.ROCK;
+        return ShipKind.OTHER;
+    }
+
+    /**
+     * How willing [ship]'s kind (see kindOf) is to turn on its leader for a
+     * bribe, as a factor of the chances (see offerTurncoat): never anyone
+     * the Chorus holds; seldom the Rebels, loyal to their cause, nor the
+     * Zoltan and Crystal; less often the Mantis, Engi and Rockmen; more often
+     * the Slugs, deserters and pirates, who're in it for the scrap.
+     */
+    public float turncoatWillingness(@NotNull Ship ship) {
+        return switch (kindOf(ship)) {
+            case CHORUS -> 0f;
+            case REBEL -> 0.4f;
+            case ZOLTAN -> 0.6f;
+            case CRYSTAL -> 0.7f;
+            case MANTIS, ENGI, ROCK -> 0.8f;
+            case SLUG -> 1.3f;
+            case DESERTER -> 1.5f;
+            case PIRATE -> 1.6f;
+            case OTHER -> 1f;
+        };
+    }
+
+    /**
+     * How willing [ship]'s kind (see kindOf) is to surrender, as a factor of
+     * the hull it surrenders at (see ShipGenerator): never anyone the Chorus
+     * holds; later the Rebels and the proud Mantis, the Rockmen, Zoltan and
+     * Crystal; sooner the practical Engi, the Slugs, deserters and pirates.
+     */
+    public float surrenderWillingness(@NotNull Ship ship) {
+        return switch (kindOf(ship)) {
+            case CHORUS -> 0f;
+            case REBEL, MANTIS -> 0.5f;
+            case ROCK -> 0.7f;
+            case ZOLTAN, CRYSTAL -> 0.8f;
+            case ENGI -> 1.2f;
+            case SLUG -> 1.3f;
+            case DESERTER, PIRATE -> 1.5f;
+            case OTHER -> 1f;
+        };
+    }
+
+    // What the names of the ships the Chorus holds have in them (see kindOf)
+    private static final List<String> CHORUS_NAMES = List.of("HYBRID", "JOINED", "CHORUS", "CONCORD", "MAINFRAME");
+
+    /**
+     * The player's taken the offer (an event's `<xftlTurncoat/>`, see
+     * {@link #offerTurncoat}): the wingman stops fighting the player and
+     * fights for it instead, as an ally (see Opponent.ally), until the
+     * fight's over.
+     */
+    public void turncoatAccepted() {
+        Opponent opponent = turncoatOpponent;
+        turncoatOpponent = null;
+        if (opponent == null || !opponents.contains(opponent) || !opponent.getHostile())
+            return;
+        setHostile(opponent, false);
+        opponent.setAlly(true);
+        opponent.getShip().setEscapeTimer(null);
+        opponentsChanged();
+    }
+
+    /**
+     * Turn [opponent] to the player's side at once, as if it had offered and
+     * been paid (for the screenshots, see ScreenshotDirector).
+     */
+    public void debugTurncoat(@NotNull Opponent opponent) {
+        turncoatOpponent = opponent;
+        turncoatAccepted();
+    }
+
+    // The wingman whose offer to turn's being shown (see offerTurncoat)
+    @Nullable
+    private Opponent turncoatOpponent;
+
+    /** Whether a wingman's offer to turn is being shown now (see offerTurncoat), for the tests. */
+    boolean isTurncoatOffered() {
+        return turncoatOpponent != null;
+    }
+
+    /**
+     * How hurt a wingman has to be before it might offer to turn (a share of
+     * its hull left), and the chance it does then (once a fight).
+     */
+    public static final float TURNCOAT_HULL = 0.6f;
+    public static final float TURNCOAT_CHANCE = 0.5f;
+
+    /** The chance an unhurt wingman offers to turn as the fight starts, for twice as much (see offerEarlyTurncoats). */
+    public static final float EARLY_TURNCOAT_CHANCE = 0.12f;
+
+    /**
+     * Hire a mercenary ship (an event's `<xftlMercenary ship="..."/>`, its
+     * ship spec) for the next fight: it turns up with the enemy ships, on
+     * the player's side, and leaves once the fight's over (see
+     * spawnMercenary). Only one at a time: a second replaces the first.
+     */
+    public void hireMercenary(@NotNull String spec) {
+        pendingMercenary = spec;
+    }
+
+    /** The mercenary hired for the next fight, its ship spec, or null (see {@link #hireMercenary}). */
+    @Nullable
+    public String getPendingMercenary() {
+        return pendingMercenary;
+    }
+
+    @Nullable
+    private String pendingMercenary;
 
     /**
      * Remove [opponent], after it's destroyed or escapes. The rest move
@@ -1406,6 +1729,16 @@ public class InGameState extends MainGame.GameState {
                 if (wingman.getHostile()) {
                     next = wingman;
                     break;
+                }
+            }
+            // (an ally's never the main ship: it's the player's, and leaves
+            // with the fight, see releaseAllies)
+            if (next == null) {
+                for (Opponent other : opponents) {
+                    if (!other.getAlly()) {
+                        next = other;
+                        break;
+                    }
                 }
             }
             if (next == null && !opponents.isEmpty())
@@ -1507,6 +1840,7 @@ public class InGameState extends MainGame.GameState {
     void eventDialogueClosed() {
         surrenderingOpponent = null;
         fleetSurrender = false;
+        turncoatOpponent = null;
     }
 
     /** Whether a surrender's being offered now (see surrenderOffered), for the tests. */
@@ -1594,11 +1928,14 @@ public class InGameState extends MainGame.GameState {
     /**
      * One of the Mainframe's phases, [phase], has been destroyed (killing its
      * crew isn't enough: CONCORD runs it itself, see updateOpponents):
-     * beating the last wins the game. Otherwise, the next
-     * starts after a break of [MAINFRAME_BREAK] seconds (see
-     * updateMainframeBreak), and the player's boarders on it come home.
+     * beating the last wins the game. Otherwise the Mainframe moves on to a
+     * beacon next to this one (see mainframeMovesTo), where the next phase
+     * meets the player as they jump in (or, if it can't, the next starts here
+     * after a break of [MAINFRAME_BREAK] seconds, see updateMainframeBreak),
+     * and the player's boarders on it come home
+     * ([ship] is null for a phase skipped in debug mode).
      */
-    private void mainframePhaseBeaten(Ship ship, int phase) {
+    private void mainframePhaseBeaten(@Nullable Ship ship, int phase) {
         if (phase >= MAINFRAME_PHASES) {
             if (shipUI != null)
                 shipUI.showGameOverScreen(GameOverWindow.Outcome.WIN);
@@ -1609,9 +1946,46 @@ public class InGameState extends MainGame.GameState {
         if (sector.getMainframePhase() > phase)
             return;
         sector.setMainframePhase(phase + 1);
-        sector.setMainframeBreak(MAINFRAME_BREAK);
 
-        sendBoardersHome(ship);
+        // It moves on to a beacon next to this one, where the next phase
+        // waits for the player (see isMainframeWaiting); or, with nowhere to
+        // go, the next phase starts here after a break
+        Beacon next = currentBeacon.isBase() ? mainframeMovesTo(currentBeacon) : null;
+        if (next != null) {
+            currentBeacon.setBase(false);
+            next.setBase(true);
+            sector.setMainframeBreak(0f);
+        } else {
+            sector.setMainframeBreak(MAINFRAME_BREAK);
+        }
+
+        // (none for a phase skipped in debug mode, see debugSkipEvent)
+        if (ship != null)
+            sendBoardersHome(ship);
+    }
+
+    /**
+     * Where the Mainframe goes once one of its phases is beaten at [from]: a
+     * beacon next to it, picked at random, one the fleet hasn't taken, with
+     * no ship and no store if there's one like that. Null if it has no
+     * neighbours.
+     */
+    @Nullable
+    private Beacon mainframeMovesTo(Beacon from) {
+        List<Beacon> neighbours = new ArrayList<>();
+        for (Beacon beacon : from.getNeighbours()) {
+            if (!beacon.isBase() && beacon.getShip() == null)
+                neighbours.add(beacon);
+        }
+        List<Beacon> best = new ArrayList<>();
+        for (Beacon beacon : neighbours) {
+            if (!beacon.isOvertaken() && !beacon.getHasStore())
+                best.add(beacon);
+        }
+        List<Beacon> options = best.isEmpty() ? neighbours : best;
+        if (options.isEmpty())
+            return null;
+        return options.get(Random.Default.nextInt(options.size()));
     }
 
     /**
@@ -1828,6 +2202,12 @@ public class InGameState extends MainGame.GameState {
                 plan = null;
         }
         int sector = currentBeacon.getSector().getDifficultySectorNumber();
+        // A hired mercenary takes a window, and ties one of the enemy's
+        // ships up if they'd have filled them all (see hireMercenary)
+        boolean mercenary = pendingMercenary != null && eventManager.getShips().stream()
+                .anyMatch(s -> s.getName().equals(pendingMercenary));
+        if (mercenary)
+            count = Math.min(count, Opponent.MAX_ENEMY_SHIPS - 1);
         for (int i = 1; i < count; i++) {
             EnemyShipSpec spec = getEnemy().getSpec();
             if (debugWingmanSpecs != null && i - 1 < debugWingmanSpecs.size())
@@ -1835,6 +2215,14 @@ public class InGameState extends MainGame.GameState {
             ShipShape shape = plan != null ? plan.getShapes().get(i) : ShipShape.NORMAL;
             Ship ship = content.generator.buildShip(this, spec, sector, difficulty, null, shape);
             addWingman(ship, true);
+        }
+
+        if (mercenary) {
+            Ship ship = content.generator.buildShip(this, eventManager.getShip(pendingMercenary), sector, difficulty,
+                    null, ShipShape.NORMAL);
+            addWingman(ship, false);
+            opponents.get(opponents.size() - 1).setAlly(true);
+            pendingMercenary = null;
         }
 
         if (!getWingmen().isEmpty())
@@ -1849,6 +2237,7 @@ public class InGameState extends MainGame.GameState {
      */
     private void updateOpponents(float dt) {
         spawnWingmen();
+        offerEarlyTurncoats();
 
         // (a copy, as ships are removed along the way)
         for (Opponent opponent : new ArrayList<>(opponents)) {
@@ -1857,6 +2246,13 @@ public class InGameState extends MainGame.GameState {
 
             ship.update(dt);
             ship.setOpponentCloakActive(player.isCloakActive());
+
+            // An ally fights too, at the player's enemies (see ShipAI)
+            if (opponent.getAlly() && !ship.isGone())
+                opponent.getAi().update(dt);
+
+            if (opponent.getHostile() && !isMain)
+                offerTurncoat(opponent);
 
             if (opponent.getHostile()) {
                 opponent.getAi().update(dt);
@@ -1905,6 +2301,14 @@ public class InGameState extends MainGame.GameState {
                 continue;
             }
 
+            // An ally that's lost its crew is out of the fight: a wreck,
+            // which gives nothing (it was never the player's to beat)
+            if (opponent.getAlly() && ownCrewGone(ship)) {
+                opponent.setAlly(false);
+                ship.setEscapeTimer(null);
+                continue;
+            }
+
             if (opponent.getHostile() && opponent.isCrewKilled(player)) {
                 achievementTracker.enemyCrewKilled(ship);
 
@@ -1939,6 +2343,52 @@ public class InGameState extends MainGame.GameState {
 
             // A crew-killed ship stays, with its hull closed once the
             // player's boarders are taken home, until the player jumps away
+        }
+
+        // Once nobody's left fighting the player, its allies' work is done,
+        // and they jump away
+        releaseAllies();
+    }
+
+    // Whether [ship]'s own crew are all gone (dead, or killed aboard
+    // another ship), for an ally (see updateOpponents)
+    private boolean ownCrewGone(Ship ship) {
+        // (a ship with no crew to start with has none to lose)
+        if (ship.getAutomated() || ship.getType().getInitialCrew().stream().mapToInt(c -> c.getAmount()).sum() == 0)
+            return false;
+        for (Ship other : List.of(ship, player)) {
+            for (AbstractCrew crew : other.getCrew()) {
+                if (crew instanceof LivingCrew living && living.getOwnerShip() == ship
+                        && living.getCurrentAction() != AbstractCrew.Action.DYING)
+                    return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Once no ship's fighting the player, its allies (see Opponent.ally)
+     * jump away, as an enemy ship escaping does: a mercenary's paid for one
+     * fight, and a bribed wingman doesn't stay around.
+     */
+    private void releaseAllies() {
+        boolean anyAlly = false;
+        for (Opponent opponent : opponents) {
+            if (opponent.getHostile())
+                return;
+            anyAlly |= opponent.getAlly();
+        }
+        if (!anyAlly)
+            return;
+        for (Opponent opponent : new ArrayList<>(opponents)) {
+            if (!opponent.getAlly())
+                continue;
+            Ship ship = opponent.getShip();
+            IPoint shipPos = opponent.getUi().getShipPos();
+            jumpAwayEffects.add(new JumpAwayEffect(ship.getHullImage(), new ConstPoint(
+                    shipPos.getX() + ship.getHullOffset().getX(), shipPos.getY() + ship.getHullOffset().getY())));
+            getSounds().getSample("jumpLeave").play();
+            removeOpponent(opponent);
         }
     }
 
@@ -2044,6 +2494,15 @@ public class InGameState extends MainGame.GameState {
     }
 
     /**
+     * Forget the quests waiting for the next sector that are among [steps]
+     * (see HunterBoss: a boss's quest, once it's beaten).
+     */
+    public void dropDelayedQuests(@NotNull Set<Event> steps) {
+        delayedQuests.removeIf(steps::contains);
+        delayedHiddenQuests.removeIf(steps::contains);
+    }
+
+    /**
      * Add a quest, as [addQuest] does: if [hidden] (see Event.questHidden),
      * with no mark on the map.
      */
@@ -2077,6 +2536,9 @@ public class InGameState extends MainGame.GameState {
         root.setAttribute("difficulty", difficulty.name());
         if (namePreset != null) {
             root.setAttribute("namePreset", namePreset);
+        }
+        if (wildSpace != WildSpace.OFF) {
+            root.setAttribute("wildSpace", wildSpace.name());
         }
 
         ObjectRefs refs = new ObjectRefs();
@@ -2142,6 +2604,8 @@ public class InGameState extends MainGame.GameState {
         for (Opponent wingman : getWingmen()) {
             Element wingmanElem = new Element("wingman");
             SaveUtil.INSTANCE.addAttrBool(wingmanElem, "hostile", wingman.getHostile());
+            if (wingman.getAlly())
+                SaveUtil.INSTANCE.addAttrBool(wingmanElem, "ally", true);
             wingman.getShip().saveToXML(wingmanElem, refs);
             root.addContent(wingmanElem);
         }
@@ -2160,6 +2624,8 @@ public class InGameState extends MainGame.GameState {
         achievementTracker.saveToXML(root);
         if (fuelDistressOn)
             SaveUtil.INSTANCE.addAttrBool(root, "fuelDistress", true);
+        if (pendingMercenary != null)
+            root.setAttribute("mercenary", pendingMercenary);
         for (Map.Entry<String, Integer> counter : counters.entrySet()) {
             Element counterElem = new Element("counter");
             SaveUtil.INSTANCE.addAttr(counterElem, "name", counter.getKey());
@@ -2238,9 +2704,11 @@ public class InGameState extends MainGame.GameState {
         // Load any wingmen. They're added once the enemy ship is set.
         List<Ship> loadedWingmen = new ArrayList<>();
         List<Boolean> loadedWingmenHostile = new ArrayList<>();
+        List<Boolean> loadedWingmenAlly = new ArrayList<>();
         for (Element wingmanElem : root.getChildren("wingman")) {
             loadedWingmen.add(deserialiseSingleShip(wingmanElem, refs, null));
             loadedWingmenHostile.add(SaveUtil.INSTANCE.getAttrBool(wingmanElem, "hostile"));
+            loadedWingmenAlly.add(Boolean.parseBoolean(wingmanElem.getAttributeValue("ally")));
         }
         fleetRewards.loadFromXML(root, refs);
         boolean wingmenSpawned = root.getAttributeValue("wingmenSpawned") != null
@@ -2248,6 +2716,7 @@ public class InGameState extends MainGame.GameState {
         stats = GameStats.loadFromXML(root);
         achievementTracker.loadFromXML(root);
         fuelDistressOn = Boolean.parseBoolean(root.getAttributeValue("fuelDistress"));
+        pendingMercenary = root.getAttributeValue("mercenary");
         for (Element counterElem : root.getChildren("counter")) {
             counters.put(SaveUtil.INSTANCE.getAttr(counterElem, "name"), SaveUtil.INSTANCE.getAttrInt(counterElem, "value"));
         }
@@ -2300,6 +2769,7 @@ public class InGameState extends MainGame.GameState {
         if (getEnemy() == null && !loadedWingmen.isEmpty()) {
             Ship next = loadedWingmen.remove(0);
             boolean hostile = loadedWingmenHostile.remove(0);
+            loadedWingmenAlly.remove(0);
             setEnemy(next, hostile);
             wingmenSpawned = true;
         }
@@ -2307,6 +2777,8 @@ public class InGameState extends MainGame.GameState {
         // Add the wingmen back (setEnemy clears them)
         for (int i = 0; i < loadedWingmen.size(); i++) {
             addWingman(loadedWingmen.get(i), loadedWingmenHostile.get(i));
+            if (loadedWingmenAlly.get(i))
+                opponents.get(opponents.size() - 1).setAlly(true);
         }
         if (getEnemy() != null && (wingmenSpawned || !getWingmen().isEmpty())) {
             wingmenSpawnedFor = getEnemy();
@@ -2568,9 +3040,9 @@ public class InGameState extends MainGame.GameState {
      */
     @Nullable
     public Ship getEnemyOf(Ship source) {
-        if (source == player) {
-            // With several enemy ships, this is the main one if it's still
-            // fighting, otherwise the first wingman that is.
+        // The player and its allies: the main enemy ship if it's still
+        // fighting, otherwise the first wingman that is
+        if (source == player || isAlly(source)) {
             for (Opponent opponent : opponents) {
                 if (opponent.getHostile())
                     return opponent.getShip();
@@ -2579,9 +3051,35 @@ public class InGameState extends MainGame.GameState {
         }
 
         // If there isn't a fight going on, no-one should be shooting at anyone
-        // else, and a ship that isn't present has no enemy.
+        // else, and a ship that isn't present has no enemy. (An enemy ship's
+        // AI picks among the player and its allies, see ShipAI.)
         Opponent opponent = opponentFor(source);
         return opponent != null && opponent.getHostile() ? player : null;
+    }
+
+    /**
+     * Whether [ship] is fighting on the player's side (see Opponent.ally):
+     * a mercenary, or a bribed wingman.
+     */
+    public boolean isAlly(@Nullable Ship ship) {
+        Opponent opponent = opponentFor(ship);
+        return opponent != null && opponent.getAlly();
+    }
+
+    // Which side a ship's on: 1 the player's (the player, and its allies),
+    // 2 the enemy's (the hostile ships), 0 neither (a ship that's surrendered,
+    // made peace or lost its crew, or isn't here)
+    private int sideOf(@Nullable Ship ship) {
+        if (ship == null)
+            return 0;
+        if (ship == player)
+            return 1;
+        Opponent opponent = opponentFor(ship);
+        if (opponent == null)
+            return 0;
+        if (opponent.getAlly())
+            return 1;
+        return opponent.getHostile() ? 2 : 0;
     }
 
     /**
@@ -2602,31 +3100,27 @@ public class InGameState extends MainGame.GameState {
      * {@link #getEnemyOf}, this handles the player fighting several ships.
      */
     public boolean isEnemyOf(Ship source, @Nullable Ship other) {
-        if (other == null)
-            return false;
-        if (source == player) {
-            Opponent opponent = opponentFor(other);
-            return opponent != null && opponent.getHostile();
-        }
-        return other == player && getEnemyOf(source) == player;
+        int side = sideOf(source);
+        int otherSide = sideOf(other);
+        return side != 0 && otherSide != 0 && side != otherSide;
     }
 
     /**
-     * All the ships [source] is fighting: for the player, those it's facing
-     * that are hostile, and for them, the player.
+     * All the ships [source] is fighting: for the player and its allies,
+     * those it's facing that are hostile, and for them, the player and its
+     * allies.
      */
     @NotNull
     public List<Ship> getOpponentShips(Ship source) {
         List<Ship> ships = new ArrayList<>();
-        if (source == player) {
-            for (Opponent opponent : opponents) {
-                if (opponent.getHostile())
-                    ships.add(opponent.getShip());
-            }
-        } else {
-            Ship opponent = getEnemyOf(source);
-            if (opponent != null)
-                ships.add(opponent);
+        int side = sideOf(source);
+        if (side == 0)
+            return ships;
+        if (side == 2)
+            ships.add(player);
+        for (Opponent opponent : opponents) {
+            if (sideOf(opponent.getShip()) == 3 - side)
+                ships.add(opponent.getShip());
         }
         return ships;
     }
@@ -2877,6 +3371,11 @@ public class InGameState extends MainGame.GameState {
     @NotNull
     public Difficulty getDifficulty() {
         return difficulty;
+    }
+
+    /** How strange this game's events get (see {@link WildSpace}). */
+    public WildSpace getWildSpace() {
+        return wildSpace;
     }
 
     /**
@@ -3140,6 +3639,37 @@ public class InGameState extends MainGame.GameState {
     public static final String CONCORD_CODES = "XFTL_CONCORD_CODES";
 
     /**
+     * The game-wide counters (see {@link #getCounter}) the hunting bosses'
+     * sectors' quests set, when the player chooses to weaken the boss with
+     * what they found rather than keep it (see ColossalBoss.isWeakened):
+     * the Maw's long ship's song (the Devourer won't eat), the Gullet's
+     * tuning fork (the Stormbreaker's relay starts broken) and the Belly's
+     * rest (the Ossuary's slipway has nothing to rebuild from).
+     */
+    public static final String MAW_SONG = "XFTL_MAW_SONG";
+    public static final String GULLET_FORK = "XFTL_GULLET_FORK";
+    public static final String BELLY_REST = "XFTL_BELLY_REST";
+
+    /**
+     * The game-wide counter (see {@link #getCounter}) the Blockade Line's
+     * spy's patrol codes set: the blockade's command ship, the Vigilance,
+     * starts its fight without its Zoltan shields (see ColossalBoss.isWeakened).
+     */
+    public static final String BLOCKADE_CODES = "XFTL_BLOCKADE_CODES";
+
+    /**
+     * The game-wide counters the act 2 campaign sectors' quests set, when
+     * the player chooses to use what they found against the Mainframe
+     * rather than keep it (see ColossalBoss.isWeakened): the Quiet's
+     * Brother Ilo (the Mind's Chorus pulses are half as long), the Anvil
+     * Yards' prototype (the Splicing Bays start broken) and the Federation
+     * Remnant's evacuation codes (the Firewall's core starts broken).
+     */
+    public static final String QUIET_ILO = "XFTL_QUIET_ILO";
+    public static final String ANVIL_PROTOTYPE = "XFTL_ANVIL_PROTOTYPE";
+    public static final String REMNANT_EVACUATION = "XFTL_REMNANT_EVACUATION";
+
+    /**
      * How many jumps' worth the Rebel fleet surges forward when the boss
      * holding a sector's exits is beaten (see exitHoldBroken).
      */
@@ -3299,6 +3829,9 @@ public class InGameState extends MainGame.GameState {
     }
 
     public String getButtonNameForHotkey(String hotkeyID, String defaultName) {
+        // (there are no hotkeys without the game's content, in some tests)
+        if (getHotkeyManager() == null)
+            return defaultName;
         Hotkey key = getHotkeyManager().getByID().get(hotkeyID);
         if (key == null) {
             return defaultName;
@@ -3359,6 +3892,7 @@ public class InGameState extends MainGame.GameState {
     }
 
     void showEventDialogue(Event event, int seed) {
+        event = insteadOf(event);
         // The UI is null for automated tests
         if (shipUI != null) {
             shipUI.showEventDialogue(event, seed);

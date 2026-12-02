@@ -478,8 +478,8 @@ class LWJGLGameContainer(private val game: Game) : GameContainer {
         }
 
         val imageData = ImageDataFactory.getImageDataFor(path)
-        stream.use { stream ->
-            imageData.loadImage(BufferedInputStream(stream), false, null)
+        stream.use { input ->
+            imageData.loadImage(BufferedInputStream(input), false, null)
         }
 
         stackPush().use { stack ->
@@ -748,6 +748,7 @@ private class LWJGLInput(
         }
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun keyCallback(rawKey: Int, scancode: Int, action: Int, mods: Int) {
         // Convert between the different codes used by the "|" UK/ISO key on different platforms
         val key = remapKey(rawKey)
@@ -778,6 +779,7 @@ private class LWJGLInput(
         }
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun mouseButtonCallback(button: Int, action: Int, mods: Int) {
         iterateAllowingMutation(mouseListeners) { listener ->
             when (action) {
@@ -802,6 +804,7 @@ private class LWJGLInput(
         }
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun mouseWheelCallback(xOffset: Double, yOffset: Double) {
         val input = yOffset + scrollLeftover
         val change = (input * SCROLL_SCALE).toInt()

@@ -94,6 +94,27 @@ object ContinueSave {
         }
     }
 
+    /**
+     * Make [data] the saved game, if it's one (an exported save, see
+     * SaveTransfer): returns whether it was.
+     */
+    @JvmStatic
+    fun import(data: ByteArray): Boolean {
+        if (!enabled)
+            return false
+        try {
+            val doc = SAXBuilder().also { it.expandEntities = false }.build(data.inputStream())
+            if (doc.rootElement.name != "xftlSaveGame")
+                return false
+            Utils.createDirectories(file.parent)
+            Files.write(file, data)
+            return true
+        } catch (ex: Exception) {
+            println("Couldn't import a saved game: $ex")
+            return false
+        }
+    }
+
     @JvmStatic
     fun delete() {
         if (!enabled)

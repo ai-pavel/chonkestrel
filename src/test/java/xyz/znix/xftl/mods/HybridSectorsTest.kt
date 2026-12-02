@@ -9,6 +9,8 @@ import xyz.znix.xftl.Datafile
 import xyz.znix.xftl.LazyShipBlueprint
 import xyz.znix.xftl.Translator
 import xyz.znix.xftl.VanillaDatafile
+import xyz.znix.xftl.game.ColossalBoss
+import xyz.znix.xftl.game.InGameState
 import xyz.znix.xftl.modding.SlipstreamDirectoryMod
 import xyz.znix.xftl.sector.Event
 import xyz.znix.xftl.sector.EventList
@@ -63,25 +65,69 @@ class HybridSectorsTest {
 
     @Test
     fun testEachHasARelayWhoseCodesWeakenTheMainframe() {
-        // Each sector's start event marks its relay, on the way to the exit
+        // Each sector's start event marks a relay, one of its two races'
+        // own (held their way), on the way to the exit
+        val variants = HashSet<String>()
         for ((first, second) in pairs) {
             val start = events["XFTL_HYBRIDSEC_START_${first}_$second"] as Event
-            assertEquals(start.debugId, "XFTL_HYBRIDSEC_RELAY", start.questName)
+            val relayName = start.questName
+            assertTrue(start.debugId, relayName in listOf("XFTL_HYBRIDSEC_RELAY_$first", "XFTL_HYBRIDSEC_RELAY_$second"))
             assertTrue(start.debugId, start.questAhead)
+            variants += relayName!!
+        }
+        // (every race's turns up somewhere)
+        assertEquals(RACES.size, variants.size)
+        val codesOne = listOf("XFTL_CONCORD_CODES" to 1)
+        for (variant in variants) {
+            val relayVariant = events[variant] as Event
+            // A fight with the guard, whose beating gives the code
+            assertTrue(variant, relayVariant.choices.any { (it.event as? Event)?.loadShipName == "XFTL_HYBRIDSEC_RELAY_GUARD" })
+            // and blue options, each giving one code
+            val blues = relayVariant.choices.filter { it.req != null }
+            assertTrue(variant, blues.size >= 2)
+            for (choice in blues)
+                assertEquals(variant, codesOne, (choice.event as Event).counterChanges)
         }
 
         // Every way of taking the relay gives one code: beating its guard,
-        // or the blue options
+        // or the blue options (hacking, an Engi, or two hacking systems)
         val relay = events["XFTL_HYBRIDSEC_RELAY"] as Event
         val guard = events.getShip("XFTL_HYBRIDSEC_RELAY_GUARD")
         val codes = listOf("XFTL_CONCORD_CODES" to 1)
         assertEquals(codes, (guard.destroyed as Event).counterChanges)
         assertEquals(codes, (guard.deadCrew as Event).counterChanges)
         val blue = relay.choices.filter { it.req != null }
-        assertEquals(2, blue.size)
+        assertEquals(3, blue.size)
         for (choice in blue)
             assertEquals(codes, (choice.event as Event).counterChanges)
         assertNotNull(translator.getOrNull("xftl_counter_XFTL_CONCORD_CODES"))
+    }
+
+    @Test
+    fun testOnceThePlayerHasAllTheCodesTheRelaysAreGone() {
+        val max = ColossalBoss.MAX_RELAY_CODES
+        fun insteadOf(event: Event): Event {
+            val instead = event.instead
+            assertNotNull(event.debugId, instead)
+            assertEquals(event.debugId, InGameState.CONCORD_CODES, instead!!.counter)
+            assertEquals(event.debugId, max, instead.atLeast)
+            return events[instead.event] as Event
+        }
+
+        // Each start, with the sector's name and no relay to mark
+        for ((first, second) in pairs) {
+            val start = events["XFTL_HYBRIDSEC_START_${first}_$second"] as Event
+            val done = insteadOf(start)
+            assertEquals(start.debugId, null, done.questName)
+            assertTrue(start.debugId, done.text!!.resolve(Random(0)).startsWith(start.text!!.resolve(Random(0)).substringBefore(".")))
+        }
+
+        // Every relay, the quests' and the one that turns up on its own:
+        // nothing more to take
+        for (name in listOf("XFTL_HYBRIDSEC_RELAY") + RACES.keys.map { "XFTL_HYBRIDSEC_RELAY_$it" }) {
+            val silent = insteadOf(events[name] as Event)
+            assertTrue(name, silent.choices.size <= 1 && silent.counterChanges.isEmpty())
+        }
     }
 
     @Test

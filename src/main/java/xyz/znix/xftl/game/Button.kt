@@ -351,9 +351,26 @@ object Buttons {
             }
             drawRounded(g, pos.x, pos.y, size.x, size.y, radius)
 
-            val x = (size.x - font.getWidth(label)) / 2f
-            font.drawString(pos.x + x, pos.y + yOffset.f, label, Constants.JUMP_DISABLED_TEXT)
+            val (labelFont, raise) = fittedFont
+            val x = (size.x - labelFont.getWidth(label)) / 2f
+            labelFont.drawString(pos.x + x, pos.y + yOffset.f - raise, label, Constants.JUMP_DISABLED_TEXT)
         }
+
+        /**
+         * The font the label's drawn in: [font], or a smaller copy of it if
+         * the label's too wide for the button with a margin either side (a
+         * translation's longer words, such as Russian's "ПРИНЯТЬ"), and how
+         * far up it's moved to stay in the button's middle.
+         */
+        private val fittedFont: Pair<SILFontLoader, Float> by lazy {
+            var fitted = font
+            while (fitted.getWidth(label) > size.x - 2 * BASIC_BUTTON_LABEL_MARGIN && fitted.scale > 1f) {
+                fitted = SILFontLoader(font).also { it.scale = fitted.scale - 1f }
+            }
+            // (the text's on its baseline, its capitals baselineToTop tall)
+            fitted to font.baselineToTop * (font.scale - fitted.scale) / 2f
+        }
+
 
         override fun click(button: Int) {
             if (button == Input.MOUSE_LEFT_BUTTON)
@@ -763,3 +780,8 @@ abstract class SystemPowerButton(
         }
     }
 }
+
+// The least gap between a basic button's label and its sides (see
+// Buttons.BasicButton). (Not in the button's companion: in a subclass's
+// constructor arguments, it'd be what "this" means.)
+private const val BASIC_BUTTON_LABEL_MARGIN = 6

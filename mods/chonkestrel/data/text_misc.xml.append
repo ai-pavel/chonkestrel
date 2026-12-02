@@ -15,3 +15,9 @@
     player has now.
 -->
 <text name="xftl_counter_XFTL_CONCORD_CODES">CONCORD relay codes: \1. Each one, up to four, opens a gap in the Mainframe's defences.</text>
+
+<!-- As vanilla's, but the translations' are shorter, to fit the upgrades'
+     undo button (see text-ru.xml.append) -->
+<mod:findName type="text" name="button_undo">
+	<mod:setValue>UNDO</mod:setValue>
+</mod:findName>

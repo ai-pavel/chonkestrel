@@ -194,7 +194,7 @@ class BlueprintCompleter(console: DebugConsole, owner: ArgumentTypeProcessor?, v
         var x = baseX
         var y = height.toInt() + 10
 
-        for ((i, button) in buttons.withIndex()) {
+        for (button in buttons) {
             button.windowOffset = ConstPoint(x, y)
             button.update(mouseX, mouseY)
             button.draw(g)

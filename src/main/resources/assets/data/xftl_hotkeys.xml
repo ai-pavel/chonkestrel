@@ -86,12 +86,19 @@
         <hotkey id="weapon_slot_9" ui_name="xftl_hotkeys_weapon9" default_bind="9"/>
 
         <!--
-            The drone hotkeys aren't implemented yet. Vanilla binds them to
-            5-7, but those are used by weapons 5-8 here, so they're unbound.
+            The drone slots, counting every drones system's (a big ship can
+            have three). Vanilla binds the first three to 5-7, but those are
+            used by weapons 5-8 here, so they're unbound.
         -->
         <hotkey id="drone_slot_1" ui_name="hotkey_drone1"/>
         <hotkey id="drone_slot_2" ui_name="hotkey_drone2"/>
         <hotkey id="drone_slot_3" ui_name="hotkey_drone3"/>
+        <hotkey id="drone_slot_4" ui_name="xftl_hotkeys_drone4"/>
+        <hotkey id="drone_slot_5" ui_name="xftl_hotkeys_drone5"/>
+        <hotkey id="drone_slot_6" ui_name="xftl_hotkeys_drone6"/>
+        <hotkey id="drone_slot_7" ui_name="xftl_hotkeys_drone7"/>
+        <hotkey id="drone_slot_8" ui_name="xftl_hotkeys_drone8"/>
+        <hotkey id="drone_slot_9" ui_name="xftl_hotkeys_drone9"/>
 
         <hotkey id="weapon_autofire_toggle" ui_name="hotkey_autofire" default_bind="v"/>
         <hotkey id="weapon_autofire_target" ui_name="hotkey_force_autofire" default_bind="lctrl"/>

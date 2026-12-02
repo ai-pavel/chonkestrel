@@ -58,6 +58,7 @@ with nobody left to argue with it.
 	<text id="text_XFTL_CAPITAL_PATROL_2"/>
 	<text id="text_XFTL_CAPITAL_PATROL_3"/>
 	<text id="text_XFTL_CAPITAL_PATROL_4"/>
+	<text id="text_XFTL_CAPITAL_PATROL_5"/>
 </textList>
 <event name="XFTL_CAPITAL_PATROL" unique="false">
 	<text load="XFTL_CAPITAL_PATROL"/>
@@ -68,6 +69,7 @@ with nobody left to argue with it.
 	<text id="text_XFTL_CAPITAL_SENTRY_1"/>
 	<text id="text_XFTL_CAPITAL_SENTRY_2"/>
 	<text id="text_XFTL_CAPITAL_SENTRY_3"/>
+	<text id="text_XFTL_CAPITAL_SENTRY_4"/>
 </textList>
 <event name="XFTL_CAPITAL_SENTRY" unique="false">
 	<text load="XFTL_CAPITAL_SENTRY"/>
@@ -95,6 +97,9 @@ with nobody left to argue with it.
 	<text id="text_XFTL_CAPITAL_EMPTY_1"/>
 	<text id="text_XFTL_CAPITAL_EMPTY_2"/>
 	<text id="text_XFTL_CAPITAL_EMPTY_3"/>
+	<text id="text_XFTL_CAPITAL_EMPTY_4"/>
+	<text id="text_XFTL_CAPITAL_EMPTY_5"/>
+	<text id="text_XFTL_CAPITAL_EMPTY_6"/>
 </textList>
 <event name="XFTL_CAPITAL_EMPTY" unique="false">
 	<text load="XFTL_CAPITAL_EMPTY"/>

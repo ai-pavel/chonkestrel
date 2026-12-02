@@ -47,10 +47,30 @@ class Opponent(val ship: Ship, player: Ship, slot: Int, game: InGameState) {
     var hostile: Boolean = true
 
     /**
-     * Whether the player can see inside it: while it's fighting, or while
-     * the player's boarders are still aboard.
+     * Whether it's fighting on the player's side: a mercenary hired for a
+     * fight, or an enemy wingman the player's bribed (see
+     * InGameState.bribe). An ally isn't [hostile]: it gives no rewards, and
+     * leaves once the fight's over. Its window says so (see HostileShipUI).
      */
-    fun isInteriorVisible(player: Ship): Boolean = hostile || ship.hasCrewOwnedByShip(player)
+    var ally: Boolean = false
+
+    /**
+     * Whether it's had its chance to offer to turn on its leader, for a
+     * bribe (see InGameState.offerTurncoat): once a fight.
+     */
+    var turncoatOffered: Boolean = false
+
+    /**
+     * Whether it's had its chance to offer to turn as the fight starts,
+     * before it's been hurt, for more (see InGameState.offerEarlyTurncoats).
+     */
+    var earlyTurncoatRolled: Boolean = false
+
+    /**
+     * Whether the player can see inside it: while it's fighting (on either
+     * side), or while the player's boarders are still aboard.
+     */
+    fun isInteriorVisible(player: Ship): Boolean = hostile || ally || ship.hasCrewOwnedByShip(player)
 
     /**
      * Whether its crew are all dead (including its boarders on the [player]'s

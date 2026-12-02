@@ -63,14 +63,14 @@ class DebugCommands(console: DebugConsole) : ConsoleCommandProvider(console) {
             "aug",
             listOf(),
             false,
-            { a -> cmdAugment() },
+            { _ -> cmdAugment() },
             "Select an augment, and add it to the ship's cargo area"
         ),
         DebugConsole.Cmd(
             "cld",
             listOf(),
             false,
-            { a -> cmdClearDrones() },
+            { _ -> cmdClearDrones() },
             "CLear all Drones - destroys all currently-deployed drone instances"
         ),
         DebugConsole.Cmd(
@@ -91,7 +91,7 @@ class DebugCommands(console: DebugConsole) : ConsoleCommandProvider(console) {
             "downall",
             listOf(),
             false,
-            { a -> cmdDowngradeAll() },
+            { _ -> cmdDowngradeAll() },
             "Downgrade all systems on the player ship to their starting level"
         ),
         DebugConsole.Cmd(
@@ -112,7 +112,7 @@ class DebugCommands(console: DebugConsole) : ConsoleCommandProvider(console) {
             "dump-save",
             listOf(),
             false,
-            { a -> cmdDumpSave() },
+            { _ -> cmdDumpSave() },
             "Save the game to XML, and print it to standard output"
         ),
         DebugConsole.Cmd(
@@ -133,14 +133,14 @@ class DebugCommands(console: DebugConsole) : ConsoleCommandProvider(console) {
             "env",
             listOf(),
             false,
-            { a -> cmdEnvironment() },
+            { _ -> cmdEnvironment() },
             "Change the environment at the current beacon"
         ),
         DebugConsole.Cmd(
             "event",
             listOf(),
             false,
-            { a -> cmdEvent() },
+            { _ -> cmdEvent() },
             "Load an event at this beacon"
         ),
         DebugConsole.Cmd(
@@ -175,35 +175,35 @@ class DebugCommands(console: DebugConsole) : ConsoleCommandProvider(console) {
             "gc",
             listOf(),
             false,
-            { a -> cmdGC() },
+            { _ -> cmdGC() },
             "Manually trigger Java's Garbage Collector."
         ),
         DebugConsole.Cmd(
             "help",
             listOf(),
             false,
-            { a -> cmdHelp() },
+            { _ -> cmdHelp() },
             "Show the available commands"
         ),
         DebugConsole.Cmd(
             "kill",
             listOf(),
             false,
-            { a -> cmdKill() },
+            { _ -> cmdKill() },
             "Destroy the enemy ship"
         ),
         DebugConsole.Cmd(
             "killcrew",
             listOf(),
             false,
-            { a -> cmdKillCrew() },
+            { _ -> cmdKillCrew() },
             "Kill one all of your crewmembers"
         ),
         DebugConsole.Cmd(
             "load",
             listOf(),
             false,
-            { a -> cmdLoad() },
+            { _ -> cmdLoad() },
             "Load a game saved via the 'save' command."
         ),
         DebugConsole.Cmd(
@@ -217,35 +217,35 @@ class DebugCommands(console: DebugConsole) : ConsoleCommandProvider(console) {
             "poor",
             listOf(),
             false,
-            { a -> cmdPoor() },
+            { _ -> cmdPoor() },
             "Remove all our scrap, fuel, drones, and missiles"
         ),
         DebugConsole.Cmd(
             "reload-console",
             listOf(),
             false,
-            { a -> cmdReloadConsole() },
+            { _ -> cmdReloadConsole() },
             "Reload the console (useful with Java HotSwap)"
         ),
         DebugConsole.Cmd(
             "reload-flags",
             listOf(),
             false,
-            { a -> cmdReloadFlags() },
+            { _ -> cmdReloadFlags() },
             "Reload the debug flags (useful with Java HotSwap)"
         ),
         DebugConsole.Cmd(
             "reset-ftl",
             listOf(),
             false,
-            { a -> cmdResetFTL() },
+            { _ -> cmdResetFTL() },
             "Reset the player's FTL charge timer"
         ),
         DebugConsole.Cmd(
             "rich",
             listOf(),
             false,
-            { a -> cmdRich() },
+            { _ -> cmdRich() },
             "Get a huge amount of scrap, fuel, drones, and missiles"
         ),
         DebugConsole.Cmd(
@@ -259,7 +259,7 @@ class DebugCommands(console: DebugConsole) : ConsoleCommandProvider(console) {
             "save-load",
             listOf(),
             false,
-            { a -> cmdSaveLoad() },
+            { _ -> cmdSaveLoad() },
             "Save the game to XML, and load it back in."
         ),
         DebugConsole.Cmd(
@@ -273,7 +273,7 @@ class DebugCommands(console: DebugConsole) : ConsoleCommandProvider(console) {
             "sectors",
             listOf(),
             false,
-            { a -> cmdSectors() },
+            { _ -> cmdSectors() },
             "Open the sector map, regardless of the current beacon"
         ),
         DebugConsole.Cmd(
@@ -301,7 +301,7 @@ class DebugCommands(console: DebugConsole) : ConsoleCommandProvider(console) {
             "skills",
             listOf(),
             false,
-            { a -> cmdSkills() },
+            { _ -> cmdSkills() },
             "Edit the crew's skills"
         ),
         DebugConsole.Cmd(
@@ -315,7 +315,7 @@ class DebugCommands(console: DebugConsole) : ConsoleCommandProvider(console) {
             "store",
             listOf(),
             false,
-            { a -> cmdStore() },
+            { _ -> cmdStore() },
             "Create a store at this beacon"
         ),
         DebugConsole.Cmd(
@@ -336,7 +336,7 @@ class DebugCommands(console: DebugConsole) : ConsoleCommandProvider(console) {
             "upall",
             listOf(),
             false,
-            { a -> cmdUpgradeAll() },
+            { _ -> cmdUpgradeAll() },
             "UPgrade ALL systems on the player ship to the maximum level"
         ),
         DebugConsole.Cmd(

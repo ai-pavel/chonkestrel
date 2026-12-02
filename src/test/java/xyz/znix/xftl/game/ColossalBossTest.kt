@@ -199,6 +199,57 @@ class ColossalBossTest {
     }
 
     @Test
+    fun testSkippingAMainframePhaseInDebugModeBeatsIt() {
+        val kit = InGameTest(
+            extraBlueprints = listOf(WingmanTest.BLUEPRINT_XML, BLUEPRINT_XML),
+            extraEvents = listOf(WingmanTest.EVENT_XML, EVENT_XML),
+            playerShip = "PLAYER_SHIP_THREE_ENEMIES"
+        )
+        kit.state.loadEventShip(kit.state.eventManager["TEST_MAINFRAME_FIGHT"].resolve())
+        kit.state.updateGameState(0.01f)
+        val sector = kit.state.currentBeacon.sector
+        sector.mainframePhase = kit.boss.colossal!!.kind.mainframePhase
+        val before = sector.mainframePhase
+
+        // Not gone for good: beaten, and the next phase is on its way
+        kit.state.debugSkipEvent()
+        assertEquals(null, kit.state.enemy)
+        assertEquals(before + 1, sector.mainframePhase)
+        assertTrue(sector.mainframeBreak > 0f)
+    }
+
+    @Test
+    fun testTheMainframeMovesNextDoorAsAPhaseIsBeaten() {
+        val kit = InGameTest(
+            extraBlueprints = listOf(WingmanTest.BLUEPRINT_XML, BLUEPRINT_XML),
+            extraEvents = listOf(WingmanTest.EVENT_XML, EVENT_XML),
+            playerShip = "PLAYER_SHIP_THREE_ENEMIES"
+        )
+        kit.state.loadEventShip(kit.state.eventManager["TEST_MAINFRAME_FIGHT"].resolve())
+        kit.state.updateGameState(0.01f)
+        val here = kit.state.currentBeacon
+        val sector = here.sector
+        sector.mainframePhase = kit.boss.colossal!!.kind.mainframePhase
+        // (the Mainframe's here)
+        here.isBase = true
+
+        kit.boss.health = 0
+        repeat(100) { kit.state.updateGameState(0.1f) }
+
+        // It's gone on to a beacon next door, a jump away, where the next
+        // phase is waiting: no break here
+        assertFalse(here.isBase)
+        val bases = sector.beacons.filter { it.isBase }
+        assertEquals(1, bases.size)
+        assertTrue(bases.single() in here.neighbours)
+        assertEquals(0f, sector.mainframeBreak)
+
+        // and it's saved with the game
+        val loaded = InGameState(null, kit.state.content, kit.state.saveGameState())
+        assertEquals(1, loaded.currentBeacon.sector.beacons.count { it.isBase })
+    }
+
+    @Test
     fun testTheOssuarysSlipwayRebuildsItsDrones() {
         val kit = createKit()
         val ossuary = ColossalBoss(ColossalBoss.Kind.OSSUARY, kit.boss)
@@ -211,6 +262,102 @@ class ColossalBossTest {
         // Once it's broken, it stops
         val slipway = kit.boss.droneSystems.first()
         slipway.dealDamage(slipway.energyLevels, 0)
+        kit.boss.dronesCount = 0
+        ossuary.update(0.1f)
+        assertEquals(0, kit.boss.dronesCount)
+    }
+
+    @Test
+    fun testTheSpysCodesDropTheVigilancesZoltanShields() {
+        val kit = createKit()
+        val vigilance = ColossalBoss(ColossalBoss.Kind.VIGILANCE, kit.boss)
+        kit.boss.superShield = 5
+        assertFalse(vigilance.isWeakened)
+
+        // With the Blockade Line spy's patrol codes, it starts the fight
+        // with its Zoltan shields down
+        kit.state.addToCounter(InGameState.BLOCKADE_CODES, 1)
+        assertTrue(vigilance.isWeakened)
+        vigilance.fightStarted()
+        assertEquals(0, kit.boss.superShield)
+    }
+
+    @Test
+    fun testTheCampaignsQuestsWeakenTheMainframesPhases() {
+        val kit = createKit()
+        val boss = kit.boss
+
+        // The Anvil Yards' prototype: the Splicing Bays start broken
+        kit.state.addToCounter(InGameState.ANVIL_PROTOTYPE, 1)
+        val bays = ColossalBoss(ColossalBoss.Kind.MAINFRAME_BAYS, boss)
+        assertTrue(bays.isWeakened)
+        bays.fightStarted()
+        assertTrue(boss.droneSystems.last().broken)
+
+        // The Remnant's evacuation codes: the Firewall's core starts broken
+        kit.state.addToCounter(InGameState.REMNANT_EVACUATION, 1)
+        val firewall = ColossalBoss(ColossalBoss.Kind.MAINFRAME, boss)
+        assertTrue(firewall.isWeakened)
+        firewall.fightStarted()
+        assertFalse(firewall.isFirewallCoreWorking)
+
+        // Brother Ilo: the Mind (its pulses are shorter, see updateChorus)
+        assertFalse(ColossalBoss(ColossalBoss.Kind.MAINFRAME_MIND, boss).isWeakened)
+        kit.state.addToCounter(InGameState.QUIET_ILO, 1)
+        assertTrue(ColossalBoss(ColossalBoss.Kind.MAINFRAME_MIND, boss).isWeakened)
+    }
+
+    @Test
+    fun testTheMawsSongStarvesTheDevourer() {
+        val kit = createKit()
+        val devourer = ColossalBoss(ColossalBoss.Kind.DEVOURER, kit.boss)
+        assertTrue(devourer.eatsAsteroids)
+        assertFalse(devourer.isWeakened)
+
+        // With the long ship's song sown through its field, it won't eat,
+        // and starts with less hull
+        kit.state.addToCounter(InGameState.MAW_SONG, 1)
+        assertTrue(devourer.isWeakened)
+        assertFalse(devourer.eatsAsteroids)
+        kit.boss.health = kit.boss.maxHealth
+        devourer.fightStarted()
+        assertEquals((kit.boss.maxHealth * (1f - ColossalBoss.WEAKENED_HULL_CUT)).toInt(), kit.boss.health)
+
+        // (and only the Devourer)
+        assertFalse(ColossalBoss(ColossalBoss.Kind.OSSUARY, kit.boss).isWeakened)
+        assertFalse(ColossalBoss(ColossalBoss.Kind.VIGILANCE, kit.boss).isWeakened)
+    }
+
+    @Test
+    fun testTheTuningForkBreaksTheStormbreakersRelay() {
+        val kit = InGameTest(
+            extraBlueprints = listOf(WingmanTest.BLUEPRINT_XML, BLUEPRINT_XML),
+            extraEvents = listOf(WingmanTest.EVENT_XML, EVENT_XML),
+            playerShip = "PLAYER_SHIP_THREE_ENEMIES"
+        )
+        kit.state.addToCounter(InGameState.GULLET_FORK, 1)
+        kit.state.loadEventShip(kit.state.eventManager["TEST_RELAY_FIGHT"].resolve())
+        kit.state.updateGameState(0.01f)
+        val boss = kit.boss
+        val stormbreaker = boss.colossal!!
+        assertTrue(stormbreaker.isWeakened)
+
+        // Its relay starts broken, and its crew stunned as it goes
+        assertFalse(stormbreaker.isRelayWorking)
+        assertTrue(boss.mindControlSystems.all { it.broken })
+        assertTrue(boss.crew.filterIsInstance<LivingCrew>().all { it.stunTime > 0f })
+    }
+
+    @Test
+    fun testTheGraveyardsRestStarvesTheSlipway() {
+        val kit = createKit()
+        val ossuary = ColossalBoss(ColossalBoss.Kind.OSSUARY, kit.boss)
+        kit.state.addToCounter(InGameState.BELLY_REST, 1)
+        assertTrue(ossuary.isWeakened)
+
+        // With the graveyard sunk, its working slipway has nothing to
+        // rebuild its drones from
+        assertTrue(ossuary.isSlipwayWorking)
         kit.boss.dronesCount = 0
         ossuary.update(0.1f)
         assertEquals(0, kit.boss.dronesCount)
@@ -333,6 +480,28 @@ class ColossalBossTest {
         <crewCount amount="16" max="16" class="human"/>
     </shipBlueprint>
 
+    <!-- (the relay is a mind control system, an Advanced Edition one the tests' data hasn't got) -->
+    <systemBlueprint name="mind">
+        <type>mind</type>
+        <startPower>1</startPower>
+        <maxPower>3</maxPower>
+        <cost>1</cost>
+        <upgradeCost/>
+    </systemBlueprint>
+    <shipBlueprint name="TEST_RELAY_SHIP" layout="test_ship" img="test_ship">
+        <shipSize>3</shipSize>
+        <xftlBoss>STORMBREAKER</xftlBoss>
+        <health amount="20"/>
+        <maxPower amount="20"/>
+        <maxSystems>10</maxSystems>
+        <systemList>
+            <oxygen power="1" max="1" room="0"/>
+            <pilot power="1" max="1" room="1"/>
+            <mind power="2" max="3" room="2"/>
+        </systemList>
+        <crewCount amount="6" max="6" class="human"/>
+    </shipBlueprint>
+
     <shipBlueprint name="TEST_MAINFRAME_SHIP" layout="test_ship" img="test_ship">
         <shipSize>3</shipSize>
         <xftlBoss>MAINFRAME_BAYS</xftlBoss>
@@ -358,6 +527,11 @@ class ColossalBossTest {
     <event name="TEST_BOSS_FIGHT">
         <text>A boss.</text>
         <ship load="TEST_BOSS" hostile="true"/>
+    </event>
+    <ship name="TEST_RELAY" blueprint="TEST_RELAY_SHIP"/>
+    <event name="TEST_RELAY_FIGHT">
+        <text>A boss with a relay.</text>
+        <ship load="TEST_RELAY" hostile="true"/>
     </event>
     <ship name="TEST_MAINFRAME" blueprint="TEST_MAINFRAME_SHIP"/>
     <event name="TEST_MAINFRAME_FIGHT">

@@ -9,6 +9,10 @@ import xyz.znix.xftl.savegame.RefLoader
 import xyz.znix.xftl.savegame.SaveUtil
 import xyz.znix.xftl.sector.Beacon
 import xyz.znix.xftl.sector.Event
+import xyz.znix.xftl.sector.EventList
+import xyz.znix.xftl.sector.IEvent
+import java.util.Collections
+import java.util.IdentityHashMap
 import xyz.znix.xftl.sector.Sector
 
 /**
@@ -190,6 +194,8 @@ class HunterBoss private constructor(val sector: Sector, val game: InGameState) 
      * up the chase from where it was beaten.
      */
     private fun aftermath() {
+        dropTheQuest()
+
         val hazardous = sector.beacons.filter { it.environmentTypes != listOf(Beacon.EnvironmentType.NORMAL) }
         for (beacon in hazardous.shuffled().take((hazardous.size + 1) / 2)) {
             beacon.hazardsEased = true
@@ -199,9 +205,63 @@ class HunterBoss private constructor(val sector: Sector, val game: InGameState) 
         sector.startFleetPursuit(realBeacon, game.difficulty)
     }
 
+    /**
+     * The sector's quest, which its start marks (the Maw's, the Gullet's and
+     * the Belly's, each of whose last steps weakens the boss, see
+     * doc/game/bosses.md), is over once the boss is: its beacons the player
+     * hasn't been to get one of the sector's ordinary events instead, and
+     * no more of its steps come (not in the next sector either).
+     */
+    private fun dropTheQuest() {
+        val steps = questSteps(sector.type.startEvent)
+        if (steps.isEmpty())
+            return
+        game.dropDelayedQuests(steps)
+
+        // (the sector's events that come up more than once: not its story's)
+        val pool = game.gameMap.eventsFor(sector.info, game.playerBlueprint.shipSize, game.wildSpace)
+            .filter { it.count.last > 1 }
+        // One of them, as a beacon would get it: not a quest or a store
+        fun ordinaryEvent(): Event? = (1..ORDINARY_EVENT_TRIES).firstNotNullOfOrNull {
+            pool.randomOrNull()?.event?.resolve()?.takeIf { !it.givesQuest && !it.isStore }
+        }
+        for (beacon in sector.beacons) {
+            if (beacon.visited || !(beacon.hasQuest || beacon.hasHiddenQuest) || beacon.event !in steps)
+                continue
+            beacon.event = ordinaryEvent() ?: continue
+            beacon.hasQuest = false
+            beacon.hasHiddenQuest = false
+            beacon.clearEnvironment()
+        }
+    }
+
     override fun bossShipKilled(enemy: Ship) {
         // Its ship's an ordinary event ship, not one of this manager's (see
         // createShip): InGameState calls bossBeaten instead
+    }
+
+    // Every step of the quest [start] begins: the events its quests name,
+    // and theirs, through its choices and lists
+    private fun questSteps(start: IEvent): Set<Event> {
+        val steps = Collections.newSetFromMap(IdentityHashMap<Event, Boolean>())
+        val seen = Collections.newSetFromMap(IdentityHashMap<IEvent, Boolean>())
+        val queue = ArrayDeque<Pair<IEvent, Boolean>>()
+        queue.add(start to false)
+        while (queue.isNotEmpty()) {
+            val (event, isStep) = queue.removeFirst()
+            if (!seen.add(event))
+                continue
+            when (event) {
+                is EventList -> event.events.forEach { queue.add(it to false) }
+                is Event -> {
+                    if (isStep)
+                        steps += event
+                    event.choices.forEach { queue.add(it.event to false) }
+                    event.questName?.let { game.eventManager.getOrNull(it) }?.let { queue.add(it to true) }
+                }
+            }
+        }
+        return steps
     }
 
     override fun saveToXML(elem: Element, refs: ObjectRefs) {
@@ -230,6 +290,10 @@ class HunterBoss private constructor(val sector: Sector, val game: InGameState) 
 
     companion object {
         const val SERIALISATION_TYPE = "xftl.hunter"
+
+        // How many of the sector's events are tried for one that's neither
+        // a quest nor a store, for a beaten boss's quest beacon
+        private const val ORDINARY_EVENT_TRIES = 20
 
         fun createForDeserialisation(sector: Sector, game: InGameState): HunterBoss = HunterBoss(sector, game)
     }

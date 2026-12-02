@@ -1,5 +1,195 @@
 # Changelog
 
+## 2026-12-02: version 0.9.9-alpha — Turncoats, Wild Space and the Hangar
+
+Thanks to AMPW-german on GitHub for the map's options, the drones room
+mending drones and adding crew to a selection with shift; to u/dougmc on
+Reddit for the bugs they found (Dr. Revic's name among them); and to the
+player who asked to export the browser version's saves.
+
+### Changes
+
+- **Allies: turncoats and mercenaries:** ships can fight on your side, in
+  the windows on the right, green, as allies. A hurt enemy wingman may
+  offer to turn on its leader mid-fight, for scrap (an event, as a ship
+  offering to surrender), or, more rarely and for twice as much, as the
+  fight starts; the price goes up every sector. Each kind of ship has its
+  own ways of getting it for less: a Mantis to haggle with pirates, or
+  missiles or drone parts for them; a Slug for Slugs; an amnesty for the
+  Rebels, or a forged recall; drone parts for the Engi; an honour
+  challenge for the Mantis; your own race for the Zoltan, Crystals and
+  Rockmen. Pirates and Slugs turn more readily, Rebels and Zoltan seldom,
+  and nobody the Chorus holds ever does (and the same for surrendering:
+  pirates, Slugs and Engi sooner, Rebels and Mantis later, the Chorus
+  never). Or you can hire a mercenary for your next fight (the Mantis
+  guild's sell-swords in civilian sectors, a less honest pirate in pirate
+  sectors). The enemy fights them too, your shots on their way to a ship
+  that's just turned miss it, and they give no rewards and leave once the
+  fight's over. See doc/game/allies.md.
+- **Wild Space (a prototype):** the new game window has a third choice,
+  at the bottom, as Fallout: New Vegas' Wild Wasteland: Off, as
+  before; Strange, with odd events that could happen (a distress call
+  from your own ship, sent tomorrow; a vending machine adrift); and
+  Unhinged, with those and anything-goes ones too (a nebula that wants a
+  poem, a missile in love with the reactor, an asteroid named Gerald who
+  wants to join the crew). Over 30 of each, in the vanilla sectors, in every
+  language: ten or so for anywhere, and two of each level for each faction, about
+  it (Engi logic, Mantis hunting, Pirate unions, Lanius eating the beacon),
+  one or two a sector; and in act 2, eleven of the Chorus's (CONCORD's
+  satisfaction survey on the end of the war, the hum's out-of-office
+  message), and three short wild quests. Every one has a blue option and no sure things. Their rewards are a normal event's. It's always off to
+  start with, and each game keeps its own, shown on its statistics.
+- **The Silent Capital is CONCORD's hangar:** the last sector is a
+  gigafactory you fight your way into. At its start, a sliver of the
+  hangar at the edge of the screen; with every jump further in, more of
+  it, holed by missiles and torpedoes and cracked from the fighting; at the
+  Mainframe, all of it, whole. The Mainframe's now at the far end of the
+  map, so the whole sector's to cross. After each of its first two phases,
+  it moves on to a beacon next door, where the next one waits, a jump
+  away.
+- **Export and import the browser version's saved game:** the options
+  have Export Save and Import Save (only in the browser, whose saves are
+  kept in it): Export downloads the game you're playing, as it is (greyed
+  out with none), and Import, in the main menu, takes one you've exported
+  and goes back to the menu to continue it. Thanks to the player who asked.
+- **The browser version's play button:** with ftl.dat remembered, the
+  start page has just a big play button, as a video player's, rather than
+  "Click to play" in a drop area: another ftl.dat can be dropped there once
+  that one's forgotten.
+- **The Blockade Line spy's codes count:** the patrol codes the Federation
+  agent brings hold the frequencies of the Vigilance's Zoltan shields, and
+  it starts its fight without them (they were only words before); and the
+  sector's map comes with them however the agent's picked up.
+- **Preparing for the Mainframe:** each of act 2's campaign sectors has
+  a quest whose end can weaken one of the Mainframe's phases instead of
+  paying: Ilo's hermitage in the Quiet shortens the Mind's Chorus pulses,
+  the Anvil's prototype wreck has the Splicing Bays start the fight broken,
+  and the Remnant's courier breaks the Firewall's first shields system.
+- **The hybrid sectors' relays by race:** eight relays instead of one, each
+  for a race the sector mixes (talk an Engi relay round, win a Mantis one's
+  fighting pit), with their own blue options for CONCORD's codes. Once
+  you have all four codes the Mainframe's defences can use, the relays are
+  done with: the sectors stop marking them, and any you come across are
+  silent.
+- **Events remember:** what you did in one sector can open a choice in a
+  later one. The Mantis guild hall knows the sell-swords who fought for
+  you; the pirate who ran off with your scrap can be found again; the Engi
+  you helped give you credit at their yard; a Slug's insurance can pay off;
+  a wingman you paid to turn can help you past the Rebels' traitor hunt.
+- **The older quests' ends** follow the new rules: blue options for big
+  ships, and no plain choice that's sure to pay.
+- **A quest in each hunting boss's sector:** three beacons in the Maw,
+  the Gullet and the Belly, marked from the sector's start, each ending in
+  a choice: weaken the sector's boss, or keep a prize (a twin or triple
+  weapon or drone). The long ship's song starves the Devourer (it won't eat
+  asteroids, and starts with a fifth of its hull gone); the storm's tuning
+  fork breaks the Stormbreaker's relay as the fight starts (and the storm
+  stops charging its ion weapons); the graveyard's rest leaves the
+  Ossuary's slipway nothing to rebuild its drones from.
+  Beat the boss first, and what's left of its quest goes: its beacons get
+  ordinary events.
+- **Blue options for big ships, in every one of the mod's events:** the
+  110 events of the mod's own with a choice each have a blue option now
+  (53 had none), most of them for what big ships have more of: several
+  of a race ("2 Engi Crew"), a system past vanilla's three levels
+  ("Medbay Lv. 4"), two or three of a system ("Two Sensors"), stacked
+  Zoltan Shields, a big ship, the rare augments the stores sell (few of
+  which vanilla's events ever ask for), and in act 2, twin and triple
+  weapons and drones. An event's `req` can ask for them: `lvl` is how
+  many of a race or augment, the best of a kind of system counts, and
+  `xftlCount` is how many of it (see doc/game/events.md).
+- **Late-game blue options later on:** the 13 events of the vanilla
+  sectors whose blue options need what a ship only has later (a rare
+  augment, a system past level 3, stacked Zoltan Shields) start from
+  sector 6, rather than sector 1, where they'd have had none.
+- **No sure things:** a plain choice whose good outcome could be seen
+  coming (24 of them) has a bad one too now, about one time in three (a
+  fight, damage, the fleet closer), or a cost; and turning some offers
+  down costs something.
+ `make strange` and `make unhinged` play Wild
+  Space's events one after another in the game itself, at a beacon with
+  no ship, with every blue option open and plenty of everything, to read
+  and try them (`make events EVENTS=<list>` for any other event list).
+- **The map's options:** two in the options window, off unless turned
+  on, and kept with the profile: all the beacons' links, drawn faintly
+  under the ones from where you are and the beacon under the mouse; and
+  where the Rebel fleet's front will be after each jump after the next
+  (as if none were from a nebula), as faint arcs.
+- **Adding crew to the selection:** with shift held, a selection box adds
+  the crew in it to those already selected, and a click on a crewmember's
+  box in the crew list takes them out of it.
+- **The drones room mends drones:** your repair and anti-personnel drones
+  slowly mend (6.4 health a second, a medbay's first level's speed) in
+  the drones room, while the drones system has power.
+- **The browser version remembers ftl.dat:** its page keeps the ftl.dat
+  chosen (unless "Remember it in this browser" is unticked), in the
+  browser's IndexedDB, so next time a click plays. Another can still be
+  dropped there, and "Forget it" forgets it.
+- **The browser version's page shows its version** and build date in the
+  bottom-right corner, as the game does, and asks for the game's script
+  and the mod by the build, so a browser doesn't keep an old build's.
+- **More in the credits:** Contributors, first, for those who've added to
+  the game's code (u/kpashka and u/4MPW); the two players on Reddit who reported the
+  most bugs, by far, have a section of their own, Chief Bug Hunters, and
+  the other fourteen who reported bugs are under Bug Reports; a
+  gap before "and everyone on r/ftlgame who played it"; and "Thanks for
+  playing!" at the end.
+
+### Fixes
+
+- **Buttons' labels in other languages:** longer words ran out of the
+  ship window's Accept and Undo buttons and the store's Close (Russian's
+  "ПРИНЯТЬ", German's "ANNEHMEN"), so a label that doesn't fit is in a
+  smaller font now; and the Undo button, too narrow for even that, has a
+  shorter word in Russian, German, Spanish and Italian.
+- **Saving could fail mid-fight** ("Unregistered object Ship"): an
+  artillery beam still firing at a ship that had gone (jumped away, or an
+  ally that left) tried to save its target. The beam's target isn't saved
+  once its ship's gone.
+- **Long augment names in other languages** ran into their box's border
+  in the ship's equipment, and into the price in the store (Russian's
+  "Восстанавливающий гель", and some in each language): they're in a
+  smaller font if they need it, and the French Vigilance codes' name is
+  shorter.
+- **The store's buy and sell tabs in other languages:** longer words than
+  "BUY" and "SELL" (Russian's, German's, Spanish's, Italian's) ran out of
+  the tabs. They're in a smaller font then, both tabs alike, and centred.
+- **"Revic's data" at the start of the last sector** read like a typo of
+  "relic" (thanks, u/dougmc): it's Dr. Revic's, the scientist who built
+  CONCORD, and the choice says so now.
+- **The reactor's power bars in the upgrades tab** ran out below their
+  button, over the weapons, on a ship with a second row of systems (the
+  Chonkestrel's): they were placed for the whole tab's extra height, the
+  systems' extra row included, rather than the button's own.
+- **A store in a nebula or hazardous sector could crash the game:** those
+  stores favour the rarer things, and picking them sorted by a random key
+  drawn again at every comparison, which Java can refuse ("Comparison
+  method violates its general contract!"), and which skewed the picks.
+- **The volume sliders can be dragged**, not just clicked.
+- **The hotkeys in the tooltips:** a weapon's, a system's power keys and a
+  crewmember's key are named (vanilla's "Hotkey: 1", "Add Power: A"),
+  rather than left out or shown as a placeholder; a hacked system's
+  tooltip says so; and the drones' boxes have a tooltip, with their name,
+  what they do and their hotkey.
+- **The drone hotkeys work:** one for each drone slot, nine for a big
+  ship's three drones systems, turning a drone on (with shift, off). They
+  start unbound, as 5 to 7 are the weapons' here; bind them in the options.
+- **A selection box over the crew list's names** selects those crew, as
+  in vanilla.
+- **The pause menu:** the ship's unlock quest box has a tooltip (what the
+  quest is, and whether it's done), and the hangar button asks first, as
+  restarting does.
+- **Both of an event's item changes:** an event with two `item_modify`s
+  (one scaled by the ship's size, one not) only gave the first: the silent
+  trader in the Quiet took your missiles and gave no fuel.
+- **A hull repair with the hull already whole:** an event's reward box
+  was left empty (a pixel's line under the text), as the repair it showed
+  was what the hull had room for, none. It says what was repaired now.
+- **The mouse in the browser version on a screen that isn't 16:9:** with
+  bars above and below the game (a 3:2 laptop's screen) or at its sides
+  (an ultrawide), the mouse hit what was further from the middle than it
+  pointed at, as the bars were counted as part of the game.
+
 ## 2026-11-28: version 0.9.1-alpha
 
 Thanks to u/dougmc on Reddit for reporting many of the bugs fixed here.

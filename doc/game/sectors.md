@@ -134,9 +134,11 @@ Crystal, Engi, then Zoltan.
   `XFTL_HYBRID_SECTOR_SHIPS`, so they're mostly the pair's hybrids; the
   ships CONCORD hasn't joined are marked `xftlNoHybrid`.
 - **Its relay:** the start event marks one of CONCORD's relays, a quest
-  on the way to the exit (`XFTL_HYBRIDSEC_RELAY`, `xftlAhead`). Its guard
-  is one of the sector's hybrids, alone; beating it (or the blue options,
-  with hacking or an Engi) takes the relay's codes, which add to the
+  on the way to the exit (`xftlAhead`): one of eight, for one of the
+  sector's two races (`XFTL_HYBRIDSEC_RELAY_<RACE>`, the first race's in
+  one sector, the second's in the next), each with its own blue options.
+  Its guard (`XFTL_HYBRIDSEC_RELAY_GUARD`) is one of the sector's hybrids,
+  alone; beating it (or a blue option) takes the relay's codes, which add to the
   game-wide counter `XFTL_CONCORD_CODES` (`<xftlCounter>`, see
   [mainframe.md](mainframe.md)): each one, up to four, weakens the
   Mainframe.

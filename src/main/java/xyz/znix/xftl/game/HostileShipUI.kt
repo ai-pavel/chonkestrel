@@ -55,7 +55,11 @@ class HostileShipUI @JvmOverloads constructor(
             return game.opponents.take(slot).sumOf { if (it.ship.isUsingBossUI) 1 else it.ship.type.shape.slots }
         }
 
-    fun render(gc: GameContainer, g: Graphics, hoveredRoom: Room?, interiorVisible: Boolean, isHostile: Boolean) {
+    @JvmOverloads
+    fun render(
+        gc: GameContainer, g: Graphics, hoveredRoom: Room?, interiorVisible: Boolean, isHostile: Boolean,
+        isAlly: Boolean = false
+    ) {
         val box = when (enemy.isUsingBossUI) {
             true -> boxBoss
             false -> boxNormal
@@ -65,13 +69,15 @@ class HostileShipUI @JvmOverloads constructor(
             false -> maskNormal
         }
 
-        val filter = when (isHostile) {
-            true -> Constants.SHIP_BOX_HOSTILE
-            false -> Constants.SHIP_BOX_NEUTRAL
+        val filter = when {
+            isAlly -> Constants.SHIP_BOX_ALLY
+            isHostile -> Constants.SHIP_BOX_HOSTILE
+            else -> Constants.SHIP_BOX_NEUTRAL
         }
-        val textColour = when (isHostile) {
-            true -> Constants.SHIP_BOX_TEXT_HOSTILE
-            false -> Constants.SHIP_BOX_TEXT_NEUTRAL
+        val textColour = when {
+            isAlly -> Constants.SHIP_BOX_TEXT_ALLY
+            isHostile -> Constants.SHIP_BOX_TEXT_HOSTILE
+            else -> Constants.SHIP_BOX_TEXT_NEUTRAL
         }
 
         // The position of the box, when you remove the glow padding, and how
@@ -168,7 +174,7 @@ class HostileShipUI @JvmOverloads constructor(
         // Draw the class and relationship text
         val statusTextX = boxRightX - 11
         val classY = boxY + 38
-        drawStatus(statusTextX, classY, isHostile)
+        drawStatus(statusTextX, classY, isHostile, isAlly)
 
         // Draw the FTL charging warning, if relevant.
         val centreX = rawBoxX + (box.width + extraWidth) / 2
@@ -231,11 +237,11 @@ class HostileShipUI @JvmOverloads constructor(
                 // other below the bubbles, as in the player's stacked panel
                 // (each row a plain bar, filling up as it recharges).
                 val perRow = AugZoltanShield.SHIELD_PER_AUGMENT
-                val rows = (enemy.maxSuperShield + perRow - 1) / perRow
+                val shieldRows = (enemy.maxSuperShield + perRow - 1) / perRow
                 // Each row is vanilla's super-shield bar, as big as it is
                 // there, with its white frame
                 val barX = textX + 5
-                for (row in 0 until rows) {
+                for (row in 0 until shieldRows) {
                     val rowY = shieldsY + 39 + row * (superShieldBar.height + SUPER_SHIELD_ROW_GAP)
                     superShieldBar.draw(barX, rowY)
 
@@ -359,7 +365,7 @@ class HostileShipUI @JvmOverloads constructor(
         img.draw(x + width - cap, y.f, x + width.f, y + h, img.width - cap, 0f, img.width.f, h)
     }
 
-    private fun drawStatus(x: Int, classY: Int, isHostile: Boolean) {
+    private fun drawStatus(x: Int, classY: Int, isHostile: Boolean, isAlly: Boolean) {
         val relationY = classY + 15
 
         if (enemy.type.shipClass != null) {
@@ -370,13 +376,16 @@ class HostileShipUI @JvmOverloads constructor(
             statusFont.drawStringLeftAligned(x.f, classY.f, classStr, Constants.SHIP_STATUS_PLAIN)
         }
 
-        val relationText = when (isHostile) {
-            true -> game.translator["hostile"]
-            false -> game.translator["neutral"]
+        // (an ally's fighting on the player's side, see Opponent.ally)
+        val relationText = when {
+            isAlly -> game.translator["xftl_relation_ally"]
+            isHostile -> game.translator["hostile"]
+            else -> game.translator["neutral"]
         }
-        val relationColour = when (isHostile) {
-            true -> Constants.SHIP_STATUS_HOSTILE
-            false -> Constants.SHIP_STATUS_PLAIN
+        val relationColour = when {
+            isAlly -> Constants.SHIP_STATUS_ALLY
+            isHostile -> Constants.SHIP_STATUS_HOSTILE
+            else -> Constants.SHIP_STATUS_PLAIN
         }
         val relationStr = game.translator["combat_relationship"].replaceArg(relationText)
         statusFont.drawStringLeftAligned(x.f, relationY.f, relationStr, relationColour)

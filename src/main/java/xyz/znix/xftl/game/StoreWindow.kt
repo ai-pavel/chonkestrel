@@ -32,10 +32,19 @@ class StoreWindow(val game: InGameState, val ship: Ship, val store: StoreData, p
     private val closeButtonOutline = game.getImg("img/storeUI/store_close_base.png")
 
     private val buySellTabFont = game.getFont("HL2", 3f)
+    private val buySellTabSmallFont = game.getFont("HL2", 2f)
     private val sectionFont = game.getFont("HL2", 2f)
     private val repairFont = game.getFont("HL1", 2f)
     private val numberFont = game.getFont("num_font")
     private val augmentNameFont = game.getFont("c&cnew", 2f)
+
+    // Smaller fonts for an augment's name too long to fit left of its price
+    // in the usual one (a translation's, such as Russian's "Восстанавливающий
+    // гель"), biggest first: those of the augments' boxes in the ship's
+    // equipment (see ShipEquipmentPanel)
+    private val augmentSmallerFonts = listOf(
+        game.getFont("JustinFont12Bold"), game.getFont("JustinFont11Bold"), game.getFont("JustinFont10")
+    )
     private val crewNameFont = game.getFont("JustinFont8")
 
     private val buySound = game.sounds.getSample("buy")
@@ -178,25 +187,29 @@ class StoreWindow(val game: InGameState, val ship: Ship, val store: StoreData, p
         closeButtonOutline.draw(closeButton.pos + ConstPoint(-23, -7))
         closeButton.draw(g)
 
-        buySellTabFont.drawString(
-            position.x + GLOW_WIDTH + 47f,
-            position.y + GLOW_WIDTH + 25f,
-            game.translator["store_tab_buy"],
-            Constants.JUMP_DISABLED_TEXT
-        )
-
-        buySellTabFont.drawString(
-            position.x + GLOW_WIDTH + 47f + 161f,
-            position.y + GLOW_WIDTH + 25f,
-            game.translator["store_tab_sell"],
-            Constants.JUMP_DISABLED_TEXT
-        )
+        drawBuySellLabels()
 
         // Draw the info for whatever the player is hovering
         val hoveredBuyButton = buttons.filterIsInstance<BuyButton>().firstOrNull { it.hovered }
         hoveredBuyButton?.drawInfoPanel(g)
 
         sellPanel.drawDrag(g)
+    }
+
+    /**
+     * The buy and sell tabs' labels, centred in the tabs. A translation's
+     * longer words (Russian's, German's) don't fit in vanilla's big font, so
+     * then both are in a smaller one, so the tabs match.
+     */
+    private fun drawBuySellLabels() {
+        val buy = game.translator["store_tab_buy"]
+        val sell = game.translator["store_tab_sell"]
+        val big = buySellTabFont.getWidth(buy) <= TAB_LABEL_MAX_WIDTH && buySellTabFont.getWidth(sell) <= TAB_LABEL_MAX_WIDTH
+        val font = if (big) buySellTabFont else buySellTabSmallFont
+        // (the small font's a little higher, to be in the tab's middle)
+        val y = position.y + GLOW_WIDTH + 25f - if (big) 0f else SMALL_TAB_LABEL_RAISE
+        font.drawStringCentred(position.x + BUY_TAB_LEFT, y, TAB_WIDTH, buy, Constants.JUMP_DISABLED_TEXT)
+        font.drawStringCentred(position.x + SELL_TAB_LEFT, y, TAB_WIDTH, sell, Constants.JUMP_DISABLED_TEXT)
     }
 
     private fun drawBuy(g: Graphics) {
@@ -462,7 +475,7 @@ class StoreWindow(val game: InGameState, val ship: Ship, val store: StoreData, p
 
                     // The drones system comes with a free drone, as in vanilla
                     val drone = store.freeDrone
-                    if (system?.info == Drones.INFO && drone != null) {
+                    if (system.info == Drones.INFO && drone != null) {
                         store.freeDrone = null
                         ship.addBlueprint(drone, true)
                     }
@@ -678,11 +691,17 @@ class StoreWindow(val game: InGameState, val ship: Ship, val store: StoreData, p
                     if (empty)
                         return
 
+                    // In the biggest font it fits in before the price's
+                    // divider, or cut short in the smallest
                     val name = augment!!.translateTitle(game)
-                    augmentNameFont.drawString(
-                        this.pos.x + 48f,
+                    val font = (listOf(augmentNameFont) + augmentSmallerFonts)
+                        .firstOrNull { it.getWidth(name) <= AUGMENT_NAME_WIDTH } ?: augmentSmallerFonts.last()
+                    val shown = if (font.getWidth(name) <= AUGMENT_NAME_WIDTH) name
+                    else ShortNames.fit(name, font, AUGMENT_NAME_WIDTH, 1)
+                    font.drawString(
+                        this.pos.x + AUGMENT_NAME_X,
                         this.pos.y + 26f,
-                        name,
+                        shown,
                         textColour
                     )
 
@@ -942,6 +961,22 @@ class StoreWindow(val game: InGameState, val ship: Ship, val store: StoreData, p
 
     companion object {
         const val GLOW_WIDTH: Int = 7
+
+        // The buy and sell tabs in the store's background (from its left
+        // edge, glow and all): where each starts, and how wide they are
+        // where their labels are, and the widest a label can be in the big
+        // font, with a margin either side (see drawBuySellLabels)
+        private const val BUY_TAB_LEFT = 18f
+        private const val SELL_TAB_LEFT = 179f
+        private const val TAB_WIDTH = 136f
+        const val TAB_LABEL_MAX_WIDTH = 110
+        private const val SMALL_TAB_LABEL_RAISE = 3f
+
+        // Where an augment's name starts in its store button, and how wide
+        // it can be: up to a margin short of the line before the price
+        // (at 312 in the button's image)
+        private const val AUGMENT_NAME_X = 48f
+        private const val AUGMENT_NAME_WIDTH = 256
 
         // Systems and augments are listed in rows
         private const val LIST_ROW_HEIGHT = 53

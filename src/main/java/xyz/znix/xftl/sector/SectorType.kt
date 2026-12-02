@@ -99,6 +99,25 @@ class SectorType(private val eventManager: EventManager, elem: Element) {
     val finishEventName: String? = elem.getChildTextTrim("xftlFinishEvent")
 
     /**
+     * A picture over each beacon's background that depends on the beacon's
+     * column on the map, an XFTL extension (`xftlColumnBackdrop`, the start
+     * of its pictures' paths, with `xftlColumnBackdropVariants` pictures for
+     * each column): `<path>_<column>_<variant>.png`, the variant picked by
+     * the beacon. The Silent Capital's hangar, which grows as the player
+     * gets further in (see tools/capital_art.py), is one.
+     */
+    val columnBackdrop: String? = elem.getAttributeValue("xftlColumnBackdrop")
+
+    /**
+     * Whether the sector's indoors, an XFTL extension (`xftlIndoors`): its
+     * beacons never have a nebula, asteroids, a sun, a pulsar or any other
+     * hazard, whatever their events say (see Beacon.environmentTypes). The
+     * Silent Capital's hangar is.
+     */
+    val indoors: Boolean = elem.getAttributeValue("xftlIndoors")?.toBoolean() ?: false
+    val columnBackdropVariants: Int = elem.getAttributeValue("xftlColumnBackdropVariants")?.toInt() ?: 1
+
+    /**
      * For a sector whose boss hunts the player across the map rather than
      * holding its exit (see HunterBoss), how many of the player's jumps it
      * jumps with in a row before it stops for one (and mends): an XFTL
@@ -198,7 +217,8 @@ class SectorType(private val eventManager: EventManager, elem: Element) {
         val noHazards = it.getAttributeValue("xftlNoHazards")?.toBoolean() ?: false
         val sectors = it.getAttributeValue("xftlSectors")
             ?.let { value -> parseSectors(value, "event $name in sector ${this@SectorType.name}") }
-        EventInfo(name, count, eventManager[name], minShipSize, act, noHazards, sectors)
+        val wild = it.getAttributeValue("xftlWild")?.toInt() ?: 0
+        EventInfo(name, count, eventManager[name], minShipSize, act, noHazards, sectors, wild)
     }
 
     val nameTextId: GameText
@@ -269,6 +289,14 @@ class SectorType(private val eventManager: EventManager, elem: Element) {
          * (`xftlSectors`). This is to have more of the new events further
          * into the game. See [GameMap.nominalSectorNumber].
          */
-        val sectors: IntRange? = null
+        val sectors: IntRange? = null,
+
+        /**
+         * How strange this event is, an XFTL extension (`xftlWild`): 0 for
+         * a normal one, 1 for a strange one and 2 for an unhinged one. It's
+         * only placed in games whose [xyz.znix.xftl.game.WildSpace] is at
+         * least that.
+         */
+        val wild: Int = 0
     )
 }

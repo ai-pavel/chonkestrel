@@ -154,7 +154,6 @@ class ShipWindow(val game: InGameState, val ship: Ship, initialTab: Tab, private
                 )
             )
 
-            else -> backgroundImage.draw(backgroundPos)
         }
 
         acceptButtonImage.draw(position.x + 405f, position.y + 464f + bottomOffset)
@@ -338,10 +337,10 @@ class ShipWindow(val game: InGameState, val ship: Ship, initialTab: Tab, private
             // if they're taller, with more rows of bars in the room that leaves.
             run {
                 val levels = 0 until ship.maxReactorPower
-                val extra = reactorPanelExtraHeight
-                val size = ConstPoint(reactorImg.imageSize.x, reactorImg.imageSize.y + extra)
+                val reactorExtra = reactorPanelExtraHeight
+                val size = ConstPoint(reactorImg.imageSize.x, reactorImg.imageSize.y + reactorExtra)
                 fun drawPanel(image: Image, pos: IPoint) = image.drawWithInsertedRows(
-                    pos.x, pos.y, REACTOR_IMAGE_SPLIT_Y, REACTOR_IMAGE_CHUNK_HEIGHT, extra
+                    pos.x, pos.y, REACTOR_IMAGE_SPLIT_Y, REACTOR_IMAGE_CHUNK_HEIGHT, reactorExtra
                 )
                 buttons += object : Button(game, ConstPoint(298, 327 + systemsExtra), size) {
 
@@ -377,12 +376,16 @@ class ShipWindow(val game: InGameState, val ship: Ship, initialTab: Tab, private
                         val lastNonRefundablePower = ship.purchasedReactorPower - reactorUpgradeUndo.size
                         val refundRange = lastNonRefundablePower until ship.purchasedReactorPower
 
+                        // (Everything in the button is placed for its own extra
+                        // height, reactorExtra, not the tab's, which has the
+                        // systems' extra rows too: with those, the bars and
+                        // labels ran out below the button.)
                         // Draw the energy bars, filled up a column at a time
                         // from the left, from the bottom. Vanilla's 25 are in
                         // five columns of five; a bigger reactor's are in ten
                         // columns (of ten, for 100), with the bars sized to fill
                         // the same width and the button's whole height.
-                        val layout = reactorBarLayout(levels.count(), extra)
+                        val layout = reactorBarLayout(levels.count(), reactorExtra)
                         for (level in levels) {
                             g.colour = when {
                                 level in refundRange -> Constants.SYS_ENERGY_PURCHASE_UNDOABLE
@@ -405,16 +408,16 @@ class ShipWindow(val game: InGameState, val ship: Ship, initialTab: Tab, private
                             true -> currentPrice.toString()
                             false -> "--"
                         }
-                        numberFont.drawString(pos.x + 235f, pos.y + 105f + extra, priceStr, fontColour)
+                        numberFont.drawString(pos.x + 235f, pos.y + 105f + reactorExtra, priceStr, fontColour)
 
                         // Draw the 'n power bars' text - this is annoyingly mixed between two fonts
                         // TODO mix them properly to work in languages where the power number doesn't
                         //  come first - is this something FTL does?
                         val text = game.translator["upgrade_reactor_power"].replaceArg("")
-                        reactorFont.drawStringLeftAligned(pos.x + 179f, pos.y + 105f + extra, text, fontColour)
+                        reactorFont.drawStringLeftAligned(pos.x + 179f, pos.y + 105f + reactorExtra, text, fontColour)
                         numberFont.drawStringLeftAligned(
                             pos.x + 47f,
-                            pos.y + 105f + extra,
+                            pos.y + 105f + reactorExtra,
                             ship.purchasedReactorPower.toString(),
                             fontColour
                         )
@@ -594,6 +597,7 @@ class ShipWindow(val game: InGameState, val ship: Ship, initialTab: Tab, private
         }
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun drawCrewBox(g: Graphics, crewList: List<LivingCrew>, boxPos: ConstPoint, id: Int) {
         val crew = crewList.getOrNull(id)
 
@@ -928,7 +932,6 @@ class ShipWindow(val game: InGameState, val ship: Ship, initialTab: Tab, private
             Tab.UPGRADES -> upgradesExtraHeight
             Tab.CREW -> crewExtraHeight(crewBoxCount)
             Tab.EQUIPMENT -> equipmentPanel.extraHeight
-            else -> 0
         }
 
     override fun positionUpdated() {

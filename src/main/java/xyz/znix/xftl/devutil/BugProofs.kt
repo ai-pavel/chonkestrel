@@ -652,8 +652,8 @@ object BugProofs {
         return Scenario("repair-drone-keeps-out-of-the-boarders-room", settleSeconds = 10f, caption = {
             val boarded = fightRoom!!.system!!
             val other = otherRoom!!.system!!
-            "Repair drone: a boarder's in the broken ${boarded.info?.name} (damaged ${boarded.damagedEnergyLevels}), " +
-                    "so it fixed the ${other.info?.name} instead (damaged ${other.damagedEnergyLevels}); " +
+            "Repair drone: a boarder's in the broken ${boarded.info.name} (damaged ${boarded.damagedEnergyLevels}), " +
+                    "so it fixed the ${other.info.name} instead (damaged ${other.damagedEnergyLevels}); " +
                     "the drone's in the ${drone?.pawn?.room?.system?.info?.name ?: "corridor"}"
         }) { game ->
             calm(game)
@@ -999,7 +999,7 @@ object BugProofs {
     private fun ftlBooster(): Scenario {
         var plain = 0f
         var boosted = 0f
-        return Scenario("ftl-booster-charges-faster", settleSeconds = 2f, caption = { game ->
+        return Scenario("ftl-booster-charges-faster", settleSeconds = 2f, caption = { _ ->
             "FTL Recharge Booster: in a second of the fight, the FTL drive charged %.2f%% without it, %.2f%% with it (x%.2f)"
                 .format(100 * plain, 100 * boosted, boosted / plain)
         }) { game ->

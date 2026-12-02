@@ -188,6 +188,7 @@ class BlueprintSelector(
             editor.font.drawStringCentred(x + 11f, y + 70f, 96f, title, Constants.SECTOR_CUTOUT_TEXT)
         }
 
+        @Suppress("UNUSED_PARAMETER")
         fun drawDroneCard(
             g: Graphics, editor: ShipEditor,
             x: Int, y: Int,

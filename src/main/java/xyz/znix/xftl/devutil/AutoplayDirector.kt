@@ -1168,7 +1168,7 @@ class AutoplayDirector(
      * scrap [canSpend] allows. Returns the slot, or null if it can't.
      */
     private fun makeRoomFor(player: Ship, weapon: AbstractWeaponBlueprint, canSpend: (Int) -> Boolean): Int? {
-        val weaponCost = weapon.cost ?: 0
+        val weaponCost = weapon.cost
         for (slot in player.hardpoints.indices) {
             val system = player.weaponsFor(slot) ?: continue
             if (player.hardpoints[slot].weapon != null)
@@ -1230,13 +1230,13 @@ class AutoplayDirector(
         }
         val weapons = store.weapons.withIndex()
             .filter { (_, w) -> w != null && w.name !in Ship.RANDOMIZE_EXCLUDED && w.combinedOf.none { it in Ship.RANDOMIZE_EXCLUDED } }
-            .sortedByDescending { (_, w) -> weaponScore(w!!) * 1000 + (w.cost ?: 0) }
+            .sortedByDescending { (_, w) -> weaponScore(w!!) * 1000 + w.cost }
         for ((index, weapon) in weapons) {
             weapon!!
-            if (!canSpend(weapon.cost ?: 0))
+            if (!canSpend(weapon.cost))
                 continue
             val slot = weaponSlotFor(player, weapon) ?: makeRoomFor(player, weapon, canSpend) ?: continue
-            player.scrap -= weapon.cost ?: 0
+            player.scrap -= weapon.cost
             player.hardpoints[slot].weapon = weapon.buildInstance(player)
             store.weapons[index] = null
             bought += weapon.name
@@ -1250,9 +1250,9 @@ class AutoplayDirector(
             .sortedBy { CREW_PREFERENCE.indexOf(it.value!!.race.name).let { i -> if (i < 0) CREW_PREFERENCE.size else i } }
         for ((index, crew) in crewForSale) {
             crew ?: continue
-            if (crewBoughtIn == sector || game.isPlayerCrewFull || !canSpend(crew.race.cost ?: 0))
+            if (crewBoughtIn == sector || game.isPlayerCrewFull || !canSpend(crew.race.cost))
                 continue
-            player.scrap -= crew.race.cost ?: 0
+            player.scrap -= crew.race.cost
             player.addCrewMember(crew, false)
             store.crew[index] = null
             bought += crew.race.name
@@ -1298,10 +1298,10 @@ class AutoplayDirector(
         for ((index, augment) in store.augments.withIndex()) {
             augment ?: continue
             if (augment.name !in WANTED_AUGMENTS || player.hasAugment(augment.name) ||
-                player.augments.size >= player.maxAugments || !canSpend(augment.cost ?: 0)
+                player.augments.size >= player.maxAugments || !canSpend(augment.cost)
             ) continue
             if (player.addBlueprint(augment, false)) {
-                player.scrap -= augment.cost ?: 0
+                player.scrap -= augment.cost
                 store.augments[index] = null
                 bought += augment.name
             }

@@ -50,11 +50,11 @@ class DoorBashingTest {
             var landed: Int? = null
             var bashed = false
             var through = false
-            repeat(1600) {
+            repeat(1600) tick@{
                 kit.state.updateGameState(0.05f)
                 for (ship in listOf(kit.player, enemy))
                     ship.rooms.forEach { it.oxygen = 1f }
-                val pawn = drone.pawn ?: return@repeat
+                val pawn = drone.pawn ?: return@tick
                 if (landed == null)
                     landed = pawn.room.id
                 if (pawn.currentAction == AbstractCrew.Action.ATTACKING_DOOR)

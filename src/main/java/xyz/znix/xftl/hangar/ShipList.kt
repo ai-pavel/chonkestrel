@@ -109,6 +109,7 @@ class ShipList(private val state: SelectShipState, private val close: (LazyShipB
         }
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun drawBody(g: Graphics) {
         // Each ship's cell, left to right, starting a new row when the next
         // doesn't fit. The bigger ships' are half as big again, with their

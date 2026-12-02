@@ -80,6 +80,7 @@ object PrepareFontForSIL {
         ImageIO.write(image, "png", File("/tmp/raw-image.png"))
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun drawChar(output: Writer, g: Graphics2D, font: Font, x: Int, y: Int, ch: Char): Int {
         val fontMetrics = g.fontMetrics
         val bounds = fontMetrics.getStringBounds(ch.toString(), g)

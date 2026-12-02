@@ -255,7 +255,7 @@ object VanillaHotkeys {
     )
 
     @JvmField
-    val DRONE_SLOTS: List<String> = listOf("drone_slot_1", "drone_slot_2", "drone_slot_3")
+    val DRONE_SLOTS: List<String> = (1..9).map { "drone_slot_$it" }
 
     const val WEAPON_AUTOFIRE_TOGGLE: String = "weapon_autofire_toggle"
     const val WEAPON_AUTOFIRE_TARGET: String = "weapon_autofire_target"

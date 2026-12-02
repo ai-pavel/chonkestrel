@@ -8,6 +8,16 @@
 	<event load="XFTL_PIRATE_RANSOM"/>
 	<event load="XFTL_PIRATE_TOLL"/>
 	<event load="XFTL_PIRATE_MUTINY"/>
+	<event load="XFTL_PIRATE_SELLSWORD"/>
+	<event load="XFTL_PIRATE_SWINDLER"/>
+</eventList>
+
+<!-- XFTL_MORE_PIRATE without the events whose blue options need what a ship
+     only has later on (see sector_data.xml.append): for sectors 1 to 5 -->
+<eventList name="XFTL_MORE_PIRATE_EARLY">
+	<event load="XFTL_PIRATE_RANSOM"/>
+	<event load="XFTL_PIRATE_TOLL"/>
+	<event load="XFTL_PIRATE_SELLSWORD"/>
 </eventList>
 
 <event name="XFTL_PIRATE_AUCTION">
@@ -24,6 +34,16 @@
 				<item type="scrap" min="-25" max="-25"/>
 			</item_modify>
 			<crewMember amount="1"/>
+		</event>
+	</choice>
+	<choice req="ADV_SCANNERS" hidden="true">
+		<text id="event_XFTL_PIRATE_AUCTION_c4_choice"/>
+		<event>
+			<text id="event_XFTL_PIRATE_AUCTION_c4_text"/>
+			<item_modify>
+				<item type="scrap" min="-30" max="-30"/>
+			</item_modify>
+			<weapon name="RANDOM"/>
 		</event>
 	</choice>
 	<choice>
@@ -63,6 +83,13 @@
 			<text id="event_XFTL_PIRATE_DUEL_c2_text"/>
 		</event>
 	</choice>
+	<choice req="WEAPON_PREIGNITE" hidden="true">
+		<text id="event_XFTL_PIRATE_DUEL_c3_choice"/>
+		<event>
+			<text id="event_XFTL_PIRATE_DUEL_c3_text"/>
+			<autoReward level="MED">standard</autoReward>
+		</event>
+	</choice>
 </event>
 <ship name="XFTL_PIRATE_DUELLIST" auto_blueprint="SHIPS_PIRATE">
 	<destroyed>
@@ -86,6 +113,13 @@
 		<event>
 			<text id="event_XFTL_PIRATE_RANSOM_c2_text"/>
 			<ship load="XFTL_PIRATE_KIDNAPPERS" hostile="true"/>
+		</event>
+	</choice>
+	<choice req="teleporter" xftlCount="2" hidden="true">
+		<text id="event_XFTL_PIRATE_RANSOM_c4_choice"/>
+		<event>
+			<text id="event_XFTL_PIRATE_RANSOM_c4_text"/>
+			<autoReward level="MED">standard</autoReward>
 		</event>
 	</choice>
 	<choice>
@@ -143,7 +177,25 @@
 			<text id="event_XFTL_PIRATE_TOLL_c3_text"/>
 		</event>
 	</choice>
+	<choice req="xftl_ship_size" lvl="2" hidden="true">
+		<text id="event_XFTL_PIRATE_TOLL_c4_choice"/>
+		<event load="XFTL_PIRATE_TOLL_STANDOFF"/>
+	</choice>
 </event>
+<!-- A big ship's stare: usually they let it pass, but now and then they
+     see a big target instead -->
+<eventList name="XFTL_PIRATE_TOLL_STANDOFF">
+	<event>
+		<text id="event_XFTL_PIRATE_TOLL_c4_text"/>
+	</event>
+	<event>
+		<text id="event_XFTL_PIRATE_TOLL_c4_text"/>
+	</event>
+	<event>
+		<text id="event_XFTL_PIRATE_TOLL_c4_fail_text"/>
+		<ship load="PIRATE" hostile="true"/>
+	</event>
+</eventList>
 
 <event name="XFTL_PIRATE_MUTINY">
 	<text id="event_XFTL_PIRATE_MUTINY_text"/>
@@ -157,6 +209,14 @@
 			<text id="event_XFTL_PIRATE_MUTINY_c2_text"/>
 			<ship load="PIRATE" hostile="true"/>
 			<status type="limit" target="enemy" system="weapons" amount="2"/>
+		</event>
+	</choice>
+	<choice req="mind" lvl="4" hidden="true">
+		<text id="event_XFTL_PIRATE_MUTINY_c4_choice"/>
+		<event>
+			<text id="event_XFTL_PIRATE_MUTINY_c4_text"/>
+			<autoReward level="MED">standard</autoReward>
+			<crewMember amount="1"/>
 		</event>
 	</choice>
 	<choice>
@@ -176,5 +236,137 @@
 	<event>
 		<text id="event_XFTL_PIRATE_MUTINY_OUTCOME_3_text"/>
 		<ship load="PIRATE" hostile="true"/>
+	</event>
+</eventList>
+
+<!--
+    A pirate mercenary (see InGameState.hireMercenary): cheaper than the
+    Mantis guild's, and less honest.
+-->
+<event name="XFTL_PIRATE_SELLSWORD">
+	<text id="event_XFTL_PIRATE_SELLSWORD_text"/>
+	<choice>
+		<text id="event_XFTL_PIRATE_SELLSWORD_c1_choice"/>
+		<event>
+			<text id="event_XFTL_PIRATE_SELLSWORD_c1_text"/>
+			<item_modify>
+				<item type="scrap" min="-20" max="-20"/>
+			</item_modify>
+			<choice>
+				<text id="event_XFTL_PIRATE_SELLSWORD_c1_shake_choice"/>
+				<event load="XFTL_PIRATE_SELLSWORD_OUTCOME"/>
+			</choice>
+		</event>
+	</choice>
+	<choice req="mantis" hidden="true">
+		<text id="event_XFTL_PIRATE_SELLSWORD_c2_choice"/>
+		<event>
+			<text id="event_XFTL_PIRATE_SELLSWORD_c2_text"/>
+			<item_modify>
+				<item type="scrap" min="-10" max="-10"/>
+			</item_modify>
+			<xftlMercenary ship="PIRATE"/>
+		</event>
+	</choice>
+	<choice>
+		<text id="event_XFTL_PIRATE_SELLSWORD_c3_choice"/>
+		<event/>
+	</choice>
+</event>
+<eventList name="XFTL_PIRATE_SELLSWORD_OUTCOME">
+	<event>
+		<text id="event_XFTL_PIRATE_SELLSWORD_OUTCOME_1_text"/>
+		<xftlMercenary ship="PIRATE"/>
+	</event>
+	<event>
+		<text id="event_XFTL_PIRATE_SELLSWORD_OUTCOME_1_text"/>
+		<xftlMercenary ship="PIRATE"/>
+	</event>
+	<event>
+		<text id="event_XFTL_PIRATE_SELLSWORD_OUTCOME_2_text"/>
+		<!-- She'll turn up again (XFTL_PIRATE_SWINDLER) -->
+		<xftlCounter name="XFTL_PIRATE_SWINDLED"/>
+	</event>
+</eventList>
+
+<!--
+    The pirate sell-sword again, with a new coat of paint. Whoever she ran
+    off from (XFTL_PIRATE_SELLSWORD's bad outcome, the XFTL_PIRATE_SWINDLED
+    counter) can make her pay it back, once.
+-->
+<event name="XFTL_PIRATE_SWINDLER">
+	<text id="event_XFTL_PIRATE_SWINDLER_text"/>
+	<choice>
+		<text id="event_XFTL_PIRATE_SWINDLER_c1_choice"/>
+		<event load="XFTL_PIRATE_SWINDLER_OUTCOME"/>
+	</choice>
+	<choice>
+		<text id="event_XFTL_PIRATE_SWINDLER_c2_choice"/>
+		<event>
+			<text id="event_XFTL_PIRATE_SWINDLER_c2_text"/>
+			<ship load="PIRATE" hostile="true"/>
+		</event>
+	</choice>
+	<choice req="sensors" xftlCount="2" hidden="true">
+		<text id="event_XFTL_PIRATE_SWINDLER_c3_choice"/>
+		<event>
+			<text id="event_XFTL_PIRATE_SWINDLER_c3_text"/>
+			<xftlMercenary ship="PIRATE"/>
+		</event>
+	</choice>
+	<choice req="xftl_counter:XFTL_PIRATE_SWINDLED" hidden="true">
+		<text id="event_XFTL_PIRATE_SWINDLER_c4_choice"/>
+		<event load="XFTL_PIRATE_SWINDLER_RECKONING"/>
+	</choice>
+	<choice>
+		<text id="event_XFTL_PIRATE_SWINDLER_c5_choice"/>
+		<event/>
+	</choice>
+</event>
+<eventList name="XFTL_PIRATE_SWINDLER_OUTCOME">
+	<event>
+		<text id="event_XFTL_PIRATE_SWINDLER_OUTCOME_1_text"/>
+		<item_modify>
+			<item type="scrap" min="-30" max="-30"/>
+		</item_modify>
+		<xftlMercenary ship="PIRATE"/>
+	</event>
+	<event>
+		<text id="event_XFTL_PIRATE_SWINDLER_OUTCOME_1_text"/>
+		<item_modify>
+			<item type="scrap" min="-30" max="-30"/>
+		</item_modify>
+		<xftlMercenary ship="PIRATE"/>
+	</event>
+	<event>
+		<text id="event_XFTL_PIRATE_SWINDLER_OUTCOME_2_text"/>
+		<item_modify>
+			<item type="scrap" min="-30" max="-30"/>
+		</item_modify>
+		<xftlCounter name="XFTL_PIRATE_SWINDLED"/>
+	</event>
+</eventList>
+<!-- Settled either way: the counter goes back down -->
+<eventList name="XFTL_PIRATE_SWINDLER_RECKONING">
+	<event>
+		<text id="event_XFTL_PIRATE_SWINDLER_RECKONING_1_text"/>
+		<item_modify>
+			<item type="scrap" min="35" max="45"/>
+		</item_modify>
+		<xftlMercenary ship="PIRATE"/>
+		<xftlCounter name="XFTL_PIRATE_SWINDLED" add="-1"/>
+	</event>
+	<event>
+		<text id="event_XFTL_PIRATE_SWINDLER_RECKONING_1_text"/>
+		<item_modify>
+			<item type="scrap" min="35" max="45"/>
+		</item_modify>
+		<xftlMercenary ship="PIRATE"/>
+		<xftlCounter name="XFTL_PIRATE_SWINDLED" add="-1"/>
+	</event>
+	<event>
+		<text id="event_XFTL_PIRATE_SWINDLER_RECKONING_2_text"/>
+		<ship load="PIRATE" hostile="true"/>
+		<xftlCounter name="XFTL_PIRATE_SWINDLED" add="-1"/>
 	</event>
 </eventList>

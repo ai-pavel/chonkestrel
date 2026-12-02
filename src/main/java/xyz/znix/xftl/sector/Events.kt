@@ -11,6 +11,7 @@ import xyz.znix.xftl.environment.AntiShipBattery
 import xyz.znix.xftl.game.*
 import xyz.znix.xftl.rendering.Image
 import xyz.znix.xftl.requireAttributeValue
+import xyz.znix.xftl.requireAttributeValueInt
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -87,6 +88,19 @@ class Event(
      * so on.
      */
     val scaleItemsBySize: Boolean
+    // The [itemsModify] resources that are scaled: an event can have several
+    // <item_modify>s, one scaled and one not (fuel for the ship's size, but
+    // a fixed number of missiles, say)
+    private val scaledItems: Set<Resource>
+
+    /**
+     * The [itemsModify] resources that go up through the game, an XFTL
+     * extension (`xftlScale="sector"` on `<item_modify>`): a price that's
+     * [sectorPriceFactor] times as much in each sector (a turncoat's, see
+     * doc/game/allies.md), so there's something to spend on later on. A
+     * choice's text can show the price with "\1" (see DialogueWindow).
+     */
+    private val sectorScaledItems: Set<Resource>
     val scaleRewardBySize: Boolean
     val scaleBoardersBySize: Boolean
 
@@ -133,6 +147,33 @@ class Event(
     }
 
     /**
+     * Another event shown in this one's place once a game-wide counter's
+     * reached a value, an XFTL extension
+     * (`<xftlInstead counter="..." atLeast="4" event="..."/>`): for events
+     * that stop making sense once the player's done what they're for, such
+     * as a relay's codes once the player has all the Mainframe's use (see
+     * InGameState.insteadOf).
+     */
+    val instead: Instead? = elem.getChild("xftlInstead")?.let {
+        Instead(it.requireAttributeValue("counter"), it.requireAttributeValueInt("atLeast"), it.requireAttributeValue("event"))
+    }
+
+    class Instead(val counter: String, val atLeast: Int, val event: String)
+
+    /**
+     * A mercenary it hires for the next fight, an XFTL extension
+     * (`<xftlMercenary ship="..."/>`, the ship spec it flies): see
+     * InGameState.hireMercenary.
+     */
+    val mercenary: String? = elem.getChild("xftlMercenary")?.getAttributeValue("ship")
+
+    /**
+     * Whether it takes a hurt enemy wingman's offer to turn on its leader,
+     * an XFTL extension (`<xftlTurncoat/>`): see InGameState.offerTurncoat.
+     */
+    val turncoat: Boolean = elem.getChild("xftlTurncoat") != null
+
+    /**
      * Whether this event moves a story on, which mustn't happen twice: it
      * starts a quest, unlocks a ship or adds to a counter, itself or
      * through its choices. A fight against several copies of a ship offers
@@ -153,27 +194,34 @@ class Event(
         removedCrew = ArrayList()
 
         fun Element?.scaledBySize(): Boolean = this?.getAttributeValue("xftlScale") == "size"
-        scaleItemsBySize = elem.getChild("item_modify").scaledBySize()
+        fun Element?.scaledBySector(): Boolean = this?.getAttributeValue("xftlScale") == "sector"
+        scaleItemsBySize = elem.getChildren("item_modify").any { it.scaledBySize() }
         scaleRewardBySize = elem.getChild("autoReward").scaledBySize()
         scaleBoardersBySize = elem.getChild("boarders").scaledBySize()
 
-        val modElem = elem.getChild("item_modify")
-        if (modElem != null) {
-            itemsModifySteal = modElem.getAttributeValue("steal")?.toBoolean() ?: false
-            val items = HashMap<Resource, IntRange>()
-            itemsModify = items
-
+        // Every <item_modify>, not just the first: the mod's events have two
+        // where one's scaled by the ship's size and the other isn't
+        val modElems = elem.getChildren("item_modify")
+        itemsModifySteal = modElems.any { it.getAttributeValue("steal")?.toBoolean() ?: false }
+        val items = HashMap<Resource, IntRange>()
+        val scaledTypes = HashSet<Resource>()
+        val sectorTypes = HashSet<Resource>()
+        for (modElem in modElems) {
             for (child in modElem.children) {
                 check(child.name == "item")
                 val type = Resource.byName(child.getAttributeValue("type"))
                 val min = child.getAttributeValue("min").toInt()
                 val max = child.getAttributeValue("max").toInt()
                 items[type] = min..max
+                if (modElem.scaledBySize())
+                    scaledTypes += type
+                if (modElem.scaledBySector())
+                    sectorTypes += type
             }
-        } else {
-            itemsModifySteal = false
-            itemsModify = emptyMap()
         }
+        itemsModify = items
+        scaledItems = scaledTypes
+        sectorScaledItems = sectorTypes
 
         val crewElem = elem.getChild("crewMember")
         if (crewElem != null) {
@@ -244,7 +292,7 @@ class Event(
 
         val auto = elem.getChild("autoReward")
         autoRewards = if (auto != null) {
-            val type = RewardType.valueOf(auto.textTrim.toUpperCase())
+            val type = RewardType.valueOf(auto.textTrim.uppercase())
             val tier = RewardTier.fromName(auto.getAttributeValue("level"))
             Pair(type, tier)
         } else {
@@ -265,7 +313,7 @@ class Event(
             blueprintRewards += when {
                 combined && e.name == "drone" -> COMBINED_DRONE_REWARD
                 combined -> COMBINED_WEAPON_REWARD
-                name == "RANDOM" -> "xftl_rand_${e.name.toLowerCase()}"
+                name == "RANDOM" -> "xftl_rand_${e.name.lowercase()}"
                 else -> name
             }
         }
@@ -403,8 +451,12 @@ class Event(
     fun resolveResources(game: InGameState, rand: Random): ResourceSet {
         // The plain resources (fuel, missiles, etc)
         val size = game.player.type.shipSize
-        val itemsScale = if (scaleItemsBySize) size else 1
-        val resourcesGained = ResourceSet(itemsModify.mapValues { it.value.random(rand) * itemsScale })
+        // (the sector's number, 1 to 16, not its vanilla difficulty, 0 to 7)
+        val sector = game.gameMap.nominalSectorNumber(game.currentBeacon.sector.info.columnNumber)
+        val resourcesGained = ResourceSet(itemsModify.mapValues { (type, range) ->
+            val amount = range.random(rand) * if (type in scaledItems) size else 1
+            if (type in sectorScaledItems) (amount * sectorPriceFactor(sector)).roundToInt() else amount
+        })
 
         // Add all the blueprints
         resourcesGained.items += blueprintRewards.map { name ->
@@ -541,6 +593,13 @@ class Event(
     }
 
     companion object {
+        /** How much more a price that goes up through the game (see sectorScaledItems) is each sector. */
+        const val SECTOR_PRICE_GROWTH = 0.15f
+
+        /** A price's multiplier in [sector] (1 for the first, 3.25 for the sixteenth). */
+        @JvmStatic
+        fun sectorPriceFactor(sector: Int): Float = 1f + SECTOR_PRICE_GROWTH * (sector - 1).coerceAtLeast(0)
+
         private fun givesQuest(event: IEvent, visited: MutableSet<IEvent>): Boolean {
             if (!visited.add(event))
                 return false
@@ -588,7 +647,8 @@ class Event(
             "ship", "img", "environment", "damage",
             "upgrade", "modifyPursuit", "status",
             "quest", "reveal_map", "remove", "fleet",
-            "unlockShip", "repair", "xftlBossReward", "xftlBossOpening", "xftlCounter",
+            "unlockShip", "repair", "xftlBossReward", "xftlBossOpening", "xftlCounter", "xftlMercenary", "xftlTurncoat",
+            "xftlInstead",
 
             // Used by the code loading the event
             "text", "choice",
@@ -747,6 +807,13 @@ class Choice(val text: IEventText, lazyEvent: Lazy<IEvent>, elem: Element, val d
      * Note this is usually used with (or replaced by) [maxGroup].
      */
     val maxLevel: Int? = elem.getAttributeValue("max_lvl")?.toInt()
+
+    /**
+     * How many systems of [req]'s kind the player's ship needs, an XFTL
+     * extension (`xftlCount`), for big ships with two or three: such as
+     * `req="sensors" xftlCount="2"`. See [xyz.znix.xftl.game.BlueOptions].
+     */
+    val xftlCount: Int? = elem.getAttributeValue("xftlCount")?.toInt()
 
     /**
      * This defines a group of choices, only one of which can be displayed.

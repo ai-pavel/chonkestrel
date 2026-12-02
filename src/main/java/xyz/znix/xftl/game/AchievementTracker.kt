@@ -452,6 +452,7 @@ class AchievementTracker(private val game: InGameState) {
      * "Achievement Unlocked!". Each stays for [TOAST_TIME] seconds, then
      * the next is shown.
      */
+    @Suppress("UNUSED_PARAMETER")
     fun drawToast(g: Graphics, screenWidth: Int) {
         val ach = toasts.firstOrNull() ?: return
         toastTime += game.renderingDeltaTime

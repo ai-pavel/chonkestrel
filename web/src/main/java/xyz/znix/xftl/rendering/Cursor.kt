@@ -7,8 +7,11 @@ import xyz.znix.xftl.sys.ResourceContext
 
 /**
  * The browser version of the game's mouse cursors (in place of the game's
- * own Cursor, which uses GLFW): for now, the browser's own cursor.
+ * own Cursor, which uses GLFW): for now, the browser's own cursor. It
+ * takes the desktop one's parameters, so the game's code compiles as it
+ * is, but has no use for most of them.
  */
+@Suppress("UNUSED_PARAMETER")
 class Cursor(
     context: ResourceContext,
     df: Datafile,
@@ -23,6 +26,7 @@ class Cursor(
         context.register(this)
     }
 
+    @Suppress("UNUSED_PARAMETER")
     fun setActive(glfwWindow: Long) {
     }
 

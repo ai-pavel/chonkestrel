@@ -117,6 +117,16 @@ keep their numbers, are taken in the menus:
     one unlocked, as debug mode shows them.
 21. `statistics-of-the-best-games`: the statistics window, filled with
     made-up games (`XFTL_RANDOMIZE`).
+22. `a-bribed-enemy-wingman-fighting-its-old-leader`: a fight with three
+    ships in a pirate sector, one of the wingmen bribed to turn on its
+    leader (`InGameState.debugTurncoat`, see
+    [allies.md](../game/allies.md)), green, on the player's side. The site
+    shows it after the three enemies (as `06.5-...`).
+
+`XFTL_SCREENSHOTS_ONLY` takes only some of them again, by name
+(`XFTL_SCREENSHOTS_ONLY=new-game,upgrades`, or `make screenshots
+ONLY=...` in the site's repo), leaving the others as they are: they keep
+their numbers.
 
 They're defined in `ScreenshotDirector.defaultScenarios` (in
 `devutil/ScreenshotDirector.kt`). Each sets the game up, waits for it to

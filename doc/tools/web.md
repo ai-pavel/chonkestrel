@@ -10,7 +10,12 @@ make web    # Builds it (./gradlew :web:site) and serves it on http://localhost:
 
 The page asks for the player's `ftl.dat`, which it reads in the browser
 (it's never uploaded), loads the Chonkestrel mod, and starts the game full
-screen. It needs WebGL 2, and about 0.4 GB of memory. As the desktop
+screen. It remembers the file (unless the player unticks "Remember it in
+this browser"), in an IndexedDB database of its own, `xftl-ftl-dat`, so
+next time a click plays. The page shows the version and build date in its corner too
+(`:web:site` writes them in, from the game's `xftl-build.properties`),
+and asks for `web.js` and the mod with them in the URL, so a new build
+isn't missed for a cached old one. It needs WebGL 2, and about 0.4 GB of memory. As the desktop
 version, it shows its version and build date in the bottom right corner,
 and, as a prototype, the frames a second in the bottom left
 (`xftl.show-fps`, set by `WebMain`).
@@ -35,6 +40,14 @@ own code is compiled as it is:
 - **Files:** TeaVM's in-memory file system. `WebMain` writes `ftl.dat`
   into it, and unzips the mod (`chonkestrel.zip`, made by the build) into
   `/saves/mods`. `WebSaves` keeps `/saves` in IndexedDB.
+  As the saves are out of the player's reach there, the options have
+  Export Save and Import Save (`WebSaveTransfer`, the game's
+  `SaveTransfer`): Export downloads the saved game
+  (`chonkestrel-save.xml`; the game being played's, saved first), greyed
+  out with none, and Import, only in the main menu (a game being played
+  would save over it), reads one the player picks, checks it's a saved
+  game (`ContinueSave.import`), and goes back to the main menu to continue
+  it. The desktop game has neither: its saves are files already.
 - **Replaced classes:** `PlatformSpecific` (the saves in `/saves`),
   `Cursor` (the browser's own), and JDOM's `SAXBuilder` (Slipstream's
   parser, as JDOM's needs the JDK's).

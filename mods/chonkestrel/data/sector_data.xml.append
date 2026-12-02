@@ -73,6 +73,10 @@
 	<event name="XFTL_REMNANT_CLINIC" min="1" max="1"/>
 	<event name="XFTL_REMNANT_DESERTERS" min="1" max="1"/>
 	<event name="XFTL_REMNANT_JAMMER" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 
 <sectorDescription name="XFTL_ANVIL_YARDS" minSector="0" unique="true" xftlAct="2" xftlStoreDoubleChance="0.35" xftlStoreTripleChance="0.12">
@@ -105,6 +109,10 @@
 	<event name="XFTL_ANVIL_SLIPWAY_FIRE" min="1" max="1"/>
 	<event name="XFTL_ANVIL_PROBE" min="1" max="1"/>
 	<event name="XFTL_ANVIL_DESIGNER" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 
 <!-- Act 2: the new sectors of the story about CONCORD (see events.xml.append) -->
@@ -134,6 +142,10 @@
 	<event name="XFTL_HAVEN_DISTRESS" min="1" max="2"/>
 	<event name="HOSTILE_CIVILIAN" min="1" max="2"/>
 	<event name="XFTL_BIG_CIVILIAN" min="1" max="2" xftlMinShipSize="2"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 
 <!--
@@ -516,7 +528,7 @@
     about 10% of a sector's beacons at first, and 12-20% after.
 -->
 <mod:findName type="sectorDescription" name="(CIVILIAN_SECTOR|STANDARD_SPACE)" regex="true" limit="-1">
-	<mod-append:event name="XFTL_MORE_CIVILIAN" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
+	<mod-append:event name="XFTL_MORE_CIVILIAN_EARLY" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
 	<mod-append:event name="XFTL_MORE_CIVILIAN" min="2" max="3" xftlAct="1" xftlSectors="6-"/>
 	<mod-append:event name="XFTL_MORE_CIVILIAN" min="2" max="3" xftlAct="2"/>
 </mod:findName>
@@ -526,17 +538,17 @@
 	<mod-append:event name="XFTL_MORE_ENGI" min="2" max="3" xftlAct="2"/>
 </mod:findName>
 <mod:findName type="sectorDescription" name="(ZOLTAN_SECTOR|ZOLTAN_HOME)" regex="true" limit="-1">
-	<mod-append:event name="XFTL_MORE_ZOLTAN" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
+	<mod-append:event name="XFTL_MORE_ZOLTAN_EARLY" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
 	<mod-append:event name="XFTL_MORE_ZOLTAN" min="2" max="3" xftlAct="1" xftlSectors="6-"/>
 	<mod-append:event name="XFTL_MORE_ZOLTAN" min="2" max="3" xftlAct="2"/>
 </mod:findName>
 <mod:findName type="sectorDescription" name="(REBEL_SECTOR|REBEL_SECTOR_MINIBOSS)" regex="true" limit="-1">
-	<mod-append:event name="XFTL_MORE_REBEL" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
+	<mod-append:event name="XFTL_MORE_REBEL_EARLY" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
 	<mod-append:event name="XFTL_MORE_REBEL" min="2" max="3" xftlAct="1" xftlSectors="6-"/>
 	<mod-append:event name="XFTL_MORE_REBEL" min="2" max="3" xftlAct="2"/>
 </mod:findName>
 <mod:findName type="sectorDescription" name="PIRATE_SECTOR" regex="true" limit="-1">
-	<mod-append:event name="XFTL_MORE_PIRATE" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
+	<mod-append:event name="XFTL_MORE_PIRATE_EARLY" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
 	<mod-append:event name="XFTL_MORE_PIRATE" min="2" max="3" xftlAct="1" xftlSectors="6-"/>
 	<mod-append:event name="XFTL_MORE_PIRATE" min="2" max="3" xftlAct="2"/>
 </mod:findName>
@@ -551,22 +563,22 @@
 	<mod-append:event name="XFTL_MORE_ROCK" min="2" max="3" xftlAct="2"/>
 </mod:findName>
 <mod:findName type="sectorDescription" name="LANIUS_SECTOR" regex="true" limit="-1">
-	<mod-append:event name="XFTL_MORE_LANIUS" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
+	<mod-append:event name="XFTL_MORE_LANIUS_EARLY" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
 	<mod-append:event name="XFTL_MORE_LANIUS" min="2" max="3" xftlAct="1" xftlSectors="6-"/>
 	<mod-append:event name="XFTL_MORE_LANIUS" min="2" max="3" xftlAct="2"/>
 </mod:findName>
 <mod:findName type="sectorDescription" name="(SLUG_SECTOR|SLUG_HOME)" regex="true" limit="-1">
-	<mod-append:event name="XFTL_MORE_SLUG" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
+	<mod-append:event name="XFTL_MORE_SLUG_EARLY" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
 	<mod-append:event name="XFTL_MORE_SLUG" min="2" max="3" xftlAct="1" xftlSectors="6-"/>
 	<mod-append:event name="XFTL_MORE_SLUG" min="2" max="3" xftlAct="2"/>
 </mod:findName>
 <mod:findName type="sectorDescription" name="NEBULA_SECTOR" regex="true" limit="-1">
-	<mod-append:event name="XFTL_MORE_NEBULA" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
+	<mod-append:event name="XFTL_MORE_NEBULA_EARLY" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
 	<mod-append:event name="XFTL_MORE_NEBULA" min="2" max="3" xftlAct="1" xftlSectors="6-"/>
 	<mod-append:event name="XFTL_MORE_NEBULA" min="2" max="3" xftlAct="2"/>
 </mod:findName>
 <mod:findName type="sectorDescription" name="CRYSTAL_HOME" regex="true" limit="-1">
-	<mod-append:event name="XFTL_MORE_CRYSTAL" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
+	<mod-append:event name="XFTL_MORE_CRYSTAL_EARLY" min="1" max="2" xftlAct="1" xftlSectors="1-5"/>
 	<mod-append:event name="XFTL_MORE_CRYSTAL" min="2" max="3" xftlAct="1" xftlSectors="6-"/>
 	<mod-append:event name="XFTL_MORE_CRYSTAL" min="2" max="3" xftlAct="2"/>
 </mod:findName>
@@ -590,11 +602,14 @@
 <!--
     The story about CONCORD (see events.xml.append and doc/game/lore.md) in the
     vanilla sectors: a hint of what's coming in each act 1 sector, so it
-    stays mostly vanilla, and CONCORD's events in act 2, one a sector.
+    stays mostly vanilla, and CONCORD's events in act 2, one a sector (and,
+    with Wild Space turned up, now and then a wild one of the Chorus's).
 -->
 <mod:findName type="sectorDescription" name="(CIVILIAN_SECTOR|STANDARD_SPACE|ENGI_SECTOR|ENGI_HOME|ZOLTAN_SECTOR|ZOLTAN_HOME|REBEL_SECTOR|REBEL_SECTOR_MINIBOSS|PIRATE_SECTOR|MANTIS_SECTOR|MANTIS_HOME|ROCK_SECTOR|ROCK_HOME|LANIUS_SECTOR|NEBULA_SECTOR|SLUG_SECTOR|SLUG_HOME|CRYSTAL_HOME)" regex="true" limit="-1">
 	<mod-append:event name="XFTL_OMENS" min="1" max="1" xftlAct="1"/>
 	<mod-append:event name="XFTL_CHORUS" min="1" max="1" xftlAct="2"/>
+	<mod-append:event name="XFTL_WILD_STRANGE_CHORUS" min="0" max="1" xftlAct="2" xftlWild="1"/>
+	<mod-append:event name="XFTL_WILD_UNHINGED_CHORUS" min="0" max="1" xftlAct="2" xftlWild="2"/>
 </mod:findName>
 
 <!--
@@ -608,6 +623,9 @@
     XFTL_MAINFRAME): beating it wins the game.
 -->
 <mod:findName type="sectorDescription" name="FINAL">
+	<!-- CONCORD's gigafactory: the hangar, more of it and less torn a
+	     column at a time, whole at the Mainframe (tools/capital_art.py) -->
+	<mod:setAttributes xftlColumnBackdrop="img/stars/xftl_capital" xftlColumnBackdropVariants="2" xftlIndoors="true"/>
 	<mod-append:xftlFinishEvent>XFTL_MAINFRAME</mod-append:xftlFinishEvent>
 	<mod:findLike type="event" limit="-1">
 		<mod:removeTag/>
@@ -624,6 +642,62 @@
 	<mod-append:event name="XFTL_CAPITAL_LOYALISTS" min="1" max="1"/>
 	<mod-append:event name="XFTL_CAPITAL_CHOIR" min="1" max="1"/>
 	<mod-append:event name="XFTL_CAPITAL_SAL" min="1" max="1"/>
+</mod:findName>
+
+<!--
+    Wild Space's events (see events.xml.append and the game's WildSpace):
+    only in games with it turned up to their xftlWild, in the vanilla
+    sectors: the general ones (XFTL_WILD_STRANGE and _UNHINGED) now and then
+    anywhere, and each faction's one a sector in its own sectors. Unhinged
+    gets both levels, so its games have the strange ones too.
+-->
+<mod:findName type="sectorDescription" name="(CIVILIAN_SECTOR|ENGI_SECTOR|ENGI_HOME|ZOLTAN_SECTOR|ZOLTAN_HOME|REBEL_SECTOR|REBEL_SECTOR_MINIBOSS|PIRATE_SECTOR|MANTIS_SECTOR|MANTIS_HOME|ROCK_SECTOR|ROCK_HOME|LANIUS_SECTOR|NEBULA_SECTOR|SLUG_SECTOR|SLUG_HOME|CRYSTAL_HOME)" regex="true" limit="-1">
+	<mod-append:event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<mod-append:event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+</mod:findName>
+<mod:findName type="sectorDescription" name="(CIVILIAN_SECTOR)" regex="true" limit="-1">
+	<mod-append:event name="XFTL_WILD_STRANGE_CIVILIAN" min="1" max="1" xftlWild="1"/>
+	<mod-append:event name="XFTL_WILD_UNHINGED_CIVILIAN" min="1" max="1" xftlWild="2"/>
+</mod:findName>
+<mod:findName type="sectorDescription" name="(ENGI_SECTOR|ENGI_HOME)" regex="true" limit="-1">
+	<mod-append:event name="XFTL_WILD_STRANGE_ENGI" min="1" max="1" xftlWild="1"/>
+	<mod-append:event name="XFTL_WILD_UNHINGED_ENGI" min="1" max="1" xftlWild="2"/>
+</mod:findName>
+<mod:findName type="sectorDescription" name="(ZOLTAN_SECTOR|ZOLTAN_HOME)" regex="true" limit="-1">
+	<mod-append:event name="XFTL_WILD_STRANGE_ZOLTAN" min="1" max="1" xftlWild="1"/>
+	<mod-append:event name="XFTL_WILD_UNHINGED_ZOLTAN" min="1" max="1" xftlWild="2"/>
+</mod:findName>
+<mod:findName type="sectorDescription" name="(REBEL_SECTOR|REBEL_SECTOR_MINIBOSS)" regex="true" limit="-1">
+	<mod-append:event name="XFTL_WILD_STRANGE_REBEL" min="1" max="1" xftlWild="1"/>
+	<mod-append:event name="XFTL_WILD_UNHINGED_REBEL" min="1" max="1" xftlWild="2"/>
+</mod:findName>
+<mod:findName type="sectorDescription" name="(PIRATE_SECTOR)" regex="true" limit="-1">
+	<mod-append:event name="XFTL_WILD_STRANGE_PIRATE" min="1" max="1" xftlWild="1"/>
+	<mod-append:event name="XFTL_WILD_UNHINGED_PIRATE" min="1" max="1" xftlWild="2"/>
+</mod:findName>
+<mod:findName type="sectorDescription" name="(MANTIS_SECTOR|MANTIS_HOME)" regex="true" limit="-1">
+	<mod-append:event name="XFTL_WILD_STRANGE_MANTIS" min="1" max="1" xftlWild="1"/>
+	<mod-append:event name="XFTL_WILD_UNHINGED_MANTIS" min="1" max="1" xftlWild="2"/>
+</mod:findName>
+<mod:findName type="sectorDescription" name="(ROCK_SECTOR|ROCK_HOME)" regex="true" limit="-1">
+	<mod-append:event name="XFTL_WILD_STRANGE_ROCK" min="1" max="1" xftlWild="1"/>
+	<mod-append:event name="XFTL_WILD_UNHINGED_ROCK" min="1" max="1" xftlWild="2"/>
+</mod:findName>
+<mod:findName type="sectorDescription" name="(LANIUS_SECTOR)" regex="true" limit="-1">
+	<mod-append:event name="XFTL_WILD_STRANGE_LANIUS" min="1" max="1" xftlWild="1"/>
+	<mod-append:event name="XFTL_WILD_UNHINGED_LANIUS" min="1" max="1" xftlWild="2"/>
+</mod:findName>
+<mod:findName type="sectorDescription" name="(NEBULA_SECTOR)" regex="true" limit="-1">
+	<mod-append:event name="XFTL_WILD_STRANGE_NEBULA" min="1" max="1" xftlWild="1"/>
+	<mod-append:event name="XFTL_WILD_UNHINGED_NEBULA" min="1" max="1" xftlWild="2"/>
+</mod:findName>
+<mod:findName type="sectorDescription" name="(SLUG_SECTOR|SLUG_HOME)" regex="true" limit="-1">
+	<mod-append:event name="XFTL_WILD_STRANGE_SLUG" min="1" max="1" xftlWild="1"/>
+	<mod-append:event name="XFTL_WILD_UNHINGED_SLUG" min="1" max="1" xftlWild="2"/>
+</mod:findName>
+<mod:findName type="sectorDescription" name="(CRYSTAL_HOME)" regex="true" limit="-1">
+	<mod-append:event name="XFTL_WILD_STRANGE_CRYSTAL" min="1" max="1" xftlWild="1"/>
+	<mod-append:event name="XFTL_WILD_UNHINGED_CRYSTAL" min="1" max="1" xftlWild="2"/>
 </mod:findName>
 
 <!-- BEGIN generated by tools/hybrid_sectors.py -->
@@ -669,6 +743,10 @@
 	<event name="XFTL_MORE_MANTIS" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_REBEL_ROCK" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="REBEL ROCK">
 	<nameList>
@@ -707,6 +785,10 @@
 	<event name="XFTL_MORE_ROCK" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_REBEL_SLUG" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="REBEL SLUG">
 	<nameList>
@@ -746,6 +828,10 @@
 	<event name="XFTL_MORE_SLUG" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_REBEL_LANIUS" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="REBEL LANIUS">
 	<nameList>
@@ -784,6 +870,10 @@
 	<event name="XFTL_MORE_LANIUS" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_REBEL_CRYSTAL" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="REBEL CRYSTAL">
 	<nameList>
@@ -824,6 +914,10 @@
 	<event name="XFTL_MORE_CRYSTAL" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_REBEL_ENGI" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="REBEL ENGI">
 	<nameList>
@@ -863,6 +957,10 @@
 	<event name="XFTL_MORE_ENGI" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_REBEL_ZOLTAN" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="REBEL ZOLTAN">
 	<nameList>
@@ -901,6 +999,10 @@
 	<event name="XFTL_MORE_ZOLTAN" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_MANTIS_ROCK" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="MANTIS ROCK">
 	<nameList>
@@ -940,6 +1042,10 @@
 	<event name="XFTL_MORE_ROCK" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_MANTIS_SLUG" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="MANTIS SLUG">
 	<nameList>
@@ -979,6 +1085,10 @@
 	<event name="XFTL_MORE_SLUG" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_MANTIS_LANIUS" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="MANTIS LANIUS">
 	<nameList>
@@ -1018,6 +1128,10 @@
 	<event name="XFTL_MORE_LANIUS" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_MANTIS_CRYSTAL" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="MANTIS CRYSTAL">
 	<nameList>
@@ -1058,6 +1172,10 @@
 	<event name="XFTL_MORE_CRYSTAL" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_MANTIS_ENGI" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="MANTIS ENGI">
 	<nameList>
@@ -1098,6 +1216,10 @@
 	<event name="XFTL_MORE_ENGI" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_MANTIS_ZOLTAN" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="MANTIS ZOLTAN">
 	<nameList>
@@ -1136,6 +1258,10 @@
 	<event name="XFTL_MORE_ZOLTAN" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_ROCK_SLUG" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="ROCK SLUG">
 	<nameList>
@@ -1175,6 +1301,10 @@
 	<event name="XFTL_MORE_SLUG" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_ROCK_LANIUS" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="ROCK LANIUS">
 	<nameList>
@@ -1213,6 +1343,10 @@
 	<event name="XFTL_MORE_LANIUS" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_ROCK_CRYSTAL" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="ROCK CRYSTAL">
 	<nameList>
@@ -1251,6 +1385,10 @@
 	<event name="XFTL_MORE_CRYSTAL" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_ROCK_ENGI" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="ROCK ENGI">
 	<nameList>
@@ -1291,6 +1429,10 @@
 	<event name="XFTL_MORE_ENGI" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_ROCK_ZOLTAN" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="ROCK ZOLTAN">
 	<nameList>
@@ -1329,6 +1471,10 @@
 	<event name="XFTL_MORE_ZOLTAN" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_SLUG_LANIUS" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="SLUG LANIUS">
 	<nameList>
@@ -1367,6 +1513,10 @@
 	<event name="XFTL_MORE_LANIUS" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_SLUG_CRYSTAL" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="SLUG CRYSTAL">
 	<nameList>
@@ -1406,6 +1556,10 @@
 	<event name="XFTL_MORE_CRYSTAL" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_SLUG_ENGI" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="SLUG ENGI">
 	<nameList>
@@ -1447,6 +1601,10 @@
 	<event name="XFTL_MORE_ENGI" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_SLUG_ZOLTAN" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="SLUG ZOLTAN">
 	<nameList>
@@ -1486,6 +1644,10 @@
 	<event name="XFTL_MORE_ZOLTAN" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_LANIUS_CRYSTAL" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="LANIUS CRYSTAL">
 	<nameList>
@@ -1525,6 +1687,10 @@
 	<event name="XFTL_MORE_CRYSTAL" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_LANIUS_ENGI" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="LANIUS ENGI">
 	<nameList>
@@ -1565,6 +1731,10 @@
 	<event name="XFTL_MORE_ENGI" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_LANIUS_ZOLTAN" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="LANIUS ZOLTAN">
 	<nameList>
@@ -1603,6 +1773,10 @@
 	<event name="XFTL_MORE_ZOLTAN" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_CRYSTAL_ENGI" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="CRYSTAL ENGI">
 	<nameList>
@@ -1645,6 +1819,10 @@
 	<event name="XFTL_MORE_ENGI" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_CRYSTAL_ZOLTAN" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="CRYSTAL ZOLTAN">
 	<nameList>
@@ -1685,6 +1863,10 @@
 	<event name="XFTL_MORE_ZOLTAN" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <sectorDescription name="XFTL_HYBRID_ENGI_ZOLTAN" minSector="0" unique="false" xftlAct="2" xftlWeight="0.5" xftlHybrids="ENGI ZOLTAN">
 	<nameList>
@@ -1723,6 +1905,10 @@
 	<event name="XFTL_MORE_ZOLTAN" min="0" max="1"/>
 	<event name="XFTL_BIG_HOSTILE" min="1" max="2" xftlMinShipSize="2"/>
 	<event name="XFTL_CHORUS" min="1" max="1"/>
+	<event name="XFTL_WILD_STRANGE" min="0" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED" min="0" max="1" xftlWild="2"/>
+	<event name="XFTL_WILD_STRANGE_CHORUS" min="1" max="1" xftlWild="1"/>
+	<event name="XFTL_WILD_UNHINGED_CHORUS" min="1" max="1" xftlWild="2"/>
 </sectorDescription>
 <mod:findName type="sectorType" name="HOSTILE">
 	<mod-append:sector>XFTL_HYBRID_REBEL_MANTIS</mod-append:sector>

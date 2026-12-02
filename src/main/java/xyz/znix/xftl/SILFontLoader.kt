@@ -129,10 +129,10 @@ class SILFontLoader {
 
         seeking.position = pixelOffsets + textureOffset
 
-        val data = ByteArray(pixelSize)
-        bytes.read(data)
+        val pixels = ByteArray(pixelSize)
+        bytes.read(pixels)
 
-        val img = MonochromeImage(texWidth, texHeight, data)
+        val img = MonochromeImage(texWidth, texHeight, pixels)
 
         picture = TextureLoader.loadImage(context, img)
         renderer = BulkImageRenderer()

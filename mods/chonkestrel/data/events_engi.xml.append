@@ -7,6 +7,7 @@
 	<event load="XFTL_ENGI_LIBRARY"/>
 	<event load="XFTL_ENGI_DRONE_FACTORY"/>
 	<event load="XFTL_ENGI_ROGUE_AI"/>
+	<event load="XFTL_ENGI_SHIPYARD"/>
 </eventList>
 
 <event name="XFTL_ENGI_NANITE_SWARM">
@@ -20,6 +21,14 @@
 		<event>
 			<text id="event_XFTL_ENGI_NANITE_SWARM_c2_text"/>
 			<damage amount="-6"/>
+		</event>
+	</choice>
+	<choice req="engi" lvl="2" hidden="true">
+		<text id="event_XFTL_ENGI_NANITE_SWARM_c4_choice"/>
+		<event>
+			<text id="event_XFTL_ENGI_NANITE_SWARM_c4_text"/>
+			<damage amount="-6"/>
+			<upgrade amount="1" system="reactor"/>
 		</event>
 	</choice>
 	<choice>
@@ -46,15 +55,23 @@
 	<text id="event_XFTL_ENGI_LIBRARY_text"/>
 	<choice>
 		<text id="event_XFTL_ENGI_LIBRARY_c1_choice"/>
-		<event>
-			<text id="event_XFTL_ENGI_LIBRARY_c1_text"/>
-			<drone name="RANDOM"/>
-		</event>
+		<event load="XFTL_ENGI_LIBRARY_OUTCOME"/>
 	</choice>
 	<choice>
 		<text id="event_XFTL_ENGI_LIBRARY_c2_choice"/>
 		<event>
 			<text id="event_XFTL_ENGI_LIBRARY_c2_text"/>
+			<item_modify>
+				<item type="scrap" min="-10" max="-10"/>
+			</item_modify>
+			<reveal_map/>
+		</event>
+	</choice>
+	<choice req="sensors" xftlCount="2" hidden="true">
+		<text id="event_XFTL_ENGI_LIBRARY_c4_choice"/>
+		<event>
+			<text id="event_XFTL_ENGI_LIBRARY_c4_text"/>
+			<drone name="RANDOM"/>
 			<reveal_map/>
 		</event>
 	</choice>
@@ -65,6 +82,21 @@
 		</event>
 	</choice>
 </event>
+
+<eventList name="XFTL_ENGI_LIBRARY_OUTCOME">
+	<event>
+		<text id="event_XFTL_ENGI_LIBRARY_c1_text"/>
+		<drone name="RANDOM"/>
+	</event>
+	<event>
+		<text id="event_XFTL_ENGI_LIBRARY_c1_text"/>
+		<drone name="RANDOM"/>
+	</event>
+	<event>
+		<text id="event_XFTL_ENGI_LIBRARY_OUTCOME_2_text"/>
+		<damage amount="1" system="random"/>
+	</event>
+</eventList>
 
 <event name="XFTL_ENGI_DRONE_FACTORY">
 	<text id="event_XFTL_ENGI_DRONE_FACTORY_text"/>
@@ -78,6 +110,16 @@
 			<text id="event_XFTL_ENGI_DRONE_FACTORY_c2_text"/>
 			<item_modify>
 				<item type="drones" min="3" max="5"/>
+			</item_modify>
+		</event>
+	</choice>
+	<choice req="drones" lvl="4" hidden="true">
+		<text id="event_XFTL_ENGI_DRONE_FACTORY_c4_choice"/>
+		<event>
+			<text id="event_XFTL_ENGI_DRONE_FACTORY_c4_text"/>
+			<drone name="RANDOM"/>
+			<item_modify>
+				<item type="drones" min="2" max="3"/>
 			</item_modify>
 		</event>
 	</choice>
@@ -122,7 +164,17 @@
 		<event>
 			<text id="event_XFTL_ENGI_ROGUE_AI_c2_text"/>
 			<crewMember amount="1" class="engi"/>
+			<xftlCounter name="XFTL_ENGI_DEBT"/>
 			<autoReward level="LOW">standard</autoReward>
+		</event>
+	</choice>
+	<choice req="engi" lvl="3" hidden="true">
+		<text id="event_XFTL_ENGI_ROGUE_AI_c4_choice"/>
+		<event>
+			<text id="event_XFTL_ENGI_ROGUE_AI_c4_text"/>
+			<crewMember amount="1" class="engi"/>
+			<xftlCounter name="XFTL_ENGI_DEBT"/>
+			<autoReward level="MED">standard</autoReward>
 		</event>
 	</choice>
 	<choice>
@@ -133,6 +185,8 @@
 <ship name="XFTL_ENGI_ROGUE_SHIP" auto_blueprint="SHIPS_CIRCLE">
 	<destroyed>
 		<text id="ship_XFTL_ENGI_ROGUE_SHIP_destroyed_text"/>
+		<!-- Its crew saved: the Engi remember (XFTL_ENGI_SHIPYARD) -->
+		<xftlCounter name="XFTL_ENGI_DEBT"/>
 		<autoReward level="LOW">standard</autoReward>
 	</destroyed>
 	<deadCrew>
@@ -140,3 +194,62 @@
 		<autoReward level="MED">standard</autoReward>
 	</deadCrew>
 </ship>
+
+<!--
+    An Engi repair yard. Whoever saved an Engi crew from its rogue computer
+    (XFTL_ENGI_ROGUE_AI, the XFTL_ENGI_DEBT counter) finds them working
+    here, and they repay the debt, once.
+-->
+<event name="XFTL_ENGI_SHIPYARD">
+	<text id="event_XFTL_ENGI_SHIPYARD_text"/>
+	<choice>
+		<text id="event_XFTL_ENGI_SHIPYARD_c1_choice"/>
+		<event load="XFTL_ENGI_SHIPYARD_OVERHAUL"/>
+	</choice>
+	<choice req="engi" hidden="true">
+		<text id="event_XFTL_ENGI_SHIPYARD_c2_choice"/>
+		<event>
+			<text id="event_XFTL_ENGI_SHIPYARD_c2_text"/>
+			<item_modify>
+				<item type="scrap" min="-15" max="-15"/>
+			</item_modify>
+			<upgrade amount="1" system="reactor"/>
+		</event>
+	</choice>
+	<choice req="xftl_counter:XFTL_ENGI_DEBT" hidden="true">
+		<text id="event_XFTL_ENGI_SHIPYARD_c4_choice"/>
+		<event>
+			<text id="event_XFTL_ENGI_SHIPYARD_c4_text"/>
+			<upgrade amount="1" system="reactor"/>
+			<damage amount="-6"/>
+			<xftlCounter name="XFTL_ENGI_DEBT" add="-1"/>
+		</event>
+	</choice>
+	<choice>
+		<text id="event_XFTL_ENGI_SHIPYARD_c5_choice"/>
+		<event/>
+	</choice>
+</event>
+<eventList name="XFTL_ENGI_SHIPYARD_OVERHAUL">
+	<event>
+		<text id="event_XFTL_ENGI_SHIPYARD_OVERHAUL_1_text"/>
+		<item_modify>
+			<item type="scrap" min="-30" max="-30"/>
+		</item_modify>
+		<upgrade amount="1" system="reactor"/>
+	</event>
+	<event>
+		<text id="event_XFTL_ENGI_SHIPYARD_OVERHAUL_1_text"/>
+		<item_modify>
+			<item type="scrap" min="-30" max="-30"/>
+		</item_modify>
+		<upgrade amount="1" system="reactor"/>
+	</event>
+	<event>
+		<text id="event_XFTL_ENGI_SHIPYARD_OVERHAUL_2_text"/>
+		<item_modify>
+			<item type="scrap" min="-30" max="-30"/>
+		</item_modify>
+		<damage amount="2" system="random"/>
+	</event>
+</eventList>

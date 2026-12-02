@@ -60,8 +60,9 @@ class CivilianSectorsTest {
             assertNotNull(type.name, type.storeTripleChance)
 
             // Exactly one quest, offered by the start event so it's always
-            // met, and no vanilla ones
-            assertTrue(type.name, type.events.none { quests(it.event).isNotEmpty() })
+            // met, and no vanilla ones (Wild Space's own short quests aside,
+            // in games that have them)
+            assertTrue(type.name, type.events.none { it.wild == 0 && quests(it.event).isNotEmpty() })
             assertTrue(type.name, type.events.none { it.name == "QUESTS" })
             val start = type.startEvent
             assertEquals(type.name, 1, quests(start).size)
@@ -72,28 +73,35 @@ class CivilianSectorsTest {
         }
     }
 
+    // A quest's last step's prize: its plain choice that doesn't weaken the
+    // Mainframe (see doc/game/mainframe.md)
+    private fun kept(event: Event): Event =
+        event.choices.filter { it.req == null }.map { it.event.resolve() }.single { it.counterChanges.isEmpty() }
+
     @Test
     fun testTheQuestsRewardsFitOnTheScreen() {
         // The courier's two double or triple weapons, and a double or
-        // triple drone
+        // triple drone, if they're kept rather than weakening the Mainframe
         val delivery = events["XFTL_REMNANT_COURIER_DELIVERY"] as Event
+        val kept = kept(delivery)
         assertEquals(
             listOf("xftl_rand_combined_weapon", "xftl_rand_combined_weapon", "xftl_rand_combined_drone"),
-            delivery.blueprintRewards
+            kept.blueprintRewards
         )
-        assertEquals(null, delivery.autoRewards)
+        assertEquals(null, kept.autoRewards)
 
+        // (the same for the others: their prizes, if they're kept)
         // The prototype's pair of augments, a Zoltan Shield among them, and
         // the hermit, a well-trained crewmember with plenty of supplies. The
         // ships fight alone, so their rewards come once.
         val prototype = events.getShip("XFTL_ANVIL_PROTOTYPE_SALVAGER")
         val captor = events.getShip("XFTL_QUIET_HERMIT_CAPTOR")
         assertTrue(prototype.alone && captor.alone)
-        for (outcome in listOfNotNull(prototype.destroyed, prototype.deadCrew).map { it as Event }) {
+        for (outcome in listOfNotNull(prototype.destroyed, prototype.deadCrew).map { kept(it as Event) }) {
             assertEquals(listOf("xftl_rand_augment", "ENERGY_SHIELD"), outcome.blueprintRewards)
             assertEquals(null, outcome.autoRewards)
         }
-        for (outcome in listOfNotNull(captor.destroyed, captor.deadCrew).map { it as Event }) {
+        for (outcome in listOfNotNull(captor.destroyed, captor.deadCrew).map { kept(it as Event) }) {
             assertTrue(outcome.blueprintRewards.isEmpty())
             assertEquals(null, outcome.autoRewards)
             assertEquals(1, outcome.addedCrew.size)

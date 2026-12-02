@@ -42,6 +42,9 @@
     <text name="xftl_display_title">ANZEIGE</text>
     <text name="xftl_display_desc">Die Oberfläche braucht mindestens 1920x1080.</text>
     <text name="xftl_options_language">Sprache ändern</text>
+    <text name="xftl_options_export_save">SPIELSTAND EXPORTIEREN</text>
+    <text name="xftl_options_import_save">SPIELSTAND IMPORTIEREN</text>
+    <text name="xftl_options_import_failed">Das ist kein Spielstand.</text>
     <text name="xftl_language_title">SPRACHE</text>
     <text name="xftl_language_desc">Die Sprache der Spieltexte:</text>
     <text name="xftl_language_later">In einem laufenden Spiel gilt die neue Sprache ab der nächsten Rückkehr ins Hauptmenü oder dem nächsten neuen Spiel.</text>
@@ -58,6 +61,7 @@
     <text name="xftl_stats_started">Begonnen</text>
     <text name="xftl_stats_duration">Spieldauer</text>
     <text name="xftl_stats_difficulty">Schwierigkeit</text>
+    <text name="xftl_stats_wild">Wildes All</text>
     <text name="xftl_stats_names">Crew-Namen</text>
     <text name="xftl_stats_sector">Sektor</text>
     <text name="xftl_stats_beacons">Erkundete Signalpunkte</text>
@@ -89,6 +93,16 @@
     <text name="xftl_ach_out_of_reach">In diesem Spiel nicht mehr zu erreichen</text>
     <text name="xftl_ach_insane">Freigeschaltet auf WAHNSINN</text>
     <text name="xftl_new_game_names">CREW-NAMEN</text>
+    <!-- Wild Space, in the new game window: how strange the events get (see WildSpace) -->
+    <text name="xftl_wild_title">WILDES ALL</text>
+    <text name="xftl_wild_off">Aus</text>
+    <text name="xftl_wild_strange">Seltsam</text>
+    <text name="xftl_wild_unhinged">Durchgeknallt</text>
+
+    <!-- A ship fighting on the player's side, in its window (see Opponent.ally) -->
+    <text name="xftl_relation_ally">Verbündet</text>
+    <!-- After an event hires a mercenary for the next fight (see InGameState.hireMercenary) -->
+    <text name="xftl_mercenary_hired">Die Söldner kämpfen in deinem nächsten Gefecht an deiner Seite.</text>
     <text name="xftl_insane_button">WAHNSINN</text>
     <text name="xftl_names_default">Standard</text>
     <text name="xftl_names_random">Zufällig</text>
@@ -154,6 +168,12 @@
     <text name="xftl_hotkeys_weapon7">Waffenplatz 7</text>
     <text name="xftl_hotkeys_weapon8">Waffenplatz 8</text>
     <text name="xftl_hotkeys_weapon9">Waffenplatz 9</text>
+    <text name="xftl_hotkeys_drone4">Drohnenplatz 4</text>
+    <text name="xftl_hotkeys_drone5">Drohnenplatz 5</text>
+    <text name="xftl_hotkeys_drone6">Drohnenplatz 6</text>
+    <text name="xftl_hotkeys_drone7">Drohnenplatz 7</text>
+    <text name="xftl_hotkeys_drone8">Drohnenplatz 8</text>
+    <text name="xftl_hotkeys_drone9">Drohnenplatz 9</text>
     <text name="xftl_hotkeys_console">Debug-Konsole</text>
     <text name="xftl_hotkeys_frame_step">10 ms weiterlaufen</text>
     <text name="xftl_hotkeys_fast_forward">Vorspulen</text>

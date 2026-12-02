@@ -11,9 +11,10 @@ import xyz.znix.xftl.sys.Input
 import kotlin.math.roundToInt
 
 /**
- * The main menu's new game window: the difficulty, and the crew names
- * preset (see [CrewNameManager]), in the game's own window with its title on
- * a tab, like the options windows.
+ * The main menu's new game window: the difficulty, the crew names preset
+ * (see [CrewNameManager]) and, last, how strange the events get (Wild
+ * Space, see [WildSpace]: always off to start with), in the game's own
+ * window with its title on a tab, like the options windows.
  *
  * There are four difficulties, XFTL's own insane after vanilla's three
  * (see [Difficulty]). The presets are in three groups, with a gap between them: the game's
@@ -25,7 +26,7 @@ import kotlin.math.roundToInt
  */
 class NewGameWindow(
     private val game: InGameState,
-    private val onStart: (Difficulty, String) -> Unit,
+    private val onStart: (Difficulty, String, WildSpace) -> Unit,
     private val close: () -> Unit
 ) : Window() {
     private val titleFont = game.getFont("HL2", 2f)
@@ -35,6 +36,7 @@ class NewGameWindow(
     private val bigButtonFont = game.getFont("HL2", 2f)
 
     private var difficulty = Difficulty.NORMAL
+    private var wildSpace = WildSpace.OFF
     private var namePreset = CrewNameManager.DEFAULT_PRESET
 
     // The difficulties, easiest first
@@ -48,8 +50,10 @@ class NewGameWindow(
 
     private val presetsTop = DIFFICULTY_TOP + ROW + SECTION_GAP
 
-    // Where each group of presets starts, and where the last one ends
+    // Where each group of presets starts, then Wild Space, last, under
+    // them, and back and start at the bottom
     private val groupTops: List<Int>
+    private val wildTop: Int
     private val bottomTop: Int
 
     init {
@@ -59,7 +63,8 @@ class NewGameWindow(
             y += (group.size + PRESET_COLUMNS - 1) / PRESET_COLUMNS * ROW + GROUP_GAP
             top
         }
-        bottomTop = y - GROUP_GAP + SECTION_GAP - ROW_GAP
+        wildTop = y - GROUP_GAP + SECTION_GAP
+        bottomTop = wildTop + ROW + SECTION_GAP - ROW_GAP
     }
 
     override val size: IPoint = ConstPoint(WIDTH, bottomTop + BIG_BUTTON_HEIGHT + PADDING)
@@ -74,6 +79,16 @@ class NewGameWindow(
                 label, buttonFont,
                 selected = { choice == difficulty }
             ) { difficulty = choice }
+        }
+
+        val wildWidth = columnWidth(WildSpace.entries.size)
+        for ((i, choice) in WildSpace.entries.withIndex()) {
+            buttons += ChoiceButton(
+                ConstPoint(PADDING + i * (wildWidth + COLUMN_GAP), wildTop),
+                ConstPoint(wildWidth, ROW - ROW_GAP),
+                game.translator[choice.textKey], buttonFont,
+                selected = { choice == wildSpace }
+            ) { wildSpace = choice }
         }
 
         val presetWidth = columnWidth(PRESET_COLUMNS)
@@ -103,7 +118,7 @@ class NewGameWindow(
         ) {
             // A random preset is picked now, so the game keeps that one
             val preset = if (namePreset == RANDOM_PRESET) CrewNameManager.PRESETS.random() else namePreset
-            onStart(difficulty, preset)
+            onStart(difficulty, preset, wildSpace)
         }
     }
 
@@ -120,6 +135,8 @@ class NewGameWindow(
         )
 
         labelFont.drawString(x + PADDING, y + DIFFICULTY_TOP - LABEL_GAP, game.translator["menu_status_difficulty"],
+            Constants.SECTOR_CUTOUT_TEXT)
+        labelFont.drawString(x + PADDING, y + wildTop - LABEL_GAP, game.translator["xftl_wild_title"],
             Constants.SECTOR_CUTOUT_TEXT)
         labelFont.drawString(x + PADDING, y + presetsTop - LABEL_GAP, game.translator["xftl_new_game_names"],
             Constants.SECTOR_CUTOUT_TEXT)

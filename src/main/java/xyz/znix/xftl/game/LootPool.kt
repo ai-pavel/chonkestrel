@@ -149,10 +149,13 @@ class LootPool(private val bpManager: BlueprintManager, sector: SectorType?) {
         // picked as likely as its rarity, instead.
         val ordered = when (rareBias) {
             false -> pool.filterIsInstance(type).shuffled(rand).distinct()
-            true -> pool.filterIsInstance(type).distinct().sortedByDescending { bp ->
+            // (each one's random key drawn once: drawn again at every
+            // comparison, the sort sees a different order each time, which
+            // can throw "Comparison method violates its general contract!")
+            true -> pool.filterIsInstance(type).distinct().map { bp ->
                 val weight = rarities[bp as Blueprint] ?: 1
-                Math.pow(rand.nextDouble(), 1.0 / weight)
-            }
+                bp to Math.pow(rand.nextDouble(), 1.0 / weight)
+            }.sortedByDescending { it.second }.map { it.first }
         }
         val matching = ordered.filter(allowed).take(limit).map {
             when (it) {

@@ -19,6 +19,7 @@ import xyz.znix.xftl.XftlDebug;
 import xyz.znix.xftl.devutil.DebugConsole;
 import xyz.znix.xftl.devutil.IconDirector;
 import xyz.znix.xftl.devutil.BulwarkDemo;
+import xyz.znix.xftl.devutil.EventsDemo;
 import xyz.znix.xftl.devutil.ScreenshotDirector;
 import xyz.znix.xftl.devutil.AutoplayDirector;
 import xyz.znix.xftl.devutil.VideoDirector;
@@ -189,8 +190,9 @@ public class MainGame implements Game {
         } else if (XftlDebug.INSTANCE.getSkipMenu()) {
             // Skip the main menu: continue the saved game if there is one, or
             // start with the ship the hangar would pick by default (always a
-            // new one for the bulwarks' demo)
-            if (XftlDebug.INSTANCE.getBulwarkDemo() || !continueSavedGame()) {
+            // new one for the bulwarks' demo and the events viewer)
+            if (XftlDebug.INSTANCE.getBulwarkDemo() || XftlDebug.INSTANCE.getEventsDemo() != null
+                    || !continueSavedGame()) {
                 startDefaultNewGame();
             }
 
@@ -202,6 +204,8 @@ public class MainGame implements Game {
             AutoplayDirector.install(this, gc);
             // XFTL_BULWARK_DEMO fights a boss full of bulwarks
             BulwarkDemo.install(this, gc);
+            // XFTL_EVENTS_DEMO plays an event list's events, one by one
+            EventsDemo.install(this, gc);
         } else if (commandLineArgs.debugLoad != null) {
             Path path = DebugConsole.DEBUG_SAVE_DIR.resolve(commandLineArgs.debugLoad + ".xml");
             Document doc;
@@ -348,16 +352,28 @@ public class MainGame implements Game {
      * Chonkestrel, with the mod), on normal.
      */
     public void startDefaultNewGame() {
+        newGameWildSpace = WildSpace.OFF;
         startNewGame(content.blueprintManager.getDefaultPlayerShip(), Difficulty.NORMAL, null);
     }
 
     /**
      * Go on from the main menu's new game window to the hangar, to pick the
      * ship to start with, on {@code difficulty}, with the crew names from
-     * {@code namePreset}.
+     * {@code namePreset}, and {@code wildSpace}'s events.
      */
-    public void startNewGameFromMenu(Difficulty difficulty, String namePreset) {
+    public void startNewGameFromMenu(Difficulty difficulty, String namePreset, WildSpace wildSpace) {
+        newGameWildSpace = wildSpace;
         switchToShipSelect(difficulty, namePreset);
+    }
+
+    // How strange the next new game's events get (see WildSpace): what the
+    // new game window picked, for the game the hangar starts; off for any
+    // other (from the command line, say), and a restarted game's own
+    private WildSpace newGameWildSpace = WildSpace.OFF;
+
+    /** How strange a new game started now gets (see {@link WildSpace}). */
+    public WildSpace getNewGameWildSpace() {
+        return newGameWildSpace;
     }
 
     public void switchToDatafileSelect() {
@@ -406,6 +422,7 @@ public class MainGame implements Game {
 
     public void restartGame() {
         InGameState state = (InGameState) currentState;
+        newGameWildSpace = state.getWildSpace();
         startNewGame(state.getPlayer().getName(), state.getDifficulty(), state.getPlayer().getCustomised(),
                 state.getNamePreset());
     }

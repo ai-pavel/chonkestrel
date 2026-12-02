@@ -82,7 +82,8 @@ class ConsoleCommandTableTest {
             append("            ").append(quote(name)).append(",\n")
             append("            listOf(").append(params.joinToString(", ")).append("),\n")
             append("            ").append(isVarArg).append(",\n")
-            append("            { a -> ").append(method.name).append('(').append(casts.joinToString(", ")).append(") },\n")
+            // (with no arguments, the lambda's is unused: _)
+            append("            { ").append(if (casts.isEmpty()) "_" else "a").append(" -> ").append(method.name).append('(').append(casts.joinToString(", ")).append(") },\n")
             append("            ").append(quote(help)).append("\n")
             append("        ),\n")
         }

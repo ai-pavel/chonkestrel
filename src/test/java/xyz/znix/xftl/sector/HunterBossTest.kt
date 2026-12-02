@@ -3,6 +3,7 @@ package xyz.znix.xftl.sector
 import org.intellij.lang.annotations.Language
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -17,8 +18,8 @@ import xyz.znix.xftl.testkit.InGameTest
  * several exits (`xftlExits`), all held by the same boss.
  */
 class HunterBossTest {
-    private fun createKit(sectorAttrs: String) = InGameTest(
-        sectorData = sectorData(sectorAttrs), extraEvents = listOf(EVENT_XML)
+    private fun createKit(sectorAttrs: String, startEvent: String? = null) = InGameTest(
+        sectorData = sectorData(sectorAttrs, startEvent), extraEvents = listOf(EVENT_XML)
     )
 
     private val InGameTest.sector: Sector get() = state.currentBeacon.sector
@@ -101,6 +102,32 @@ class HunterBossTest {
         assertNull(hunter.beacon)
         assertFalse(hunter.isWaitingAt(exit))
         assertNotEquals(HUNT_ENVIRONMENT, exit.environmentTypes)
+    }
+
+    @Test
+    fun onceBeatenItsQuestsBeaconsGetOrdinaryEvents() {
+        // The sector's quest (as the Maw's: its start marks it, and each
+        // step the next), its first step on the map, and its last waiting
+        // for the next sector
+        val kit = createKit("""xftlHunter="1"""", startEvent = "QUEST_START")
+        val events = kit.state.eventManager
+        val step = events["QUEST_STEP"] as Event
+        val last = events["QUEST_LAST"] as Event
+        kit.sector.addQuest(kit.state.currentBeacon, step, true)
+        kit.sector.addQuest(kit.state.currentBeacon, last, true, false, true)
+        val quests = kit.sector.beacons.filter { it.hasQuest || it.hasHiddenQuest }
+        assertTrue(quests.isNotEmpty())
+
+        val hunter = kit.hunter
+        hunter.startEncounter()
+        hunter.bossBeaten()
+
+        // They're ordinary beacons now, with the sector's events
+        for (beacon in quests) {
+            assertFalse(beacon.hasQuest || beacon.hasHiddenQuest)
+            assertTrue(beacon.event !== step && beacon.event !== last)
+            assertSame(events["PLAIN"], beacon.event)
+        }
     }
 
     @Test
@@ -257,11 +284,12 @@ class HunterBossTest {
         private val HUNT_ENVIRONMENT = listOf(Beacon.EnvironmentType.NEBULA, Beacon.EnvironmentType.ASTEROID)
 
         @Language("XML")
-        private fun sectorData(attrs: String) = """
+        private fun sectorData(attrs: String, startEvent: String? = null) = """
 <FTL>
     <sectorDescription name="CIVILIAN_SECTOR" minSector="0" unique="false" $attrs>
         <nameList><name>Hunted</name></nameList>
         <trackList/>
+        ${startEvent?.let { "<startEvent>$it</startEvent>" } ?: ""}
         <xftlFinishEvent>HUNT</xftlFinishEvent>
         <event name="PLAIN" min="14" max="14"/>
     </sectorDescription>
@@ -281,6 +309,11 @@ class HunterBossTest {
 <FTL>
     <event name="PLAIN"/>
     <event name="HUNT"><environment type="nebula" xftlHazards="asteroid"/></event>
+    <event name="QUEST_START"><quest event="QUEST_STEP"/></event>
+    <event name="QUEST_STEP">
+        <choice><text>On.</text><event><quest event="QUEST_LAST"/></event></choice>
+    </event>
+    <event name="QUEST_LAST"/>
 </FTL>
 """
     }

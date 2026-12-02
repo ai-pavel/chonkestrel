@@ -6,7 +6,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import xyz.znix.xftl.crew.LivingCrew
 import xyz.znix.xftl.sector.Beacon
 import xyz.znix.xftl.sector.Event
 import xyz.znix.xftl.sector.Mirage
@@ -138,8 +137,8 @@ class NebulaTest {
 
     @Test
     fun testTheClonebayShieldsFromRadiation() {
-        val inClonebay = kit.addCrew(kit.player, kit.player.clonebay!!.room!!) as LivingCrew
-        val outside = kit.addCrew(kit.player, kit.player.rooms[2]) as LivingCrew
+        val inClonebay = kit.addCrew(kit.player, kit.player.clonebay!!.room!!)
+        val outside = kit.addCrew(kit.player, kit.player.rooms[2])
         // (only the nebula's updated, so the crew stay where they are)
         val nebula = enter("RADIATION").getEnvironment(kit.state)
         repeat(50) { nebula.update(0.1f) }

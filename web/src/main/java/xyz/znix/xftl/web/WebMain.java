@@ -4,6 +4,7 @@ import org.teavm.jso.JSBody;
 import org.teavm.jso.typedarrays.ArrayBuffer;
 import org.teavm.jso.typedarrays.Int8Array;
 import xyz.znix.xftl.game.MainGame;
+import xyz.znix.xftl.game.SaveTransfer;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -44,8 +45,10 @@ public final class WebMain {
         data = null;
         forget("ftlDat");
 
-        // The saves from last time, from IndexedDB (see WebSaves)
+        // The saves from last time, from IndexedDB (see WebSaves), and the
+        // options' Export and Import for the saved game (see SaveTransfer)
         WebSaves.restore();
+        SaveTransfer.setPlatform(new WebSaveTransfer());
 
         // The mod goes in the saves' mods folder, as a folder of its own,
         // with an order.txt naming it (see Datafile.loadWithMods)

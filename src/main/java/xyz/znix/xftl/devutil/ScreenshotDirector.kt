@@ -122,6 +122,13 @@ class ScreenshotDirector(
         }
 
         val scenario = scenarios[index]
+        // Only those asked for, if some are (XFTL_SCREENSHOTS_ONLY), numbered
+        // as in the whole set
+        val only = XftlDebug.screenshotsOnly
+        if (only != null && scenario.name !in only) {
+            next()
+            return
+        }
         if (!started) {
             // Go to the main menu for a scenario taken there, or back to a
             // game for the rest, and set it up on the next frame
@@ -268,6 +275,10 @@ class ScreenshotDirector(
          * of the hybrid sectors (see doc/game/sectors.md).
          */
         private const val ACT_TWO_SECTOR = "XFTL_HYBRID_REBEL_MANTIS"
+
+        // Where the bribed wingman fights: an act 1 pirate sector, as nobody the
+        // Chorus holds in act 2 would turn (see InGameState.turncoatWillingness)
+        private const val ACT_ONE_PIRATE_SECTOR = "PIRATE_SECTOR"
 
         /**
          * The fewest frames to wait after setting up a scenario.
@@ -449,9 +460,13 @@ class ScreenshotDirector(
          * the enemies' crew shown even in a nebula. Everyone's weapons are
          * charged as it starts, so they're firing when it's taken.
          */
-        private fun armedFight(name: String, count: Int, enemyWeaponSize: Int, setUp: (InGameState) -> Unit) =
-            Scenario(name, settleSeconds = FIGHT_SECONDS, fight = true, prepare = { game ->
-                for (ship in game.getOpponentShips(game.player) + game.player)
+        private fun armedFight(
+            name: String, count: Int, enemyWeaponSize: Int, number: Int? = null,
+            afterSpawning: (InGameState) -> Unit = {}, setUp: (InGameState) -> Unit
+        ) =
+            Scenario(name, settleSeconds = FIGHT_SECONDS, fight = true, number = number, prepare = { game ->
+                // (the player's allies too)
+                for (ship in game.opponents.map { it.ship } + game.player)
                     Trailer.charge(ship)
             }) { game ->
                 XftlDebug.showEnemyCrew = true
@@ -463,6 +478,7 @@ class ScreenshotDirector(
                 game.debugSpawnWingmen()
                 for (enemy in game.getOpponentShips(game.player))
                     Trailer.arm(game, enemy, enemyWeaponSize)
+                afterSpawning(game)
             }
 
         /**
@@ -836,6 +852,17 @@ class ScreenshotDirector(
             armedFight("three-enemies-in-a-mirage-near-a-sun", 3, 3) { game ->
                 enterSector(game, ACT_TWO_SECTOR, GameMap.SectorClass.HOSTILE)
                 setEnvironments(game, listOf(Beacon.EnvironmentType.MIRAGE, Beacon.EnvironmentType.SUN))
+            },
+
+            // An enemy wingman bribed to turn on its leader (see
+            // doc/game/allies.md): green, on the player's side, fighting the
+            // other two. Numbered after the site's others, so they keep
+            // theirs; the site shows it after the three enemies.
+            armedFight(
+                "a-bribed-enemy-wingman-fighting-its-old-leader", 3, 2, number = 22,
+                afterSpawning = { game -> game.wingmen.firstOrNull()?.let(game::debugTurncoat) }
+            ) { game ->
+                enterSector(game, ACT_ONE_PIRATE_SECTOR, GameMap.SectorClass.HOSTILE)
             },
 
             // The equipment tab, as full as it gets: the weapons and drones,

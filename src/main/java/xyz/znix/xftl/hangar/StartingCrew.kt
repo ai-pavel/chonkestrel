@@ -109,7 +109,7 @@ object StartingCrew {
         }
         var facing = system.computerDirection ?: defaultDir
         val outside = ConstPoint(999, 999)
-        var point: ConstPoint? = system.computerPoint ?: when (val special = system.specialSlot) {
+        var point: ConstPoint? = system.computerPoint ?: when (system.specialSlot) {
             // (-2 is no console, or no obstructed cell)
             -2 -> null
             null -> defaultSlot?.let { if (it >= room.w * room.h) 0 else it }?.let { ConstPoint(it % room.w, it / room.w) }

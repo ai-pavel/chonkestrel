@@ -107,6 +107,8 @@ data class GameRecord(
      * from before it was kept.
      */
     val defeatedBy: String? = null,
+    /** How strange the game's events got (see [WildSpace]): off for a record from before it. */
+    val wildSpace: WildSpace = WildSpace.OFF,
 ) {
     /**
      * A crewmember at the end of the game: their name, their race's
@@ -138,6 +140,8 @@ data class GameRecord(
         SaveUtil.addAttrInt(elem, "crewLost", crewLost)
         SaveUtil.addAttr(elem, "names", namePreset)
         defeatedBy?.let { SaveUtil.addAttr(elem, "defeatedBy", it) }
+        if (wildSpace != WildSpace.OFF)
+            SaveUtil.addAttr(elem, "wildSpace", wildSpace.name)
         for (member in crew) {
             val crewElem = Element("crew")
             SaveUtil.addAttr(crewElem, "name", member.name)
@@ -217,6 +221,7 @@ data class GameRecord(
                     // (a boss by its name, the Stormbreaker, say; others by their class)
                     (enemy.type.shipTitle ?: enemy.type.shipClass)?.let { translator[it] } ?: enemy.name
                 } else null,
+                wildSpace = game.wildSpace,
             )
         }
 
@@ -373,6 +378,7 @@ data class GameRecord(
                 augments = elem.getChildren("augment").map { it.getAttributeValue("name") ?: "" },
                 namePreset = elem.getAttributeValue("names") ?: CrewNameManager.DEFAULT_PRESET,
                 defeatedBy = elem.getAttributeValue("defeatedBy"),
+                wildSpace = WildSpace.parse(elem.getAttributeValue("wildSpace")),
             )
         } catch (e: IllegalArgumentException) {
             // (one from a later version, say, with an outcome this one doesn't know)

@@ -60,7 +60,6 @@ class GameRecordTest {
         val kit = InGameTest(extraBlueprints = listOf(ENEMY_XML), extraEvents = listOf(ENEMY_EVENT_XML))
         kit.state.debugSpawnShip(kit.state.eventManager.getShip("TEST_RECORD_ENEMY"), Difficulty.NORMAL, 0, 1)
         val record = GameRecord.of(kit.state, GameOverWindow.Outcome.LOOSE_HULL)
-        val ship = kit.state.enemy!!
         assertEquals("Test Destroyer", record.defeatedBy)
 
         // (not for a game lost another way)

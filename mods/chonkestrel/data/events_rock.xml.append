@@ -18,9 +18,13 @@
 	</choice>
 	<choice>
 		<text id="event_XFTL_ROCK_MINE_c2_choice"/>
+		<event load="XFTL_ROCK_MINE_RECRUIT_OUTCOME"/>
+	</choice>
+	<choice req="rock" lvl="2" hidden="true">
+		<text id="event_XFTL_ROCK_MINE_c4_choice"/>
 		<event>
-			<text id="event_XFTL_ROCK_MINE_c2_text"/>
-			<crewMember amount="1" class="rock"/>
+			<text id="event_XFTL_ROCK_MINE_c4_text"/>
+			<autoReward level="MED">scrap_only</autoReward>
 		</event>
 	</choice>
 	<choice>
@@ -43,6 +47,21 @@
 	</event>
 </eventList>
 
+<eventList name="XFTL_ROCK_MINE_RECRUIT_OUTCOME">
+	<event>
+		<text id="event_XFTL_ROCK_MINE_c2_text"/>
+		<crewMember amount="1" class="rock"/>
+	</event>
+	<event>
+		<text id="event_XFTL_ROCK_MINE_c2_text"/>
+		<crewMember amount="1" class="rock"/>
+	</event>
+	<event>
+		<text id="event_XFTL_ROCK_MINE_RECRUIT_OUTCOME_2_text"/>
+		<ship load="ROCK_SHIP" hostile="true"/>
+	</event>
+</eventList>
+
 <event name="XFTL_ROCK_PREACHER">
 	<text id="event_XFTL_ROCK_PREACHER_text"/>
 	<choice>
@@ -60,6 +79,13 @@
 		<event>
 			<text id="event_XFTL_ROCK_PREACHER_c2_text"/>
 			<ship load="ROCK_SHIP" hostile="true"/>
+		</event>
+	</choice>
+	<choice req="xftl_ship_size" lvl="2" hidden="true">
+		<text id="event_XFTL_ROCK_PREACHER_c4_choice"/>
+		<event>
+			<text id="event_XFTL_ROCK_PREACHER_c4_text"/>
+			<autoReward level="MED">scrap_only</autoReward>
 		</event>
 	</choice>
 	<choice>
@@ -87,6 +113,13 @@
 			<damage amount="-8"/>
 		</event>
 	</choice>
+	<choice req="ROCK_ARMOR" hidden="true">
+		<text id="event_XFTL_ROCK_LAVA_FORGE_c4_choice"/>
+		<event>
+			<text id="event_XFTL_ROCK_LAVA_FORGE_c4_text"/>
+			<damage amount="-12"/>
+		</event>
+	</choice>
 	<choice>
 		<text id="event_XFTL_ROCK_LAVA_FORGE_c3_choice"/>
 		<event/>
@@ -104,6 +137,13 @@
 		<event>
 			<text id="event_XFTL_ROCK_BLOCKADE_c2_text"/>
 			<ship load="ROCK_SHIP" hostile="true"/>
+		</event>
+	</choice>
+	<choice req="crystal" lvl="2" hidden="true">
+		<text id="event_XFTL_ROCK_BLOCKADE_c3_choice"/>
+		<event>
+			<text id="event_XFTL_ROCK_BLOCKADE_c3_text"/>
+			<autoReward level="LOW">standard</autoReward>
 		</event>
 	</choice>
 </event>

@@ -150,6 +150,19 @@ class ColossalBoss(val kind: Kind, val ship: Ship) {
         get() = kind == Kind.OSSUARY && ship.droneSystems.firstOrNull()?.broken == false
 
     /**
+     * True if the player finished its sector's quest and chose to weaken
+     * it (see InGameState.MAW_SONG, GULLET_FORK, BELLY_REST and
+     * BLOCKADE_CODES, and doc/game/bosses.md): the Vigilance starts without
+     * its Zoltan shields; the Devourer won't eat asteroids, and starts with
+     * [WEAKENED_HULL_CUT] of its hull gone; the Stormbreaker's relay starts
+     * broken (its crew stunned and unlinked until it's repaired), and the
+     * storm doesn't charge its ion weapons; the Ossuary's slipway has no
+     * wrecks to rebuild its drones from.
+     */
+    val isWeakened: Boolean
+        get() = WEAKENED_BY[kind]?.let { ship.sys.getCounter(it) > 0 } ?: false
+
+    /**
      * The Mainframe is a station: it never dodges (see Ship.evasion), nor
      * runs.
      */
@@ -197,6 +210,22 @@ class ColossalBoss(val kind: Kind, val ship: Ship) {
             // layers starts with its hull already cut into
             if (relayCodes >= MAX_RELAY_CODES)
                 ship.health = (ship.maxHealth * (1f - RELAY_HULL_CUT)).toInt()
+
+            // Its sector's quest, if the player used what they found on it
+            if (isWeakened) {
+                when (kind) {
+                    Kind.DEVOURER -> ship.health = (ship.maxHealth * (1f - WEAKENED_HULL_CUT)).toInt()
+                    Kind.VIGILANCE -> ship.superShield = 0
+                    // The Mainframe's layers: its bays, and the Firewall's core
+                    Kind.MAINFRAME_BAYS -> for (bay in bays)
+                        bay.damagedEnergyLevels = bay.energyLevels
+                    Kind.MAINFRAME -> ship.shieldSystems.firstOrNull()?.let { it.damagedEnergyLevels = it.energyLevels }
+                    // (its crew are stunned as the relay's seen broken, in update)
+                    Kind.STORMBREAKER -> for (relay in ship.mindControlSystems)
+                        relay.damagedEnergyLevels = relay.energyLevels
+                    else -> Unit
+                }
+            }
         }
     }
 
@@ -264,7 +293,7 @@ class ColossalBoss(val kind: Kind, val ship: Ship) {
             updateSwarm(dt)
 
         // The Ossuary's slipway rebuilds its drones from what it salvages
-        if (isSlipwayWorking && ship.dronesCount < SLIPWAY_DRONE_PARTS)
+        if (isSlipwayWorking && !isWeakened && ship.dronesCount < SLIPWAY_DRONE_PARTS)
             ship.dronesCount = SLIPWAY_DRONE_PARTS
 
         updateFirewall(dt)
@@ -334,7 +363,7 @@ class ColossalBoss(val kind: Kind, val ship: Ship) {
             return
         val crew = chorusTargets(room, target)
         if (crew.isNotEmpty())
-            mind.chorusPulse(crew, CHORUS_PULSE_TIME)
+            mind.chorusPulse(crew, if (isWeakened) CHORUS_PULSE_TIME * WEAKENED_PULSE else CHORUS_PULSE_TIME)
     }
 
     // The player's crew in [room] a Chorus pulse can take
@@ -415,7 +444,7 @@ class ColossalBoss(val kind: Kind, val ship: Ship) {
      * its ion weapons from an ion storm.
      */
     fun chargeFactor(weapon: AbstractWeaponInstance, beacon: Beacon?): Float {
-        if (kind != Kind.STORMBREAKER || beacon == null)
+        if (kind != Kind.STORMBREAKER || beacon == null || isWeakened)
             return 1f
         if (Beacon.EnvironmentType.ION_STORM !in beacon.environmentTypes)
             return 1f
@@ -426,7 +455,7 @@ class ColossalBoss(val kind: Kind, val ship: Ship) {
      * True if an asteroid hitting it repairs it rather than hurting it:
      * the Devourer eats them.
      */
-    val eatsAsteroids: Boolean get() = kind == Kind.DEVOURER
+    val eatsAsteroids: Boolean get() = kind == Kind.DEVOURER && !isWeakened
 
     /**
      * Called each time the player jumps while it's at another beacon (its
@@ -557,6 +586,23 @@ class ColossalBoss(val kind: Kind, val ship: Ship) {
         const val MAX_RELAY_CODES = 4
         const val RELAY_SLOWDOWN = 1.6f
         const val RELAY_HULL_CUT = 0.2f
+
+        /** Which counter weakens each hunting boss (see [isWeakened]). */
+        private val WEAKENED_BY = mapOf(
+            Kind.DEVOURER to InGameState.MAW_SONG,
+            Kind.VIGILANCE to InGameState.BLOCKADE_CODES,
+            Kind.MAINFRAME_MIND to InGameState.QUIET_ILO,
+            Kind.MAINFRAME_BAYS to InGameState.ANVIL_PROTOTYPE,
+            Kind.MAINFRAME to InGameState.REMNANT_EVACUATION,
+            Kind.STORMBREAKER to InGameState.GULLET_FORK,
+            Kind.OSSUARY to InGameState.BELLY_REST,
+        )
+
+        /** How much shorter the Mind's Chorus pulses are when it's weakened (Brother Ilo's). */
+        const val WEAKENED_PULSE = 0.5f
+
+        /** How much of the Devourer's hull is gone when it's weakened. */
+        const val WEAKENED_HULL_CUT = 0.2f
 
         /** The share of its hull a boss repairs each jump the player's away. */
         const val AWAY_REPAIR = 0.1f

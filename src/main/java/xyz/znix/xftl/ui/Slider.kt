@@ -61,6 +61,10 @@ class Slider(provider: UIProvider) : Widget(provider) {
     }
 
     private inner class SliderButton(game: InGameState, val window: Window) : Button(game, position, size) {
+        // Whether the handle's being dragged: from a click on the slider
+        // until the mouse button's let go, wherever the mouse goes
+        private var dragging = false
+
         fun getColour(): Colour {
             return when {
                 disabled -> Constants.JUMP_DISABLED
@@ -77,6 +81,24 @@ class Slider(provider: UIProvider) : Widget(provider) {
             if (!contains(x, y)) return false
             if (mouseObstructed) return false
 
+            moveHandleTo(x)
+            dragging = button == 0
+            return true
+        }
+
+        override fun update(x: Int, y: Int, blockHover: Boolean) {
+            super.update(x, y, blockHover)
+            if (!dragging)
+                return
+            if (!game.isMouseButtonDown(0)) {
+                dragging = false
+                return
+            }
+            moveHandleTo(x)
+        }
+
+        // Put the handle under the mouse, at [x]
+        private fun moveHandleTo(x: Int) {
             // Assume the UI is positioned at the window's origin.
             // It's not very nice, but it works.
             val uiX = x - window.position.x
@@ -87,17 +109,17 @@ class Slider(provider: UIProvider) : Widget(provider) {
             val minX = handleMinX
             val newValue = (targetX - minX) / (handleMaxX - minX).f
 
-            value = newValue.coerceIn(0f, 1f)
+            val clamped = newValue.coerceIn(0f, 1f)
+            if (clamped == value)
+                return
+            value = clamped
             changeListener?.let { it() }
-
-            return true
         }
 
         override fun click(button: Int) {
             // Our custom mouseDown implementation never calls this
         }
 
-        // TODO make dragging work
     }
 
     companion object {

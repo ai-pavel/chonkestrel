@@ -40,6 +40,9 @@
     <text name="xftl_display_title">SCHERMO</text>
     <text name="xftl_display_desc">L'interfaccia richiede almeno 1920x1080.</text>
     <text name="xftl_options_language">Cambia lingua</text>
+    <text name="xftl_options_export_save">ESPORTA SALVATAGGIO</text>
+    <text name="xftl_options_import_save">IMPORTA SALVATAGGIO</text>
+    <text name="xftl_options_import_failed">Questo non è un salvataggio.</text>
     <text name="xftl_language_title">LINGUA</text>
     <text name="xftl_language_desc">La lingua dei testi del gioco:</text>
     <text name="xftl_language_later">Durante una partita, la nuova lingua sarà usata dal prossimo ritorno al menu principale o dalla prossima nuova partita.</text>
@@ -56,6 +59,7 @@
     <text name="xftl_stats_started">Iniziata</text>
     <text name="xftl_stats_duration">Durata</text>
     <text name="xftl_stats_difficulty">Difficoltà</text>
+    <text name="xftl_stats_wild">Spazio selvaggio</text>
     <text name="xftl_stats_names">Nomi equipaggio</text>
     <text name="xftl_stats_sector">Settore</text>
     <text name="xftl_stats_beacons">Astrofari esplorati</text>
@@ -87,6 +91,16 @@
     <text name="xftl_ach_out_of_reach">Non più ottenibile in questa partita</text>
     <text name="xftl_ach_insane">Sbloccato a FOLLE</text>
     <text name="xftl_new_game_names">NOMI EQUIP.</text>
+    <!-- Wild Space, in the new game window: how strange the events get (see WildSpace) -->
+    <text name="xftl_wild_title">SPAZIO SELVAGGIO</text>
+    <text name="xftl_wild_off">No</text>
+    <text name="xftl_wild_strange">Strano</text>
+    <text name="xftl_wild_unhinged">Folle</text>
+
+    <!-- A ship fighting on the player's side, in its window (see Opponent.ally) -->
+    <text name="xftl_relation_ally">Alleato</text>
+    <!-- After an event hires a mercenary for the next fight (see InGameState.hireMercenary) -->
+    <text name="xftl_mercenary_hired">I mercenari si uniranno a te nel prossimo combattimento.</text>
     <text name="xftl_insane_button">FOLLE</text>
     <text name="xftl_names_default">Predefiniti</text>
     <text name="xftl_names_random">Casuali</text>
@@ -152,6 +166,12 @@
     <text name="xftl_hotkeys_weapon7">Slot arma 7</text>
     <text name="xftl_hotkeys_weapon8">Slot arma 8</text>
     <text name="xftl_hotkeys_weapon9">Slot arma 9</text>
+    <text name="xftl_hotkeys_drone4">Slot drone 4</text>
+    <text name="xftl_hotkeys_drone5">Slot drone 5</text>
+    <text name="xftl_hotkeys_drone6">Slot drone 6</text>
+    <text name="xftl_hotkeys_drone7">Slot drone 7</text>
+    <text name="xftl_hotkeys_drone8">Slot drone 8</text>
+    <text name="xftl_hotkeys_drone9">Slot drone 9</text>
     <text name="xftl_hotkeys_console">Console di debug</text>
     <text name="xftl_hotkeys_frame_step">Riprendi per 10ms</text>
     <text name="xftl_hotkeys_fast_forward">Avanti veloce</text>

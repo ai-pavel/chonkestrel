@@ -129,6 +129,16 @@ class DialogueWindow private constructor(val game: InGameState, val playerShip: 
             }
         }
 
+        // A hurt wingman's offer to turn on its leader, taken
+        if (event.event.turncoat)
+            game.turncoatAccepted()
+
+        // A mercenary hired for the next fight, with a line saying so
+        event.event.mercenary?.let {
+            game.hireMercenary(it)
+            extraText += "\n\n" + game.translator["xftl_mercenary_hired"]
+        }
+
         // When ships are first unlocked, they add on an extra line.
         // We also need to play the unlock sound now, so we might as well also
         // update the user's profile while we're here.
@@ -746,85 +756,13 @@ class DialogueWindow private constructor(val game: InGameState, val playerShip: 
     private fun checkReq(choice: Choice): Boolean {
         val req = choice.req ?: return true
 
-        // Req is the requirement name of an event choice. Per Choice.req, it is:
-        // "any race, weapon, drone, augmentation or system/subsystem"
-
-        // Check for matching races
-        if (playerShip.crew.any { it.codename == req }) {
-            return true
-        }
-
-        // Check for matching weapons, drones and augments. We search through all
-        // the places a blueprint could be, but none of these checks are specific
-        // to that type of item. For example, we could find a weapon in the cargo
-        // hold just the same as if it's in the weapons slots.
-        fun hasBlueprint(name: String): Boolean {
-            if (playerShip.hardpoints.any { it.weapon?.type?.name == name }) {
-                return true
-            }
-            if (playerShip.droneSystems.any { system -> system.drones.any { it?.type?.type?.name == name } }) {
-                return true
-            }
-            if (playerShip.augmentValues.any { it.key.name == name }) {
-                return true
-            }
-            return playerShip.cargoBlueprints.any { it?.name == name }
-        }
-        if (hasBlueprint(req))
+        // The events viewer opens every blue option (see EventsDemo)
+        if (XftlDebug.eventsDemo != null)
             return true
 
-        // Req can be a blueprint list, in which case match anything from that.
-        // For example, DISTRESS_SATELLITE_DEFENSE's ion weapon option.
-        val bpList = game.blueprintManager.blueprints[req] as? BlueprintList
-        if (bpList != null) {
-            for (bp in bpList.list()) {
-                if (hasBlueprint(bp.name))
-                    return true
-            }
-        }
-
-        // Check for any matching systems
-        val matchingSystem = playerShip.systems.firstOrNull { it.codename == req }
-        if (matchingSystem != null) {
-            // Check if we're outside the level bounds of this system
-            choice.minLevel?.let { minLevel ->
-                if (matchingSystem.energyLevels < minLevel)
-                    return false
-            }
-            choice.maxLevel?.let { maxLevel ->
-                if (maxLevel < matchingSystem.energyLevels)
-                    return false
-            }
-
-            // Note that choice.maxGroup is processed during event setup.
-
-            return true
-        }
-
-        // XFTL extension: the size of the player's ship, between lvl and
-        // max_lvl. For example, req="xftl_ship_size" lvl="2" for big ships.
-        if (req == SHIP_SIZE_REQ) {
-            val size = playerShip.type.shipSize
-            choice.minLevel?.let { if (size < it) return false }
-            choice.maxLevel?.let { if (size > it) return false }
-            return true
-        }
-
-        // If the system is 'reactor', we just have to check it's
-        // between the minimum and maximum level.
-        if (req == "reactor") {
-            choice.minLevel?.let { minLevel ->
-                if (playerShip.purchasedReactorPower < minLevel)
-                    return false
-            }
-            choice.maxLevel?.let { maxLevel ->
-                if (maxLevel < playerShip.purchasedReactorPower)
-                    return false
-            }
-            return true
-        }
-
-        return false
+        return BlueOptions.meets(
+            playerShip, game.blueprintManager, req, choice.minLevel, choice.maxLevel, choice.xftlCount
+        )
     }
 
     override fun updateUI(x: Int, y: Int) {
@@ -944,10 +882,11 @@ class DialogueWindow private constructor(val game: InGameState, val playerShip: 
             return
 
         // The debug option closes the event without any of its effects,
-        // including fighting any ship it brought along.
+        // including fighting any ship it brought along (or, at the
+        // Mainframe, beats the phase, see InGameState.debugSkipEvent).
         if (choice.isDebugSkip) {
             currentEvent = null
-            game.debugRemoveEnemy()
+            game.debugSkipEvent()
             checkClosed()
             return
         }
@@ -1056,18 +995,17 @@ class DialogueWindow private constructor(val game: InGameState, val playerShip: 
     }
 
     private fun getHullDamageText(resourceSet: ResourceSet): Pair<String?, Colour> {
-        val baseDamage = resourceSet.damage.sumBy { it.amount }
+        val baseDamage = resourceSet.damage.sumOf { it.amount }
 
         if (baseDamage < 0) {
             // Limit the displayed health gain if some will be wasted
-            // because the player will have full health.
+            // because the player will have full health. With the hull
+            // already whole, it still says what was repaired (the event's
+            // whole amount), rather than leaving the rewards box empty.
             val realHealing = min(playerShip.maxHealth - playerShip.health, -baseDamage)
+            val shown = if (realHealing > 0) realHealing else -baseDamage
 
-            if (realHealing == 0) {
-                return Pair(null, Constants.SYS_ENERGY_BROKEN)
-            }
-
-            val message = game.translator["heal_alert"].replaceArg(realHealing)
+            val message = game.translator["heal_alert"].replaceArg(shown)
             return Pair(message, Constants.SYS_ENERGY_ACTIVE)
         }
 
@@ -1192,6 +1130,7 @@ class DialogueWindow private constructor(val game: InGameState, val playerShip: 
         }
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun saveEEToXML(event: EvaluatedEvent, elem: Element, refs: ObjectRefs) {
         if (event.isContinue) {
             elem.setAttribute("continue", "true")
@@ -1203,6 +1142,7 @@ class DialogueWindow private constructor(val game: InGameState, val playerShip: 
         SaveUtil.addAttrInt(elem, "seed", event.seed)
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun loadEEFromXML(elem: Element, refs: RefLoader): EvaluatedEvent {
         if (elem.getAttributeValue("continue") == "true") {
             return continueEvent
@@ -1257,10 +1197,25 @@ class DialogueWindow private constructor(val game: InGameState, val playerShip: 
          * If this event is being displayed as a choice inside another event,
          * this is the text it's option uses.
          */
-        val choiceText: String = when {
+        private val rawChoiceText: String = when {
             isDebugSkip -> DEBUG_SKIP_TEXT
             else -> choice?.text?.resolve(rand) ?: game.translator["continue"]
         }
+
+        /**
+         * The choice's text, with "\1" in it (an XFTL extension) as what the
+         * choice costs: the scrap, missiles, drone parts or fuel its event
+         * takes, which may be more further into the game (see
+         * Event.sectorScaledItems), so the text can't say it itself.
+         */
+        val choiceText: String
+            get() {
+                if ("\\1" !in rawChoiceText || isContinue)
+                    return rawChoiceText
+                val res = resources
+                val cost = listOf(res.scrap, res.missiles, res.droneParts, res.fuel).firstOrNull { it < 0 } ?: return rawChoiceText
+                return rawChoiceText.replace("\\1", (-cost).toString())
+            }
 
         /**
          * The seeds used to initialise [EvaluatedEvent]s for each of
@@ -1306,9 +1261,10 @@ class DialogueWindow private constructor(val game: InGameState, val playerShip: 
 
     companion object {
         /**
-         * The req name for the size of the player's ship, an XFTL extension.
+         * The req name for the size of the player's ship, an XFTL extension
+         * (see [BlueOptions]).
          */
-        const val SHIP_SIZE_REQ = "xftl_ship_size"
+        const val SHIP_SIZE_REQ = BlueOptions.SHIP_SIZE
 
         // Not translated, as it's only for debugging
         private const val DEBUG_SKIP_TEXT = "(DEBUG) Skip Event"

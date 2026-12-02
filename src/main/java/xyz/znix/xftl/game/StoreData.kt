@@ -491,6 +491,6 @@ class StoreData {
         SYSTEMS,
         WEAPONS;
 
-        val localisationKey get() = "store_title_" + name.toLowerCase(Locale.UK)
+        val localisationKey get() = "store_title_" + name.lowercase()
     }
 }

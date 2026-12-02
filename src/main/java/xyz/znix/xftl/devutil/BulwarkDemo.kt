@@ -35,6 +35,7 @@ class BulwarkDemo(private val main: MainGame) {
     private var boarders: List<LivingCrew> = emptyList()
     private var lastLaunch = 0L
 
+    @Suppress("UNUSED_PARAMETER")
     fun afterRender(width: Int, height: Int) {
         val game = main.currentState as? InGameState ?: return
         val now = System.nanoTime()

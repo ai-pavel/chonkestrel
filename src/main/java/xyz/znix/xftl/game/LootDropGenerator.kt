@@ -100,7 +100,7 @@ enum class RewardTier {
 
     companion object {
         fun fromName(name: String): RewardTier {
-            val processed = name.toUpperCase()
+            val processed = name.uppercase()
             if (processed == "MED") return MEDIUM
             return valueOf(processed)
         }

@@ -66,9 +66,9 @@ class BossRewards(elem: Element) {
         // (see DroneSizes): the stronger the boss, the more of them triples
         val drones = manager.blueprints.values.filterIsInstance<DroneBlueprint>()
             .filter { (it.rarity ?: 0) >= RARE }
-        for (size in droneSizes(tier).take(amounts.drones)) {
+        for (droneSize in droneSizes(tier).take(amounts.drones)) {
             val base = drones.randomOrNull(rand) ?: break
-            items += DroneSizes.combined(manager, base, size) ?: base
+            items += DroneSizes.combined(manager, base, droneSize) ?: base
         }
 
         // Rare augments the player doesn't have yet (unless they stack),

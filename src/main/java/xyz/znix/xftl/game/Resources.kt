@@ -25,7 +25,7 @@ enum class Resource {
     fun getIcon(game: InGameState): Image {
         image?.let { return it }
 
-        val img = game.getImg("img/ui_icons/icon_${name.toLowerCase(Locale.UK)}.png")
+        val img = game.getImg("img/ui_icons/icon_${name.lowercase()}.png")
         image = img
         return img
     }
@@ -34,11 +34,11 @@ enum class Resource {
         if (this == SCRAP)
             return null
 
-        return game.blueprintManager.itemBlueprints.getValue(name.toLowerCase(Locale.UK))
+        return game.blueprintManager.itemBlueprints.getValue(name.lowercase())
     }
 
     companion object {
-        fun byName(name: String): Resource = when (name.toLowerCase(Locale.UK)) {
+        fun byName(name: String): Resource = when (name.lowercase()) {
             "fuel" -> FUEL
             "missiles" -> MISSILES
             "drones" -> DRONES

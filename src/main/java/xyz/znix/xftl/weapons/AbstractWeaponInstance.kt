@@ -7,6 +7,7 @@ import xyz.znix.xftl.Ship
 import xyz.znix.xftl.augments.AugmentBlueprint
 import xyz.znix.xftl.drones.CombatDrone
 import xyz.znix.xftl.game.InGameState
+import xyz.znix.xftl.game.VanillaHotkeys
 import xyz.znix.xftl.layout.Room
 import xyz.znix.xftl.math.ConstPoint
 import xyz.znix.xftl.math.IPoint
@@ -356,10 +357,15 @@ abstract class AbstractWeaponInstance(val type: AbstractWeaponBlueprint, val shi
         }
 
         sb.append("\n")
-        sb.append(tr["hotkey"] + "\n") // TODO insert the hotkey name
-        sb.append(tr["rearrange"])
+        val description = sb.toString()
 
-        return WeaponButtonTooltip(ship.sys, sb.toString())
+        // The hotkey for the weapon's slot, as it is when the tooltip's
+        // shown (the weapons can be rearranged, and the keys rebound)
+        return WeaponButtonTooltip(ship.sys) {
+            val slot = ship.hardpoints.indexOfFirst { it.weapon === this }
+            val hotkey = VanillaHotkeys.WEAPON_SLOTS.getOrNull(slot)?.let { ship.sys.getButtonNameForHotkey(it, null) }
+            description + (hotkey?.let { tr["hotkey"].replaceArg(it) + "\n" } ?: "") + tr["rearrange"]
+        }
     }
 
     open fun bindToWeaponsSystem(weapons: Weapons) {
@@ -396,8 +402,10 @@ abstract class AbstractWeaponInstance(val type: AbstractWeaponBlueprint, val shi
         slide = SaveUtil.getOptionalTagFloat(elem, "slideAnimation") ?: expectedSlide
     }
 
-    class WeaponButtonTooltip(game: InGameState, private val text: String) : DelayedTooltip(game) {
-        override fun getText(): String = text
+    class WeaponButtonTooltip(game: InGameState, private val text: () -> String) : DelayedTooltip(game) {
+        constructor(game: InGameState, text: String) : this(game, { text })
+
+        override fun getText(): String = text()
         override val customMaxWidth: Int get() = 300
     }
 }

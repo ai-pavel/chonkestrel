@@ -745,6 +745,7 @@ class Hacking(blueprint: SystemBlueprint) : MainSystem(blueprint) {
 
         const val PROBE_SERIALISATION_TYPE = "hackingProbe"
 
+        @Suppress("UNUSED_PARAMETER")
         fun loadProjectileFromXML(game: InGameState, elem: Element, refs: RefLoader, callback: (IProjectile) -> Unit) {
             SaveUtil.getRoomRef(elem, "target", refs) { target ->
                 val probe = HackingDroneProjectile(target)

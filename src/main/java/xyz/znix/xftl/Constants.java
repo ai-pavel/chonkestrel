@@ -166,6 +166,11 @@ public class Constants {
     public static final Colour SHIP_BOX_TEXT_HOSTILE = new Colour(116, 83, 80);
 
     public static final Colour SHIP_STATUS_HOSTILE = SYS_ENERGY_BROKEN;
+    // An ally's window (see Opponent.ally): green, as the player's own UI's
+    // powered systems are
+    public static final Colour SHIP_BOX_ALLY = new Colour(0.7f, 1f, 0.7f);
+    public static final Colour SHIP_BOX_TEXT_ALLY = new Colour(80, 116, 83);
+    public static final Colour SHIP_STATUS_ALLY = SYS_ENERGY_ACTIVE;
     public static final Colour SHIP_STATUS_PLAIN = UI_SCRAP_TEXT_COLOUR;
 
     public static final Colour UPGRADE_DETAILS_BG_ON = new Colour(127, 104, 107);

@@ -948,11 +948,11 @@ class DebugConsole(var game: InGameState) {
 
     class FuzzySearcher(query: String) {
         // Split up the words
-        private val query = query.toLowerCase(Locale.UK)
+        private val query = query.lowercase()
         private val inputParts = query.split(" ", "_").filter { it.isNotBlank() }
 
         fun rank(target: String): Int {
-            val lower = target.toLowerCase(Locale.UK)
+            val lower = target.lowercase()
 
             // Only match words once, as otherwise a word that's repeated a lot could
             // cause one entry to very frequently appear at the top of the list.

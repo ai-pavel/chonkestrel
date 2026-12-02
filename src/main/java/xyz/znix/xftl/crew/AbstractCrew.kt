@@ -945,7 +945,7 @@ abstract class AbstractCrew(
     // room, if it hasn't one
     private fun systemTarget(system: AbstractSystem): ConstPoint {
         val systemRoom = system.room ?: return room.pixelCentre
-        val console = system.configuration?.computerPoint ?: return systemRoom.pixelCentre
+        val console = system.configuration.computerPoint ?: return systemRoom.pixelCentre
         val half = ROOM_SIZE / 2
         return ConstPoint(systemRoom.offsetX + console.x * ROOM_SIZE + half, systemRoom.offsetY + console.y * ROOM_SIZE + half)
     }

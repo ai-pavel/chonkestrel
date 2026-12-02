@@ -8,6 +8,7 @@ import xyz.znix.xftl.crew.LivingCrewInfo
 import xyz.znix.xftl.game.Difficulty
 import xyz.znix.xftl.game.InGameState
 import xyz.znix.xftl.game.ShipBlueprint
+import xyz.znix.xftl.sector.Event
 import xyz.znix.xftl.sector.EventManager
 import xyz.znix.xftl.sector.IEvent
 import xyz.znix.xftl.sector.SectorType
@@ -23,6 +24,7 @@ import java.nio.ByteBuffer
 import java.util.*
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
 class ShipGenerator(val df: Datafile, val bp: BlueprintManager) {
@@ -61,6 +63,7 @@ class ShipGenerator(val df: Datafile, val bp: BlueprintManager) {
         val hybrid = if (spec.noHybrid) null else hybridFor(sys, base, shape, rand)
         val shipBlueprint = (hybrid?.let { if (shape == ShipShape.NORMAL) it else manager.shipVariant(it.name, shape, rand) }
             ?: manager.shipVariant(base.name, shape, rand) ?: base).real
+        @Suppress("DEPRECATION") // (the generator still reads the XML itself, see ShipBlueprint.loadElem)
         val elem = shipBlueprint.loadElem()
 
         val ship = Ship(shipBlueprint, sys, null, spec, null)
@@ -68,6 +71,15 @@ class ShipGenerator(val df: Datafile, val bp: BlueprintManager) {
 
         ship.escapeHealth = spec.escapeHealth?.pick(rand) ?: 0
         ship.surrenderHealth = spec.surrenderHealth?.pick(rand) ?: 0
+
+        // Some kinds surrender sooner or later than others, and the Chorus
+        // never does (see InGameState.surrenderWillingness): though not a
+        // surrender that moves a story on, which has to happen
+        val surrender = spec.surrender
+        if (ship.surrenderHealth > 0 && (surrender == null || !Event.advancesStory(surrender))) {
+            val scaled = (ship.surrenderHealth * sys.surrenderWillingness(ship)).roundToInt()
+            ship.surrenderHealth = scaled.coerceAtMost(ship.maxHealth * 2 / 3)
+        }
 
         // If surrender and escape come to the same health, offset them by 1.
         if (ship.surrenderHealth == ship.escapeHealth) {
@@ -273,7 +285,7 @@ class ShipGenerator(val df: Datafile, val bp: BlueprintManager) {
             // the scripted weapons.
             val weapons = ship.weapons!!
             val maxWeaponPower = weapons.configuration.spec.aiMaxPower!!
-            val scriptedWeaponPower = weaponOverrides.sumBy { it.power }.coerceAtMost(maxWeaponPower)
+            val scriptedWeaponPower = weaponOverrides.sumOf { it.power }.coerceAtMost(maxWeaponPower)
             val missingPower = scriptedWeaponPower - weapons.energyLevels
             if (missingPower > 0) {
                 weapons.energyLevels += missingPower
@@ -289,7 +301,7 @@ class ShipGenerator(val df: Datafile, val bp: BlueprintManager) {
             // Same goes for drones.
             val drones = ship.drones!!
             val maxDronePower = drones.configuration.spec.aiMaxPower!!
-            val scriptedDronePower = droneOverrides.sumBy { it.power }.coerceAtMost(maxDronePower)
+            val scriptedDronePower = droneOverrides.sumOf { it.power }.coerceAtMost(maxDronePower)
             val missingPower = scriptedDronePower - drones.energyLevels
             if (missingPower > 0) {
                 drones.energyLevels += missingPower
@@ -467,7 +479,7 @@ class ShipGenerator(val df: Datafile, val bp: BlueprintManager) {
         var droneTriplesLeft = if (epicSector) WeaponSizes.EPIC_MAX_TRIPLES else 0
         for (drones in ship.droneSystems) while (true) {
 
-            val dronePower = drones.drones.sumBy { it?.type?.power ?: 0 }
+            val dronePower = drones.drones.sumOf { it?.type?.power ?: 0 }
             val remainingPower = drones.energyLevels - dronePower
 
             if (remainingPower <= 0)
@@ -1099,7 +1111,7 @@ class EnemyShipSpec(elem: Element, bp: BlueprintManager, ev: EventManager) {
     }
 }
 
-class ShipCrewOverride(elem: Element, bp: BlueprintManager) {
+class ShipCrewOverride(elem: Element, @Suppress("UNUSED_PARAMETER") bp: BlueprintManager) {
     val specifiers: List<Spec> = elem.getChildren("crewMember").map { Spec(it) }
 
     class Spec(elem: Element) {

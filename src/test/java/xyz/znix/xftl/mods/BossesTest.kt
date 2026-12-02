@@ -79,7 +79,7 @@ class BossesTest {
             assertTrue(sector, weapons.all { it.combinedCount in 2..3 })
             assertEquals(sector, triples[index], weapons.count { it.combinedCount == 3 })
 
-            val systems = blueprint.loadElem().getChild("systemList").getChildren("weapons").size
+            val systems = blueprint.systems.count { it.systemName == "weapons" }
             val perSystem = weapons.size / systems
             val groups = (0 until systems).map { i ->
                 weapons.subList(i * perSystem, if (i == systems - 1) weapons.size else (i + 1) * perSystem)
@@ -163,8 +163,8 @@ class BossesTest {
         for ((sector, boss) in BOSSES) {
             val spec = events.getShip(boss.spec)
             for (event in listOf(spec.destroyed, spec.deadCrew)) {
-                val rewards = assertNotNull(sector, (event!!.resolve() as Event).bossRewards).let {
-                    (event.resolve() as Event).bossRewards!!
+                val rewards = assertNotNull(sector, event!!.resolve().bossRewards).let {
+                    event.resolve().bossRewards!!
                 }
                 assertEquals(sector, boss.kind.tier, rewards.tier)
                 assertTrue("$sector: ${rewards.weapon}", blueprints.getOrNull(rewards.weapon!!) is AbstractWeaponBlueprint)

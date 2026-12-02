@@ -184,6 +184,7 @@ class StatisticsWindow(
             "xftl_stats_started" to DATE_FORMAT.format(Date(record.startTime)),
             "xftl_stats_duration" to duration(record.durationSeconds),
             "xftl_stats_difficulty" to t[record.difficulty.startButtonKey],
+            "xftl_stats_wild" to t[record.wildSpace.textKey],
             "xftl_stats_names" to t["xftl_names_${record.namePreset}"],
             "xftl_stats_sector" to record.sector.toString(),
             "xftl_stats_beacons" to record.beacons.toString(),

@@ -237,6 +237,21 @@ and the Oxygen Masks augment helps. Its fires never burn.
 player's ship repairs a point of hull instead. And a Lanius crew member
 asks to leave with the player.
 
+**The Maw's quest: the long ship's song.** The Maw's start marks a beacon
+ahead: a Lanius cast out of the hive, who knows the hive won't eat metal
+that sings, and where the Rebel long ship the Lanius won't touch is. Its
+comms core (the second beacon, a fight or a blue option to get it out)
+can be sown through the Devourer's feeding ground at the third
+(`XFTL_MAW_SONG`): it won't eat asteroids, and starts with a fifth of its
+hull gone (`ColossalBoss.isWeakened`). Or the core's kept: a twin or triple
+weapon. (Two Engi can split it, for both.)
+
+The hunting bosses' quests (the Maw's, the Gullet's and the Belly's) are
+for weakening their boss: once it's beaten, whatever's left of the quest
+goes (`HunterBoss.dropTheQuest`). Its beacons the player hasn't been to get
+one of the sector's ordinary events instead (not a quest or a store), with
+no quest mark, and a step waiting for the next sector doesn't come.
+
 ## The RSV Vigilance
 
 **Tier II: the Blockade Line's exit (sector 8), the end of act 1.** The Rebel
@@ -270,6 +285,13 @@ ordinary crew.
 
 **Its own augment:** the Vigilance's command codes: Rebel automated ships in
 act 2 hesitate (their weapons charge 20% slower). And the reveal.
+
+**The Blockade Line's spy.** A Federation agent inside the blockade
+(`XFTL_BLOCKADE_SPY`) has its patrol codes, and needs picking up at another
+beacon (or straight away, by a teleporter of level 4). They include the
+frequencies of the Vigilance's Zoltan shields (`XFTL_BLOCKADE_CODES`): it
+starts its fight without them (`ColossalBoss.isWeakened`). The agent joins
+the crew, and the codes reveal the sector's map.
 
 ## The Stormbreaker
 
@@ -313,6 +335,15 @@ fight wave after wave, until the second teleporter's broken.
 **Its own augment:** a shard of its relay: the player's crew can't be mind
 controlled for the first 10 seconds of a fight.
 
+**The Gullet's quest: the storm's tuning fork.** A CONCORD relay
+technician, free of the hum in the storm, remembers the fork made to test
+the Stormbreaker's relay, which broke apart in the storm. Its shards are in
+the storm's heart (the second beacon); whole again, at the third, it can be
+sounded at the Stormbreaker (`XFTL_GULLET_FORK`): its relay starts broken,
+its crew stunned and unlinked until it's repaired, and the storm doesn't
+charge its ion weapons. Or it's kept: a twin or triple weapon, and some
+spares. (A mind control of level 4 sounds it, and gets a supply drop too.)
+
 ## The Ossuary
 
 **Tier IV: the Belly's exit (sectors 11-15, act 2).** At the Belly's far edge,
@@ -342,6 +373,14 @@ that until it's repaired.
 
 **Its own augment:** its schematics: a destroyed enemy ship's drones are
 salvaged as drone parts (one for each drone it had).
+
+**The Belly's quest: the graveyard's rest.** The graveyard's old keeper
+wants the wrecks the Ossuary digs up sunk into the remnant's core, with
+the scuttling codes from his old station (the second beacon, where its
+salvage drones are). At the third, scuttling the graveyard
+(`XFTL_BELLY_REST`) leaves the slipway nothing to rebuild its drones from,
+for the whole fight; or the codes open his vault: a twin or triple drone
+and an augment. (A big ship tows the best wreck clear first, for both.)
 
 ## The Mainframe
 
