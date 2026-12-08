@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The Russian (Cyrillic) version of the startrek crew names preset, used when the game's language is Russian.
+    The names are in the same order as in ../startrek.xml. See doc/game/names.md.
+-->
+<FTL>
+    <nameList race="human" sex="male">
+        <name>Кирк</name>
+        <name>Спок</name>
+        <name>Маккой</name>
+        <name>Скотти</name>
+        <name>Сулу</name>
+        <name>Чехов</name>
+        <name>Пикар</name>
+        <name>Райкер</name>
+        <name>Дейта</name>
+        <name>Ворф</name>
+        <name>Ла Форж</name>
+        <name>Уэсли</name>
+        <name>О'Брайен</name>
+        <name>Сиско</name>
+        <name>Одо</name>
+        <name>Кварк</name>
+        <name>Башир</name>
+        <name>Гарак</name>
+        <name>Ног</name>
+        <name>Ром</name>
+        <name>Чакотэй</name>
+        <name>Тувок</name>
+        <name>Том Пэрис</name>
+        <name>Гарри Ким</name>
+        <name>Ниликс</name>
+        <name>Арчер</name>
+        <name>Трип</name>
+        <name>Рид</name>
+        <name>Мэйвезер</name>
+        <name>Флокс</name>
+        <name>Сару</name>
+        <name>Пайк</name>
+        <name>Боймлер</name>
+        <name>Резерфорд</name>
+        <name>Гаурон</name>
+        <name>Марток</name>
+        <name>Баркли</name>
+        <name>Лорка</name>
+        <name>Калбер</name>
+        <name>Сарек</name>
+        <name>Канг</name>
+        <name>Колот</name>
+        <name>Кор</name>
+        <name>Хан</name>
+        <name>Горкон</name>
+        <name>Чанг</name>
+        <name>Крюге</name>
+        <name>Сайбок</name>
+        <name>Деккер</name>
+        <name>Митчелл</name>
+        <name>Мадд</name>
+        <name>Сирано</name>
+        <name>Арекс</name>
+        <name>Кайл</name>
+        <name>Картрайт</name>
+        <name>Морроу</name>
+        <name>Стайлз</name>
+        <name>Эстебан</name>
+        <name>Харриман</name>
+        <name>Прессман</name>
+        <name>Джеллико</name>
+        <name>Максвелл</name>
+        <name>Томалак</name>
+        <name>Лор</name>
+        <name>Сунг</name>
+        <name>Курн</name>
+        <name>Дюрас</name>
+        <name>Александр</name>
+        <name>Хью</name>
+        <name>Дукат</name>
+        <name>Дамар</name>
+        <name>Вейюн</name>
+        <name>Эддингтон</name>
+        <name>Джейк</name>
+        <name>Джозеф</name>
+        <name>Вик</name>
+        <name>Морн</name>
+        <name>Брант</name>
+        <name>Зек</name>
+        <name>Шакаар</name>
+        <name>Барейл</name>
+        <name>Ворик</name>
+        <name>Кэри</name>
+        <name>Икеб</name>
+        <name>Доктор</name>
+        <name>Челл</name>
+        <name>Судер</name>
+        <name>Шран</name>
+        <name>Совал</name>
+        <name>Хейс</name>
+        <name>Форрест</name>
+        <name>Стамец</name>
+        <name>Эш Тайлер</name>
+        <name>Кол</name>
+        <name>Вок</name>
+        <name>Бук</name>
+        <name>Риос</name>
+        <name>Элнор</name>
+        <name>Нарек</name>
+        <name>Рэнсом</name>
+    </nameList>
+    <nameList race="human" sex="female">
+        <name>Ухура</name>
+        <name>Чепел</name>
+        <name>Рэнд</name>
+        <name>Крашер</name>
+        <name>Трой</name>
+        <name>Таша Яр</name>
+        <name>Гайнан</name>
+        <name>Ро Ларен</name>
+        <name>Кира</name>
+        <name>Джадзия</name>
+        <name>Эзри</name>
+        <name>Кэсиди</name>
+        <name>Джейнвей</name>
+        <name>Торрес</name>
+        <name>Седьмая</name>
+        <name>Кес</name>
+        <name>Хоши</name>
+        <name>Т'Пол</name>
+        <name>Бернем</name>
+        <name>Тилли</name>
+        <name>Джорджиу</name>
+        <name>Номер Один</name>
+        <name>Мэринер</name>
+        <name>Тенди</name>
+        <name>Раффи</name>
+        <name>Соджи</name>
+        <name>Луаксана</name>
+        <name>Кейко</name>
+        <name>Лита</name>
+        <name>Зиял</name>
+        <name>Шелби</name>
+        <name>Пуласки</name>
+        <name>Саавик</name>
+        <name>Валерис</name>
+        <name>Детмер</name>
+        <name>Овосекун</name>
+        <name>Айриам</name>
+        <name>Аманда</name>
+        <name>Нечаева</name>
+        <name>Села</name>
+        <name>Ваш</name>
+        <name>Огава</name>
+        <name>Гомес</name>
+        <name>Винн</name>
+        <name>Опака</name>
+        <name>Ишка</name>
+        <name>Сеска</name>
+        <name>Джурати</name>
+        <name>Гвин</name>
+        <name>Рок-Тах</name>
+        <name>Ла'Ан</name>
+        <name>Ортегас</name>
+        <name>Батель</name>
+        <name>Т'Принг</name>
+        <name>Т'Пау</name>
+        <name>Эдит Килер</name>
+        <name>Кэрол Маркус</name>
+        <name>Джиллиан</name>
+        <name>М'Ресс</name>
+        <name>Нелла Дарен</name>
+        <name>Лия Брамс</name>
+        <name>Ишара</name>
+        <name>Камала</name>
+        <name>Робин Леффлер</name>
+        <name>Сито</name>
+        <name>Наоми</name>
+        <name>Саманта</name>
+        <name>Баллард</name>
+        <name>Тал Селес</name>
+        <name>Дженнифер</name>
+        <name>Лурса</name>
+        <name>Б'Етор</name>
+        <name>К'Элейр</name>
+        <name>Грилка</name>
+        <name>Азетбур</name>
+        <name>Т'Лар</name>
+        <name>Т'Лес</name>
+        <name>Эрнандес</name>
+        <name>Нан</name>
+        <name>Л'Релл</name>
+        <name>Корнуэлл</name>
+        <name>Адира</name>
+        <name>Дадж</name>
+        <name>Рамда</name>
+        <name>Фриман</name>
+        <name>Т'Ана</name>
+        <name>Барнс</name>
+        <name>Пелия</name>
+        <name>Кестра</name>
+        <name>Мора Пол</name>
+        <name>Ларис</name>
+        <name>Ро Ша</name>
+        <name>Зора</name>
+        <name>Молл</name>
+        <name>Лили Слоун</name>
+        <name>Аландра</name>
+        <name>Ноэль</name>
+        <name>Ким Бриггс</name>
+        <name>Марла</name>
+        <name>Таша</name>
+    </nameList>
+</FTL>

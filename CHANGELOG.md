@@ -1,5 +1,150 @@
 # Changelog
 
+## 2026-12-08: version 1.0.0-alpha — Hybrid Drones and the Advanced Arsenal
+
+Thanks to u/x_lincoln_x on Reddit for finding that the game didn't look for
+FTL where Heroic installs it.
+
+### Changes
+
+- **Crew names in Russian are in Cyrillic:** the game's own Russian names
+  (it always used the English ones), the Chonkestrel mod's 169 names, and
+  every preset (the countries', in their usual Russian spelling, the
+  Chinese, Korean and Japanese ones in the Palladius, Kontsevich and
+  Polivanov systems, and Star Wars', Star Trek's and Mass Effect's
+  characters as their Russian localisations have them). The mod's names
+  are in the German, French, Italian and Spanish lists too.
+- **The Advanced Edition's weapons come in twins and triples too:** the
+  Laser Chargers, the Ion Charger, the Chain Burst Laser, the Chain Vulcan,
+  the Chain Ion, the flak guns, the Swarm Missiles, the Ion Stunner and
+  the Stun Bomb (not the Repair Burst), each with its own image, its
+  charge or chain lights widened with it, and one base under its copies.
+  Each copy of a flak gun fires its own spread; the Chain Ion's extra
+  damage goes with every copy's shot. Six ships start with one in their
+  second weapons system: the Chonkruos and the Chonkswallow a twin Ion
+  Stunner, the Chonkerenkov a twin Ion Charger, the Chonkolimax a twin
+  Chain Burst Laser, the Chonkeseus a twin Stun Bomb (and 8 more
+  missiles), Simo-CHONK a twin Laser Charger, and the Chonkrike a twin
+  Advanced Flak; the Chonkruos's, the Chonkswallow's and the Chonkeseus's
+  second weapons systems start a bar higher for it.
+- **An Anti-Ship Battery's shot goes on through the hull,** up and away,
+  growing as it comes towards the screen, as vanilla's does; and one the
+  ship dodges (by its evasion, settled as it's fired) flies past the hull
+  through open space, with "miss" where it passes, rather than through
+  the ship. A cloak put up while it's on its way still has its
+  chance to make it miss: it swerves past at the last moment.
+- **Hybrid drones:** a twin or triple drone's copies can be different
+  drones of one group (attack, defence, crew or boarding), such as two
+  Combat Drones and a Beam Drone in one slot: 68 of them, each copy working
+  as its own drone does. Found in stores and rewards from a quarter of the
+  way through the game (more often in the hybrid sectors), and among the
+  strong enemies' and the bosses' drones; the Engi A, the Engi C and the
+  Mantis B start with one, and the Mainframe's Splicing Bays build them.
+- **An indoors drone's icon is it standing still,** rather than at work
+  (the repair drone and the Ion Intruder had their sparks on).
+- **Delete a game from the statistics:** the statistics screen has a
+  Delete button, which forgets the game picked in the list once it's
+  confirmed; Reset is called Delete all now. The list's rows say how each
+  game ended without its sector, which the details still show.
+- **The Mainframe's boarders are left behind:** once one of its phases is
+  beaten, its boarders on the player's ship no longer teleport away, and
+  fight on to the end; the player's own still come home.
+- **The Flak Artillery is sold too:** a store offering an artillery
+  offers the Artillery Beam or the Flak Artillery, at random, with its
+  name and description; the one bought is saved with the ship.
+- **A hired mercenary takes half:** if it's still fighting when the enemy
+  ships are dealt with, it takes half the fight's scrap, fuel, missiles
+  and drone parts as its share (the items are all the player's), and the
+  rewards window says so. A wingman bribed to turn takes nothing.
+- **The Rebel fleet's pace differs by sector:** 1.75 times as fast in the
+  Blockade Line (was 1.15), 1.25 times in the Rebel Stronghold and the
+  hybrid sectors (1.5 where one of the pair is the Rebels), 1.15 times in
+  a Rebel Controlled Sector, and three quarters as fast once a
+  hunting boss (the Maw's, the Gullet's, the Belly's) is beaten and the
+  fleet takes up the chase.
+- **A lockdown's crystal grows through the walls:** where a locked-down
+  room's wall is shared with another room, half its shards point out into
+  that room, so the crystal's on both sides of the wall; walls out to
+  space keep theirs pointing in. The shards are three quarters the size
+  they were.
+- **Doors all along the big ships' long rooms:** the player's big ships'
+  long thin rooms (1x6, say, as the rows put through them make them) had
+  one door, at the end; every wall two or more cells long between two
+  rooms is a wide door now (2 or 3 cells each), but where a console is.
+- **Two cloaking systems can't keep the ship cloaked nearly all the
+  time:** after one's cloak ends, the other can cloak it only 8 seconds
+  later (about 65% of the time cloaked at three bars, rather than 85%).
+  The Stealth B achievement (Double Blind) counts a cloak within 3 seconds
+  of that.
+- **A twin or triple drone that loses a copy works on:** the other copies
+  keep flying, the slot keeps its power, and the lost one goes out again
+  by itself once its cooldown's over, for a drone part (with none, the
+  slot works on with the ones it has). Only losing the last one turns the
+  slot off, as a single drone's loss does. The enemies' wings too.
+- **Quests are found, as in vanilla:** a quest's next beacon is any one
+  that isn't behind the player, not the one nearest the exit; and a
+  sector's own quest (the boss, nebula, hybrid and civilian sectors') isn't
+  marked or offered at the start any more: it waits, unmarked, at one of
+  the beacons ahead.
+- **Every back button is bordered,** as the options' and the new game
+  window's are: the achievements', the statistics' (and its Reset beside
+  it), the display's and the language's.
+
+### Fixes
+
+- **Finding FTL from Heroic:** the game found Epic Games' FTL only where
+  the Epic Games Launcher puts it on Windows. Now it also finds it (and
+  GOG's) wherever the Heroic launcher (its Flatpak too) or Legendary
+  installed it, and wherever the Epic Games Launcher's own list says. And
+  if the copy it used was the only one it found, and there are more now
+  (say Steam's has Multiverse installed over it, and Epic's is plain), it
+  asks which to use, rather than keeping the first. Thanks, u/x_lincoln_x.
+- **A crew member waiting to be cloned was drawn off in a corner** of the
+  crew screen: their portrait's centred by its own size now, not their
+  dying animation's.
+- **The Rebel fleet's event showed over the Mainframe's:** at the beacon
+  the Mainframe had moved on to after one of its phases, if the fleet had
+  taken it; the Mainframe meets the player there alone now, with no
+  Anti-Ship Battery (the fleet's, or the beacon's own event's).
+- **The Chonkatidae's description said two Artillery Beams:** it starts
+  with its Flak Artillery and an Artillery Beam, and says so now.
+- **The Artillery Beam's name and description weren't translated** in the
+  store and on the upgrade screen, in any language (vanilla's are English
+  placeholder text): they're the Artillery Beam weapon's now.
+- **An idle Engi was sent to fight before an idle human:** between crew
+  just as free, the one a task suits better goes now (a good fighter to
+  fight or board), not whoever's first in the crew list.
+- **Saving and loading skipped a shot-down drone's cooldown:** the
+  10-second wait before it can go out again is saved now, so a twin or
+  triple drone's lost copy isn't sent out again the moment a game's loaded.
+- **The autofire button ran into the weapons box's label** on a box with
+  three slots (the Chonktite's), in Russian above all: it's АВТООГОНЬ in
+  Russian now, and in any language, where it would still reach the label
+  (a numbered one, with several weapons systems), its text is smaller.
+- **The hangar's show / hide rooms button in other languages:** the
+  Russian, French, Italian and German labels ran out of it; they're
+  shorter now (in Russian, ОТСЕКИ and КОРПУС).
+- **A second teleporter's buttons sent the first's crew:** each
+  teleporter's send and return buttons now pick the room for that one, and
+  the hotkeys go through the ready teleporters in turn (the Mantis ships).
+- **Automated ships offered to turn for a bribe:** a drone ship has nobody
+  aboard to take the money, so it never offers now (only a boss's ship
+  whose crew were all killed was left out before).
+- **The warning before buying the ship's last system** (or subsystem) was
+  one long line, far wider than its box: the confirmation box's message
+  is broken into lines to fit it now (a label's `wrap`).
+- **Two Reverse Ion Fields made the ship immune to ions:** their chances
+  added up (50% + 50%). Now each stops half of what the others let
+  through: 50% for one, 75% for two, 87.5% for three, from weapons and
+  pulsars alike.
+- **The reactor's "power bars" label in other languages** ran over its
+  number (Russian puts the number in the middle, "МОЩНОСТЬ: 80 ЕД.", and
+  the others' words are longer): it's one line now, the number where the
+  translation puts it, moved right or in a smaller font if need be.
+- **Automated ships surrendered:** a drone ship, with nobody aboard to give
+  up, never does now; when its leader surrenders for them all, it fights
+  on.
+
 ## 2026-12-02: version 0.9.9-alpha — Turncoats, Wild Space and the Hangar
 
 Thanks to AMPW-german on GitHub for the map's options, the drones room

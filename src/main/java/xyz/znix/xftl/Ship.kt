@@ -32,6 +32,7 @@ import xyz.znix.xftl.weapons.*
 import java.util.*
 import java.util.stream.Collectors
 import kotlin.math.max
+import kotlin.math.pow
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -536,7 +537,8 @@ class Ship(
      * All the ship's cloaking systems, in the order they're listed in the
      * blueprint. Ships have one at most, apart from the Chonkravais (see
      * doc/game/race-ships.md), which can cloak with its second while its
-     * first is cooling down.
+     * first is cooling down, once a short shared cooldown's over (see
+     * Cloaking.SHARED_COOLDOWN).
      */
     var cloakingSystems: List<Cloaking> = emptyList()
         private set
@@ -553,7 +555,10 @@ class Ship(
 
     /**
      * All the ship's teleporters. Ships have one at most, apart from the
-     * Stormbreaker (see ColossalBoss), whose second one sends its swarm.
+     * Stormbreaker (see ColossalBoss), whose second one sends its swarm,
+     * and the Mantis ships, each sending its own crew: its buttons pick
+     * the rooms for it, and the hotkeys go through the ready ones in turn
+     * (see Teleporter.forHotkey).
      */
     var teleporterSystems: List<Teleporter> = emptyList()
         private set
@@ -710,6 +715,13 @@ class Ship(
     private val engineChargeLevel: Float
         get() = engineSystems.sumOf { if (it.isHackActive) 0 else it.powerSelected }.f / type.shipSize
 
+    /**
+     * The evasion its cloak adds while it's up, in percent: less for a
+     * bigger ship, which it doesn't hide as well (60 for a vanilla ship,
+     * 30 for one twice the size).
+     */
+    val cloakEvasion: Int get() = (60f / type.shipSize).toInt()
+
     // The ship's evasion, in percent
     val evasion: Int
         get() {
@@ -744,7 +756,7 @@ class Ship(
 
             // Cloaking doesn't hide bigger ships as well
             if (isCloakActive)
-                evasion += 60f / type.shipSize
+                evasion += cloakEvasion
 
             return evasion.toInt()
         }
@@ -1858,9 +1870,22 @@ class Ship(
      * to the systems or the super shield.
      */
     fun resistsIon(): Boolean {
-        val ionField = getAugmentValue(AugmentBlueprint.REVERSE_ION_FIELD)
-        return ionField > 0f && Random.nextFloat() < ionField
+        val chance = ionResistChance
+        return chance > 0f && Random.nextFloat() < chance
     }
+
+    /**
+     * The chance the Reverse Ion Field stops a hit's ion damage: each one
+     * stops what the others let through, with its own chance (vanilla's
+     * 50%), so two stop 75% and three 87.5%, never all of it (in vanilla
+     * they add up, and two make the ship immune to ions).
+     */
+    val ionResistChance: Float
+        get() {
+            val field = sys.blueprintManager.getOrNull(AugmentBlueprint.REVERSE_ION_FIELD) as AugmentBlueprint?
+                ?: return 0f
+            return stackedChance(field.value, augments.count { it == field })
+        }
 
     /**
      * True for an enemy ship that's no longer fighting the player (it
@@ -2375,21 +2400,28 @@ class Ship(
         }
 
         // One of each kind of weapon (beam, bomb, laser or ion, and missile
-        // or crystal) as a triple one, and another of each as a double one
-        // (see WeaponSizes), each kind's two together: that's eight, to fill
-        // the slots. (The combined ones aren't in the pool themselves, as
-        // they have no rarity.)
+        // or crystal) as a triple or double one (see WeaponSizes), each
+        // followed by a double or triple one of the Advanced Edition's, so
+        // they're half the slots: that's eight, to fill the slots. (The
+        // combined ones aren't in the pool themselves, as they have no
+        // rarity.) Without the Advanced Edition, it's another of the kind.
         val manager = sys.blueprintManager
         val kinds = listOf(BeamBlueprint::class.java, BombBlueprint::class.java,
             LaserBlueprint::class.java, MissileBlueprint::class.java)
         val picks = ArrayList<AbstractWeaponBlueprint>()
-        for (kind in kinds) {
-            for (size in listOf(3, 2)) {
-                val single = pool.filter { kind.isInstance(it) && WeaponSizes.combined(manager, it, size) != null }
-                    .randomOrNull() ?: continue
-                pool.remove(single)
-                picks += WeaponSizes.combined(manager, single, size)!!
-            }
+        fun pick(size: Int, filter: (AbstractWeaponBlueprint) -> Boolean) {
+            val single = pool.filter { filter(it) && WeaponSizes.combined(manager, it, size) != null }
+                .randomOrNull() ?: return
+            pool.remove(single)
+            picks += WeaponSizes.combined(manager, single, size)!!
+        }
+        for ((index, kind) in kinds.withIndex()) {
+            val size = if (index % 2 == 0) 3 else 2
+            pick(size) { kind.isInstance(it) && it.name !in WeaponSizes.ADVANCED_EDITION_WEAPONS }
+            val before = picks.size
+            pick(5 - size) { it.name in WeaponSizes.ADVANCED_EDITION_WEAPONS }
+            if (picks.size == before)
+                pick(5 - size) { kind.isInstance(it) }
         }
 
         // Any other weapon picked may be its single, double or triple version
@@ -2418,7 +2450,8 @@ class Ship(
      * For debug mode: fill every drone slot, and the whole cargo hold, with
      * random twin and triple drones (see DroneSizes), whether or not there's
      * the power for them all, each of a different drone while there are
-     * enough of them (only those sold, with a rarity).
+     * enough of them (only those sold, with a rarity), and every other one a
+     * mixed drone (see MixedDrones), so they're half of them.
      */
     private fun fillDebugDrones() {
         val manager = sys.blueprintManager
@@ -2429,7 +2462,16 @@ class Ship(
         if (singles.isEmpty())
             return
         val pool = ArrayList<DroneBlueprint>()
+        val mixes = ArrayList<DroneBlueprint>()
+        var count = 0
         fun next(): DroneBlueprint {
+            if (count++ % 2 == 1) {
+                if (mixes.isEmpty())
+                    mixes += MixedDrones.loaded(manager)
+                        .filter { mix -> mix.combinedOf.all { part -> singles.any { it.name == part } } }
+                        .shuffled()
+                mixes.removeFirstOrNull()?.let { return it }
+            }
             if (pool.isEmpty())
                 pool += singles.shuffled()
             return DroneSizes.combined(manager, pool.removeFirst(), DroneSizes.SIZES.random())!!
@@ -2953,6 +2995,8 @@ class Ship(
             // Save the room this system is in, as we'll need it to match up
             // artillery weapons to the correct room on the flagship.
             SaveUtil.addAttrInt(systemElem, "room", system.room!!.id)
+            // and which weapon a bought artillery fires (see BuyableArtillery)
+            (system.configuration.spec as? BuyableArtillery)?.let { SaveUtil.addAttr(systemElem, "weapon", it.chosenWeapon) }
 
             systemListElem.addContent(systemElem)
         }
@@ -3131,6 +3175,9 @@ class Ship(
             val room = rooms[roomId]
 
             val slot = room.systemSlots.first { it.system == blueprint }
+            // (a bought artillery's weapon, before it's set up; saves from
+            // before there was a choice had the Artillery Beam)
+            (slot.spec as? BuyableArtillery)?.chosenWeapon = elem.getAttributeValue("weapon") ?: BuyableArtillery.WEAPON
             room.setSystem(slot)
 
             // Re-load the system's properties
@@ -3461,11 +3508,13 @@ class Ship(
 }
 
 /**
- * An Artillery Beam the player's ship can buy, in the room of its hacking or
- * mind control system (see the end of the ship's setup): the Federation's,
- * ARTILLERY_FED, which isn't installed to start with. Its [systemIndex] puts
- * it after the artillery the ship's blueprint has, for the mounts (see
- * Artillery.hardpoint).
+ * An artillery the player's ship can buy, in the room of its hacking or
+ * mind control system (see the end of the ship's setup), which isn't
+ * installed to start with: the Federation's, either of them, an Artillery
+ * Beam or a Flak Artillery (whichever the store offers, see
+ * StoreData.artilleryWeapon, set as it's bought, and saved with the ship).
+ * Its [systemIndex] puts it after the artillery the ship's blueprint has,
+ * for the mounts (see Artillery.hardpoint).
  */
 class BuyableArtillery(override val systemIndex: Int) : ISystemConfiguration {
     override val systemName: String get() = Artillery.INFO.name
@@ -3477,10 +3526,23 @@ class BuyableArtillery(override val systemIndex: Int) : ISystemConfiguration {
     override val availableByDefault: Boolean get() = false
     override val aiMaxPower: Int? get() = null
     override val interiorImage: String? get() = null
-    override val weapon: String get() = WEAPON
+    /** The artillery weapon it fires: one of [WEAPONS], set as it's bought. */
+    var chosenWeapon: String = WEAPON
+    override val weapon: String get() = chosenWeapon
 
     companion object {
-        /** The artillery weapon it fires. */
+        /** The artillery weapon it fires, unless it's been set to another (see [weapon]). */
         const val WEAPON = "ARTILLERY_FED"
+
+        /** The artillery weapons a store can offer: the Artillery Beam, and the Flak Artillery. */
+        val WEAPONS = listOf(WEAPON, "ARTILLERY_FED_C")
     }
 }
+
+/**
+ * The chance [count] stacked augments with a [chance] each have of working
+ * (see Ship.ionResistChance): each works on what the others let through,
+ * so it nears 1, but only gets there if one alone does.
+ */
+fun stackedChance(chance: Float, count: Int): Float =
+    1f - (1f - chance).coerceIn(0f, 1f).pow(count)

@@ -137,7 +137,6 @@
 <text name="text_XFTL_REMNANT_START_1">Föderationskolonisten und Rebellendeserteure verstecken sich gemeinsam in diesem Sektor. Vor einem Monat hätten sie aufeinander geschossen. Jetzt teilen sie dieselbe Angst vor dem Summen.</text>
 <text name="text_XFTL_REMNANT_START_2">Die Verkehrskontrolle des Signalpunkts sendet nur auf alten Funkbändern. Wer etwas Neueres benutzt, sagen die Kolonisten, den hört CONCORD mit.</text>
 <text name="text_XFTL_REMNANT_START_3">Notdürftig geflickte Stationen hissen Föderations- und Rebellenflaggen Seite an Seite. Die Einheimischen sind misstrauisch, aber freundlich zu allen, die nicht summen.</text>
-<text name="event_XFTL_REMNANT_START_c1_choice">Den Ruf eines Kolonieverwalters beantworten.</text>
 <text name="event_XFTL_REMNANT_DRYDOCK_text">An diesem Signalpunkt läuft noch ein Trockendock für Schiffe jeder Größe, besetzt mit Technikern der Föderation und der Rebellen gleichermaßen. Der Dockmeister bietet an, deine Hülle zu flicken.</text>
 <text name="event_XFTL_REMNANT_DRYDOCK_c1_choice">Einen Teil der Hülle reparieren.</text>
 <text name="event_XFTL_REMNANT_DRYDOCK_c1_text">Die Dockcrew flickt die schlimmsten Schäden.</text>
@@ -166,7 +165,6 @@
 <text name="ship_XFTL_REMNANT_RAIDER_destroyed_text">Die Störsender der Kolonie gehen wieder an, und ihr Gouverneur schickt dir, was an Vorräten entbehrlich ist.</text>
 <text name="ship_XFTL_REMNANT_RAIDER_deadCrew_text">Der Gouverneur der Kolonie dankt dir und schickt dir, was an Vorräten entbehrlich ist.</text>
 <text name="event_XFTL_ANVIL_START_text">Die Amboss-Werften. Versteckt in den Asteroidengürteln dieses Sektors baute die Föderation die Schiffe des Projekts Chonkestrel: schwere Kreuzer, doppelt so groß wie eine Kestrel, schnell nach einem alten Entwurf gebaut, ohne Netzwerk und ohne Computer, die den Namen verdienen. Früher waren sie ihren Ingenieuren peinlich. Jetzt sind die Werften die einzige Werft, in die CONCORD nicht hineinsehen kann, und seine Schiffe durchkämmen die Gürtel nach ihnen.</text>
-<text name="event_XFTL_ANVIL_START_c1_choice">Dem Chefingenieur der Werften antworten.</text>
 <text name="event_XFTL_ANVIL_YARD_text">Der Chefingenieur der Werften mustert dein Schiff. "Wir schaffen es nicht, die Kreuzer fertigzustellen, bevor CONCORD uns findet, aber wir können Ihr Schiff umrüsten. Suchen Sie sich etwas aus, und wir legen los."</text>
 <text name="event_XFTL_ANVIL_YARD_c1_choice">Den Reaktor erweitern.</text>
 <text name="event_XFTL_ANVIL_YARD_c1_text">Die Ingenieure bauen einen Reaktorkern ein, der für einen der Kreuzer gedacht war.</text>
@@ -720,7 +718,6 @@
 <text name="event_XFTL_CHORUS_LOYALISTS_c3_text">CONCORDs Schiff rechnet nach und verschwindet. Die Loyalisten wissen nicht, ob sie dir danken oder dich verfluchen sollen, also tun sie beides, schicken, was sie entbehren können, und einer ihrer Offiziere will auf ein Schiff dieser Größe wechseln.</text>
 <text name="ship_XFTL_CHORUS_CONCORD_HUNTER_destroyed_text">Der Kapitän der Loyalisten schickt dir widerwillig Vorräte und einen seiner Schützen. "Erzählen Sie niemandem davon."</text>
 <text name="event_XFTL_QUIET_START_text">Die Stille. Zoltan-Mönche halten diesen Sektor seit tausend Jahren in Meditation, und ihre Ruhe ist so stark, dass sie das Summen vollständig übertönt. Schiffe aller Spezies sind hierher gekommen, um sich darin zu verstecken. Deine Crew kann endlich wieder ihre eigenen Gedanken hören.</text>
-<text name="event_XFTL_QUIET_START_c1_choice">Den Ruf des Klosters beantworten.</text>
 <text name="text_XFTL_QUIET_EMPTY_1">An diesem Signalpunkt ist nichts, und im Funk auch nicht. Deine Crew hatte vergessen, wie gut Stille klingt.</text>
 <text name="text_XFTL_QUIET_EMPTY_2">Hier ankern ein paar Flüchtlingsschiffe, ihre Crews schlafen. Seit Wochen hat niemand richtig geschlafen.</text>
 <text name="text_XFTL_QUIET_EMPTY_3">Ein Zoltan-Mönch schwebt allein am Signalpunkt und meditiert im Druckanzug. Er nickt dir zu, als du vorbeifliegst.</text>
@@ -2811,7 +2808,7 @@
 <text name="xftl_ship_PLAYER_SHIP_XFTL_ZOLTAN_3_desc">Der Cerenkov, angetrieben von Crew und Batterien: drei Schildsysteme, zwei Hilfsbatterien, zwei Zoltan-Schilde, Ionenlader und eine Zoltan-Crew.</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_class">Chonkatidae</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_name">Chonkatidae</text>
-<text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_desc">Die Fregatidae, mit zwei Geschützstrahlen, einem Doppelschusslaser in jedem Waffensystem und einer Föderations-Crew aus Menschen mit Zoltan und einem Mantis.</text>
+<text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_desc">Die Fregatidae, mit ihrem Flak-Geschütz und einem Geschützstrahl, einem Doppelschusslaser in jedem Waffensystem und einer Föderations-Crew aus Menschen mit Zoltan und einem Mantis.</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_SLUG_3_class">Chonkolimax</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_SLUG_3_name">Chonkolimax</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_SLUG_3_desc">Der Ariolimax, ganz Augen und Geist: zwei Sensor-, zwei Hacking- und zwei Gedankenkontrollsysteme, alle eingebaut, Laserkanonen und eine Snecko-Crew.</text>
@@ -3013,7 +3010,7 @@
 <text name="XFTL_ACH_XFTL_STEALTH_2_4_name">Phasenverschiebung</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_4_desc">Feuere in einem Spiel \1 Salven ab, während du getarnt bist.</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_5_name">Doppelblind</text>
-<text name="XFTL_ACH_XFTL_STEALTH_2_5_desc">Tarne dich in einem Spiel \1-mal innerhalb von 3 Sekunden nach Ende einer Tarnung erneut.</text>
+<text name="XFTL_ACH_XFTL_STEALTH_2_5_desc">Tarne dich erneut, sobald es nach dem Ende einer Tarnung wieder geht (innerhalb von 3 Sekunden), \1-mal in einem Spiel.</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_6_name">Schattenschlag</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_6_desc">Zerstöre einen Boss, während du getarnt bist.</text>
 <text name="XFTL_ACH_XFTL_LANIUS_1_name">Blockadebrecher</text>

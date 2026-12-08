@@ -11,7 +11,8 @@ import java.util.regex.Pattern
 /**
  * Searches for FTL installations: next to the game (in the directory it's
  * run from, or the one it's installed in), Steam (including its other
- * library folders), GOG, Epic Games, and apps installed on macOS.
+ * library folders), GOG, Epic Games (and the Heroic and Legendary launchers'
+ * installs of it, on Linux and macOS), and apps installed on macOS.
  */
 object FTLFinder {
     /**
@@ -50,6 +51,19 @@ object FTLFinder {
 
     private const val STEAM_GAME_DIR = "steamapps/common/FTL Faster Than Light"
 
+    /** The name Epic Games installs FTL under (and Heroic, by default). */
+    private const val EPIC_GAME_DIR = "FasterThanLight"
+
+    /**
+     * Where the Heroic launcher keeps its settings, in the home directory:
+     * on Linux, its Flatpak's, and on macOS.
+     */
+    private val HEROIC_CONFIG_DIRS = listOf(
+        ".config/heroic",
+        ".var/app/com.heroicgameslauncher.hgl/config/heroic",
+        "Library/Application Support/heroic",
+    )
+
     /**
      * The names GOG installs FTL under.
      */
@@ -81,6 +95,7 @@ object FTLFinder {
         add("Steam", steamGameDirs())
         add("GOG", gogGameDirs())
         add("Epic Games", epicGameDirs())
+        add("Heroic", launcherGameDirs())
         add("Installed app", appGameDirs())
 
         return results.values.toList()
@@ -229,7 +244,65 @@ object FTLFinder {
         val parents = ArrayList<Path>()
         parents += programFilesDirs().map { it.resolve("Epic Games") }
         parents += driveRoots().map { it.resolve("Epic Games") }
-        return parents.map { it.resolve("FasterThanLight") }
+        // Heroic's default folder for its games, on Linux and macOS
+        parents += homeDirs(listOf("Games/Heroic", "Games"))
+        val dirs = parents.map { it.resolve(EPIC_GAME_DIR) }.toMutableList()
+
+        // The Epic Games Launcher's list of what it's installed, wherever
+        // that is
+        val manifests = System.getenv("ProgramData")?.let { path(it) }
+            ?.resolve("Epic/EpicGamesLauncher/Data/Manifests")
+        if (manifests != null && Files.isDirectory(manifests)) {
+            try {
+                Files.list(manifests).use { stream ->
+                    stream.filter { it.fileName.toString().endsWith(".item") }.toList()
+                }.forEach { dirs.addAll(jsonPaths(it, "InstallLocation")) }
+            } catch (ex: IOException) {
+                // (then just the usual folders)
+            }
+        }
+        return dirs
+    }
+
+    /**
+     * The games the Heroic launcher (for Epic Games and GOG, on Linux,
+     * macOS and Windows, its Flatpak too) and Legendary (which Heroic uses
+     * for Epic Games) have installed, wherever the player put them: the
+     * folders in their lists of installed games. (Only FTL's have an
+     * ftl.dat in them.)
+     */
+    internal fun launcherGameDirs(): List<Path> {
+        val configs = ArrayList<Path>()
+        configs += homeDirs(HEROIC_CONFIG_DIRS)
+        System.getenv("APPDATA")?.let { path(it) }?.let { configs.add(it.resolve("heroic")) }
+        System.getenv("XDG_CONFIG_HOME")?.let { path(it) }?.let { configs.add(it.resolve("heroic")) }
+
+        val lists = ArrayList<Path>()
+        for (config in configs.distinct()) {
+            lists.add(config.resolve("legendaryConfig/legendary/installed.json"))
+            lists.add(config.resolve("gog_store/installed.json"))
+        }
+        lists += homeDirs(listOf(".config/legendary/installed.json"))
+        return lists.flatMap { jsonPaths(it, "install_path") }.distinct()
+    }
+
+    /**
+     * Every [key]'s path in a JSON file (such as a launcher's list of
+     * installed games), without parsing all of it.
+     */
+    private fun jsonPaths(file: Path, key: String): List<Path> {
+        if (!Files.isRegularFile(file))
+            return emptyList()
+        val text = try {
+            Files.readString(file)
+        } catch (ex: IOException) {
+            return emptyList()
+        }
+        val regex = Regex("\"" + Regex.escape(key) + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+        return regex.findAll(text).mapNotNull { match ->
+            val raw = match.groupValues[1].replace(Regex("\\\\(.)")) { it.groupValues[1] }
+            path(raw)
+        }.toList()
     }
 
     /**

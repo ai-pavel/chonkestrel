@@ -55,6 +55,14 @@ class Opponent(val ship: Ship, player: Ship, slot: Int, game: InGameState) {
     var ally: Boolean = false
 
     /**
+     * Whether it's a mercenary the player hired for this fight (see
+     * InGameState.hireMercenary), not a bribed wingman: while it's still
+     * fighting at the end, it takes its cut of the rewards (see
+     * FleetRewards.show).
+     */
+    var mercenary: Boolean = false
+
+    /**
      * Whether it's had its chance to offer to turn on its leader, for a
      * bribe (see InGameState.offerTurncoat): once a fight.
      */

@@ -8,6 +8,7 @@ import xyz.znix.xftl.sector.SectorType
 import xyz.znix.xftl.weapons.AbstractWeaponBlueprint
 import xyz.znix.xftl.weapons.DroneBlueprint
 import xyz.znix.xftl.weapons.DroneSizes
+import xyz.znix.xftl.weapons.MixedDrones
 import xyz.znix.xftl.weapons.WeaponSizes
 import kotlin.math.min
 import kotlin.random.Random
@@ -106,6 +107,10 @@ class LootPool(private val bpManager: BlueprintManager, sector: SectorType?) {
      * of the time) a triple one, as [getCombinedWeapon] is for the weapons.
      */
     fun getCombinedDrone(rand: Random): DroneBlueprint {
+        // (a third of the time a mixed one, with a second-tier copy at most,
+        // see MixedDrones)
+        if (rand.nextFloat() < MixedDrones.REWARD_SHARE)
+            MixedDrones.random(bpManager, rand, 1)?.let { return it }
         val size = if (rand.nextFloat() < COMBINED_TRIPLE_CHANCE) 3 else 2
         repeat(COMBINED_WEAPON_TRIES) {
             val drone = getRandom(rand) { it is DroneBlueprint } as DroneBlueprint? ?: error("No available drones!")

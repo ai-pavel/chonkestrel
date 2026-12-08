@@ -11,7 +11,14 @@ import xyz.znix.xftl.requireAttributeValueInt
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-class Label(provider: UIProvider, text: String, font: SILFontLoader) : Widget(provider) {
+/**
+ * A line or lines of text, centred. With a [wrapWidth] (`wrap` in the XML),
+ * lines longer than it are broken between words, so a long message, a
+ * translation's say, stays in its box instead of widening it.
+ */
+class Label(
+    provider: UIProvider, text: String, font: SILFontLoader, private val wrapWidth: Int? = null
+) : Widget(provider) {
     var text: String = text
         set(value) {
             field = value
@@ -47,7 +54,9 @@ class Label(provider: UIProvider, text: String, font: SILFontLoader) : Widget(pr
     }
 
     private fun updateText() {
-        lines = text.split("\n")
+        lines = text.split("\n").flatMap { line ->
+            if (wrapWidth == null || line.isEmpty()) listOf(line) else font.wrapString(line, wrapWidth)
+        }
 
         textWidth = lines.maxOf { font.getWidth(it) }
 
@@ -82,7 +91,8 @@ class Label(provider: UIProvider, text: String, font: SILFontLoader) : Widget(pr
             val font = provider.getFont(fontName)
             font.scale = fontScale.f
 
-            val label = Label(provider, text, font)
+            val wrap = elem.getAttributeValue("wrap")?.toInt()
+            val label = Label(provider, text, font, wrap)
             label.loadXML(elem)
 
             label.colour = SpecDeserialiser.parseColour(elem, "colour")

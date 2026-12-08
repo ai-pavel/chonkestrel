@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Russian (Cyrillic) version of the irish crew names, used when the game's
+    language is Russian. Name i here is the Russian form of name i in
+    ../irish.xml. See doc/game/names.md.
+-->
+<FTL>
+    <nameList race="human" sex="male">
+        <name>Эйдан</name>
+        <name>Аэд</name>
+        <name>Аэдан</name>
+        <name>Ардал</name>
+        <name>Барри</name>
+        <name>Бран</name>
+        <name>Брендан</name>
+        <name>Брайан</name>
+        <name>Кахал</name>
+        <name>Киан</name>
+        <name>Киран</name>
+        <name>Колм</name>
+        <name>Конал</name>
+        <name>Конан</name>
+        <name>Конор</name>
+        <name>Кормак</name>
+        <name>Дахи</name>
+        <name>Дарра</name>
+        <name>Деклан</name>
+        <name>Дермот</name>
+        <name>Десмонд</name>
+        <name>Диармайд</name>
+        <name>Донал</name>
+        <name>Донаха</name>
+        <name>Имон</name>
+        <name>Эммет</name>
+        <name>Энда</name>
+        <name>Эоган</name>
+        <name>Оуэн</name>
+        <name>Фаргал</name>
+        <name>Фергал</name>
+        <name>Фиахра</name>
+        <name>Финбар</name>
+        <name>Финтан</name>
+        <name>Финн</name>
+        <name>Гаррет</name>
+        <name>Гярод</name>
+        <name>Кевин</name>
+        <name>Киллиан</name>
+        <name>Лоркан</name>
+        <name>Малахи</name>
+        <name>Нил</name>
+        <name>Оран</name>
+        <name>Ойсин</name>
+        <name>Оскар</name>
+        <name>Падрейг</name>
+        <name>Пэдди</name>
+        <name>Падар</name>
+        <name>Фроншес</name>
+        <name>Ронан</name>
+        <name>Рори</name>
+        <name>Шеймус</name>
+        <name>Шон</name>
+        <name>Шенан</name>
+        <name>Сетанта</name>
+        <name>Шейн</name>
+        <name>Тайг</name>
+        <name>Тирнан</name>
+        <name>Томас</name>
+        <name>Турлох</name>
+        <name>Ултан</name>
+        <name>Эйдан Мерфи</name>
+        <name>Аэд Дойл</name>
+        <name>Аэдан Мур</name>
+        <name>Ардал Кларк</name>
+        <name>Барри Шихан</name>
+        <name>Бран Мерфи</name>
+        <name>Брендан Дойл</name>
+        <name>Брайан Мур</name>
+        <name>Кахал Кларк</name>
+        <name>Киан Шихан</name>
+        <name>Киран Мерфи</name>
+        <name>Колм Дойл</name>
+        <name>Конал Мур</name>
+        <name>Конан Кларк</name>
+        <name>Конор Шихан</name>
+        <name>Кормак Мерфи</name>
+        <name>Дахи Дойл</name>
+        <name>Дарра Мур</name>
+        <name>Деклан Кларк</name>
+        <name>Дермот Шихан</name>
+        <name>Десмонд Мерфи</name>
+        <name>Диармайд Дойл</name>
+        <name>Донал Мур</name>
+        <name>Донаха Кларк</name>
+        <name>Имон Шихан</name>
+        <name>Эммет Мерфи</name>
+        <name>Энда Дойл</name>
+        <name>Эоган Мур</name>
+        <name>Оуэн Кларк</name>
+        <name>Фергал Мерфи</name>
+        <name>Фиахра Дойл</name>
+        <name>Финбар Мур</name>
+        <name>Финтан Кларк</name>
+        <name>Финн Шихан</name>
+        <name>Гаррет Мерфи</name>
+        <name>Гярод Дойл</name>
+        <name>Кевин Мур</name>
+        <name>Киллиан Кларк</name>
+        <name>Лоркан Шихан</name>
+    </nameList>
+    <nameList race="human" sex="female">
+        <name>Айне</name>
+        <name>Эшлинг</name>
+        <name>Ивин</name>
+        <name>Ифа</name>
+        <name>Бернадетт</name>
+        <name>Блахнид</name>
+        <name>Брид</name>
+        <name>Бриджит</name>
+        <name>Кейтлин</name>
+        <name>Кива</name>
+        <name>Кира</name>
+        <name>Клода</name>
+        <name>Коллин</name>
+        <name>Дервла</name>
+        <name>Дейрдре</name>
+        <name>Эва</name>
+        <name>Айлин</name>
+        <name>Имер</name>
+        <name>Этне</name>
+        <name>Эмер</name>
+        <name>Фиа</name>
+        <name>Финнуала</name>
+        <name>Грайне</name>
+        <name>Ида</name>
+        <name>Кэтлин</name>
+        <name>Мейв</name>
+        <name>Мэрейд</name>
+        <name>Мойрин</name>
+        <name>Мора</name>
+        <name>Мирен</name>
+        <name>Несса</name>
+        <name>Нив</name>
+        <name>Норин</name>
+        <name>Нора</name>
+        <name>Нуала</name>
+        <name>Орла</name>
+        <name>Орлат</name>
+        <name>Рошин</name>
+        <name>Сирша</name>
+        <name>Сайв</name>
+        <name>Шейла</name>
+        <name>Шинейд</name>
+        <name>Шивон</name>
+        <name>Сорха</name>
+        <name>Уна</name>
+        <name>Треса</name>
+        <name>Пег</name>
+        <name>Мэв</name>
+        <name>Элва</name>
+        <name>Грейс</name>
+        <name>Айне Мерфи</name>
+        <name>Ифа Хоган</name>
+        <name>Брид Фланаган</name>
+        <name>Бриджит Дойл</name>
+        <name>Кива Уилан</name>
+        <name>Кира Уолш</name>
+        <name>Коллин Райли</name>
+        <name>Дервла Райан</name>
+        <name>Дейрдре Мур</name>
+        <name>Эва Магуайр</name>
+        <name>Айлин Келли</name>
+        <name>Имер Линч</name>
+        <name>Этне Хьюз</name>
+        <name>Эмер Бойл</name>
+        <name>Фиа Доэрти</name>
+        <name>Ида Маккарти</name>
+        <name>Кэтлин Берк</name>
+        <name>Мейв Фэхи</name>
+        <name>Мойрин Дейли</name>
+        <name>Мора Шихан</name>
+        <name>Несса Кэрролл</name>
+        <name>Нив Нолан</name>
+        <name>Норин Бирн</name>
+        <name>Нора Куинн</name>
+        <name>Нуала Кин</name>
+        <name>Орла Мерфи</name>
+        <name>Рошин Данн</name>
+        <name>Сирша Хоган</name>
+        <name>Шейла Коллинз</name>
+        <name>Шивон Дойл</name>
+        <name>Сорха Бреннан</name>
+        <name>Уна Уилан</name>
+        <name>Треса Уолш</name>
+        <name>Пег Коннолли</name>
+        <name>Мэв Райли</name>
+        <name>Элва Райан</name>
+        <name>Грейс Мур</name>
+        <name>Айне Магуайр</name>
+        <name>Эшлинг Келли</name>
+        <name>Ифа Хьюз</name>
+        <name>Брид Кларк</name>
+        <name>Бриджит Карни</name>
+        <name>Кива Берк</name>
+        <name>Кира Фэхи</name>
+        <name>Коллин Дейли</name>
+        <name>Эва Кэрролл</name>
+        <name>Айлин Нолан</name>
+        <name>Имер Бирн</name>
+        <name>Этне Куинн</name>
+        <name>Эмер Кин</name>
+    </nameList>
+</FTL>

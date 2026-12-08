@@ -11,6 +11,8 @@ import xyz.znix.xftl.rendering.HotkeyDelayedTooltip
 import xyz.znix.xftl.rendering.Image
 import xyz.znix.xftl.sys.Input
 import xyz.znix.xftl.replaceArg
+import xyz.znix.xftl.BuyableArtillery
+import xyz.znix.xftl.systems.Artillery
 import xyz.znix.xftl.systems.Clonebay
 import xyz.znix.xftl.systems.Drones
 import xyz.znix.xftl.systems.Medbay
@@ -464,6 +466,10 @@ class StoreWindow(val game: InGameState, val ship: Ship, val store: StoreData, p
                     // way round) is upgraded as far as the one it replaces, so
                     // its upgrades aren't lost
                     val replaced = systemSlot!!.room.system
+                    // A bought artillery fires the weapon this store offers
+                    val artillery = store.artilleryWeapon
+                    if (artillery != null)
+                        (systemSlot.spec as? BuyableArtillery)?.chosenWeapon = artillery.name
                     systemSlot.room.setSystem(systemSlot)
                     val bought = systemSlot.room.system
                     if (bought != null && (replaced is Medbay || replaced is Clonebay)) {
@@ -489,7 +495,9 @@ class StoreWindow(val game: InGameState, val ship: Ship, val store: StoreData, p
                     val freeDrone = if (system.info == Drones.INFO && drone != null)
                         listOf(game.translator["free_drone"].replaceArg(game.translator[drone.title!!]))
                     else emptyList()
-                    val extraHeight = infoPanel.drawDescriptionBoxSystem(system, freeDrone)
+                    // (an artillery's the weapon's, whichever this store offers)
+                    val artillery = store.artilleryWeapon.takeIf { system.info == Artillery.INFO }
+                    val extraHeight = infoPanel.drawDescriptionBoxSystem(system, freeDrone, artillery)
                     infoPanel.drawSystemPowerBox(g, system, system.startPower, 0, extraHeight)
                 }
             })

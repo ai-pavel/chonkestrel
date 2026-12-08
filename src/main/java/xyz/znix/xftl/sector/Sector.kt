@@ -109,7 +109,8 @@ class Sector {
             return
         fleetPursuing = true
         val jumps = FLEET_CHASE_JUMPS - difficulty.fleetHeadStartJumps
-        val behind = from.pos.x - DANGER_ZONE_RADIUS - jumps * DANGER_ZONE_ADVANCE
+        // (that many of its jumps, at this sector's pace: see SectorType.fleetSpeed)
+        val behind = from.pos.x - DANGER_ZONE_RADIUS - (jumps * DANGER_ZONE_ADVANCE * type.fleetSpeed).toInt()
         dangerZoneCentre.x = maxOf(dangerZoneCentre.x, behind)
     }
 
@@ -550,9 +551,10 @@ class Sector {
      * If [ignoreDistance] is not set, then beacons that the player can't
      * reach before they're overtaken will not be used.
      *
-     * If [ahead] is set (see Event.questAhead), the beacon has to be on the
-     * way to the exit, nearer it than the [currentBeacon] is, and at least
-     * [AHEAD_QUEST_MIN_JUMPS] jumps away; of those, one nearest the exit.
+     * If [ahead] is set (see Event.questAhead), the beacon can't be behind
+     * the [currentBeacon]: no further from the exit than it is, and at
+     * least [AHEAD_QUEST_MIN_JUMPS] jumps away; of those, any one, as in
+     * vanilla, so the player has to go looking for it.
      *
      * If [hidden] is set (see Event.questHidden), the beacon isn't marked
      * as a quest's (see Beacon.hasHiddenQuest), and keeps its hazards, so
@@ -571,7 +573,7 @@ class Sector {
             exits.mapNotNull { findShortestPath(beacon, it)?.size }.minOrNull() ?: Int.MAX_VALUE
         val currentToExit = if (ahead) jumpsToExit(currentBeacon) else 0
 
-        var suitable = beacons.filter {
+        val suitable = beacons.filter {
             // Quests never go in a nebula, as in vanilla, but other hazards
             // a beacon got from the sector don't count, as a quest beacon
             // doesn't have them (see Beacon.environmentTypes). In one of
@@ -591,7 +593,7 @@ class Sector {
             // the rebel fleet does, and to check there is a valid path.
             val path = findShortestPath(currentBeacon, it) ?: return@filter false
 
-            if (ahead && (path.size < AHEAD_QUEST_MIN_JUMPS || jumpsToExit(it) >= currentToExit))
+            if (ahead && (path.size < AHEAD_QUEST_MIN_JUMPS || jumpsToExit(it) > currentToExit))
                 return@filter false
 
             // (with no fleet, where a hunter is, any beacon's in reach)
@@ -609,12 +611,6 @@ class Sector {
 
         if (suitable.isEmpty())
             return false
-
-        // As far along as it can be: one of those nearest the exit
-        if (ahead) {
-            val nearest = suitable.minOf { jumpsToExit(it) }
-            suitable = suitable.filter { jumpsToExit(it) == nearest }
-        }
 
         val beacon = suitable.random()
         beacon.event = questEvent
@@ -838,7 +834,7 @@ class Sector {
 
     companion object {
         /** The fewest jumps away an ahead quest's beacon can be (see addQuest). */
-        const val AHEAD_QUEST_MIN_JUMPS = 3
+        const val AHEAD_QUEST_MIN_JUMPS = 2
 
         val OFFSET = ConstPoint(45, 40)
 

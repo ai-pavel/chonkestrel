@@ -431,7 +431,7 @@ class OrbitFlightController(drone: AbstractExternalDrone) : DroneFlightControlle
     // evenly round the orbit, from the first one that's out: null for the
     // first, or a normal drone
     private fun spreadAngle(): Float? {
-        val count = drone.type.combinedCount
+        val count = drone.copyCount
         val other = drone.siblingCopies.filterIsInstance<AbstractExternalDrone>()
             .firstOrNull { it.isInitialised && it.flightController is OrbitFlightController } ?: return null
         val otherTheta = (other.flightController as OrbitFlightController).theta

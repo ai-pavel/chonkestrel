@@ -358,8 +358,18 @@
     StoreData.ARTILLERY_CHANCE). And it goes to six bars rather than four,
     each past vanilla's taking less off the charge (see
     Artillery.COOLDOWN_FACTORS); the enemies' stay at four.
+
+    Vanilla's title and description are English text (it never shows
+    them, "dummy text"), so they take the Artillery Beam weapon's, which
+    every language has, for the store and the upgrade screen.
 -->
 <mod:findName type="systemBlueprint" name="artillery">
+    <mod:findLike type="title">
+        <mod:setAttributes id="weapon_ARTILLERY_FED_title"/>
+    </mod:findLike>
+    <mod:findLike type="desc">
+        <mod:setAttributes id="weapon_ARTILLERY_FED_desc"/>
+    </mod:findLike>
     <mod:findLike type="rarity">
         <mod:setValue>5</mod:setValue>
     </mod:findLike>

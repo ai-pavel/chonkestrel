@@ -14,6 +14,7 @@ import xyz.znix.xftl.math.ConstPoint
 import xyz.znix.xftl.math.RoomPoint
 import xyz.znix.xftl.sector.Beacon
 import xyz.znix.xftl.sector.Event
+import xyz.znix.xftl.stackedChance
 import xyz.znix.xftl.systems.Cloaking
 import xyz.znix.xftl.systems.Drones
 import xyz.znix.xftl.testkit.InGameTest
@@ -81,6 +82,18 @@ class AugmentEffectsTest {
             kit.player.damage(engines, Damage().apply { ionDamage = 1 })
             assertEquals("$augments", ionised, engines.system!!.isIonised)
         }
+    }
+
+    @Test
+    fun testReverseIonFieldsStackButNeverStopItAll() {
+        // Vanilla's 50% each: each stops half of what the others let
+        // through, so two aren't an immunity
+        for ((count, chance) in listOf(0 to 0f, 1 to 0.5f, 2 to 0.75f, 3 to 0.875f))
+            assertEquals("$count", chance, stackedChance(0.5f, count), 0.001f)
+
+        // (the test's field, a sure one, is still sure when stacked)
+        val kit = kit("ION_ARMOR", "ION_ARMOR")
+        assertEquals(1f, kit.player.ionResistChance, 0.001f)
     }
 
     @Test

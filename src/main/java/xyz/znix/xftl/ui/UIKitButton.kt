@@ -55,16 +55,7 @@ class UIKitButton(
             else -> normalColour
         }
 
-        var inset = 0
-        if (bordered) {
-            g.colour = colour
-            Buttons.drawRounded(g, position.x, position.y, size.x, size.y, 4)
-            g.colour = Constants.JUMP_DISABLED_TEXT
-            Buttons.drawRounded(g, position.x + BORDER, position.y + BORDER, size.x - 2 * BORDER, size.y - 2 * BORDER, 3)
-            inset = 2 * BORDER
-        }
-        g.colour = colour
-        Buttons.drawRounded(g, position.x + inset, position.y + inset, size.x - 2 * inset, size.y - 2 * inset, 4 - inset / 2)
+        Buttons.drawButtonShape(g, position.x, position.y, size.x, size.y, colour, bordered)
 
         postDraw(g)
     }
@@ -103,8 +94,6 @@ class UIKitButton(
     }
 
     companion object {
-        // The width of a bordered button's outline, and the gap inside it
-        private const val BORDER = 2
 
         fun fromXML(provider: UIProvider, elem: Element): UIKitButton {
             val colour = SpecDeserialiser.parseColour(elem, "colour", Constants.SECTOR_CUTOUT_TEXT)

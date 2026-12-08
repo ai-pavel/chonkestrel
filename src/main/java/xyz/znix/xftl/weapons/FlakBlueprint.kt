@@ -75,6 +75,18 @@ class FlakBlueprint(xml: Element) : AbstractWeaponBlueprint(xml) {
             type.launchSounds?.get()?.play()
         }
 
+        // A combined flak gun's other copies each fire their own spread, at
+        // their own ship (see WeaponSizes), from their own barrel
+        override fun fireCopyAt(room: Room, spawnPos: IPoint) {
+            for (spec in projectileSpecs) {
+                for (i in 0 until spec.count) {
+                    val projectile = FlakProjectile(room, spec)
+                    projectile.entryAngle = entryAngle
+                    launchFrom(projectile, spawnPos)
+                }
+            }
+        }
+
         override fun fireFromArtillery(possibleTargets: List<Room>, origin: IPoint) {
             // Unlike the other projectile-based weapons, flak doesn't require
             // the target rooms are unique (it allows two projectiles to target

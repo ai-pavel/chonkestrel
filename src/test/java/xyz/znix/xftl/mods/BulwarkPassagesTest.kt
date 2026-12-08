@@ -82,6 +82,31 @@ class BulwarkPassagesTest {
         assertTrue(pairs > 100)
     }
 
+    @Test
+    fun thePlayersLongRoomsHaveDoorsAlongThem() {
+        // The player's big ships (and the Chonkestrel): a long room, as the
+        // 1x6 ones their cuts make, isn't a long walk to its one door (see
+        // tools/wide_passages.py)
+        val text = File(MOD_DIR, "data/autoBlueprints.xml.append").readText()
+        val root = SAXBuilder().build(StringReader("<root>$text</root>")).rootElement
+        val layouts = root.getChildren("shipBlueprint")
+            .filter { it.getAttributeValue("name").startsWith("PLAYER_SHIP_") }
+            .map { it.getAttributeValue("layout") }.toSet() + "chonkestrel"
+        assertTrue(layouts.size > 20)
+        for (name in layouts) {
+            val (rooms, _) = layout(name)
+            val words = File(MOD_DIR, "data/$name.txt").readText().split(Regex("\\s+"))
+            val doorRooms = words.withIndex().filter { it.value == "DOOR" }
+                .flatMap { (i, _) -> listOf(words[i + 3].toInt(), words[i + 4].toInt()) }
+            for ((id, room) in rooms) {
+                if (maxOf(room.w, room.h) < 4)
+                    continue
+                val count = doorRooms.count { it == id }
+                assertTrue("$name: room $id (${room.w}x${room.h}) has $count doors", count >= 2)
+            }
+        }
+    }
+
     companion object {
         private val MOD_DIR = File("mods/chonkestrel")
     }

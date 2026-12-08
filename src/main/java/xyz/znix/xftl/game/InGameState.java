@@ -1132,7 +1132,13 @@ public class InGameState extends MainGame.GameState {
         // (Once it's beaten, the fleet's taken its other exits, see
         // exitHoldBroken, and they're the fleet's like any other.)
         boolean bossStillHolds = bossBeacon && !isExitBossBeaten(currentBeacon.getSector());
-        if (currentBeacon.getState() == Beacon.State.OVERTAKEN && !(bossStillHolds && (!currentBeacon.getVisited() || isHeldByBoss(currentBeacon)))) {
+        // Nor is the last stand's base, the Mainframe's (or the flagship's),
+        // though the fleet's taken the beacon it's moved on to after one of
+        // its phases (see mainframeMovesTo): it meets the player there
+        // alone, rather than the fleet's event showing over its own
+        boolean baseHere = currentBeacon.isBase();
+        if (currentBeacon.getState() == Beacon.State.OVERTAKEN && !baseHere
+                && !(bossStillHolds && (!currentBeacon.getVisited() || isHeldByBoss(currentBeacon)))) {
             // See the original XFTL's doc/sector-map for information on these events
 
             String eventName;
@@ -1245,15 +1251,23 @@ public class InGameState extends MainGame.GameState {
             surrenderingOpponent = null;
             fleetSurrender = false;
             if (everyone) {
+                // (all but the automated ships, which have nobody aboard to
+                // give up, and fight on)
                 int surrendered = 0;
+                Ship fightingOn = null;
                 for (Opponent opponent : new ArrayList<>(opponents)) {
+                    if (opponent.getShip().isAutoScout() && opponent.getHostile()) {
+                        if (fightingOn == null)
+                            fightingOn = opponent.getShip();
+                        continue;
+                    }
                     if (opponent.getHostile())
                         surrendered++;
                     setHostile(opponent, false);
                     sendBoardersHome(opponent.getShip());
                 }
                 achievementTracker.surrendersAccepted(surrendered);
-                currentBeacon.setShip(null);
+                currentBeacon.setShip(fightingOn);
                 return;
             }
             achievementTracker.surrendersAccepted(1);
@@ -1285,13 +1299,23 @@ public class InGameState extends MainGame.GameState {
      * They arrive in the teleporter's room, or wherever there's space.
      */
     void sendBoardersHome(Ship ship) {
-        for (AbstractCrew crew : new ArrayList<>(ship.getCrew())) {
-            if (crew instanceof LivingCrew living && living.getOwnerShip() == player)
-                sendHome(living, player);
-        }
+        sendPlayersBoardersHome(ship);
         for (AbstractCrew crew : new ArrayList<>(player.getCrew())) {
             if (crew instanceof LivingCrew living && living.getOwnerShip() == ship)
                 sendHome(living, ship);
+        }
+    }
+
+    /**
+     * Bring the player's boarders on [ship] back to the player's ship (see
+     * sendBoardersHome), leaving its own on the player's ship where they
+     * are: once one of the Mainframe's phases is beaten, they fight on,
+     * stranded (see mainframePhaseBeaten).
+     */
+    void sendPlayersBoardersHome(Ship ship) {
+        for (AbstractCrew crew : new ArrayList<>(ship.getCrew())) {
+            if (crew instanceof LivingCrew living && living.getOwnerShip() == player)
+                sendHome(living, player);
         }
     }
 
@@ -1451,13 +1475,14 @@ public class InGameState extends MainGame.GameState {
      * Whether [opponent] can offer to turn on its leader for a bribe (see
      * {@link #offerTurncoat}): a wingman still fighting (not the main enemy
      * ship, nor a boss), with a crew to take the money (not an automated
-     * ship), that isn't running, and while neither side's boarders are
+     * ship, a drone ship's or a boss's with its crew dead: see
+     * Ship.isAutoScout), that isn't running, and while neither side's boarders are
      * aboard the other.
      */
     public boolean canTurncoat(@NotNull Opponent opponent) {
         Ship ship = opponent.getShip();
         if (!opponent.getHostile() || opponent == getMainOpponent() || ship.getBoss() != null
-                || ship.getColossal() != null || ship.getAutomated() || ship.isDead() || ship.getEscapeTimer() != null)
+                || ship.getColossal() != null || ship.isAutoScout() || ship.isDead() || ship.getEscapeTimer() != null)
             return false;
         for (AbstractCrew crew : player.getCrew()) {
             if (crew instanceof LivingCrew living && living.getOwnerShip() == ship)
@@ -1621,6 +1646,10 @@ public class InGameState extends MainGame.GameState {
      * Crystal; sooner the practical Engi, the Slugs, deserters and pirates.
      */
     public float surrenderWillingness(@NotNull Ship ship) {
+        // A ship with nobody aboard to give up (an automated one, a drone
+        // ship) never surrenders
+        if (ship.isAutoScout())
+            return 0f;
         return switch (kindOf(ship)) {
             case CHORUS -> 0f;
             case REBEL, MANTIS -> 0.5f;
@@ -1810,6 +1839,9 @@ public class InGameState extends MainGame.GameState {
         }
         if (opponent == null || ship.getSpec() == null || ship.getSpec().getSurrender() == null)
             return;
+        // (nor an automated ship: there's nobody aboard to give up)
+        if (ship.isAutoScout())
+            return;
 
         // A surrender that moves a story on (a quest's, say, as the Engi
         // ship's ENGI_UNLOCK_2REAL_SURRENDER, which starts ENGI_UNLOCK_3) is
@@ -1959,9 +1991,11 @@ public class InGameState extends MainGame.GameState {
             sector.setMainframeBreak(MAINFRAME_BREAK);
         }
 
-        // (none for a phase skipped in debug mode, see debugSkipEvent)
+        // The player's boarders come home; its own on the player's ship
+        // are left behind, and fight on to the end (none for a phase
+        // skipped in debug mode, see debugSkipEvent)
         if (ship != null)
-            sendBoardersHome(ship);
+            sendPlayersBoardersHome(ship);
     }
 
     /**
@@ -2102,9 +2136,11 @@ public class InGameState extends MainGame.GameState {
         // In a fight with several ships, the rewards wait until they've
         // all been dealt with, and are shown together (see FleetRewards):
         // the plain ones in one window, and the first event that does
-        // anything more (offers a choice, say) once, after it
+        // anything more (offers a choice, say) once, after it. With a
+        // hired mercenary fighting beside the player, they go there too,
+        // for it to take its cut.
         boolean othersLeft = hasHostileShipsOtherThan(ship);
-        if (othersLeft || !fleetRewards.isEmpty()) {
+        if (othersLeft || !fleetRewards.isEmpty() || isMercenaryFighting()) {
             if (!fleetRewards.add(ship, resolved)) {
                 if (othersLeft) {
                     fleetRewards.deferSpecial(ship, resolved);
@@ -2221,7 +2257,9 @@ public class InGameState extends MainGame.GameState {
             Ship ship = content.generator.buildShip(this, eventManager.getShip(pendingMercenary), sector, difficulty,
                     null, ShipShape.NORMAL);
             addWingman(ship, false);
-            opponents.get(opponents.size() - 1).setAlly(true);
+            Opponent hired = opponents.get(opponents.size() - 1);
+            hired.setAlly(true);
+            hired.setMercenary(true);
             pendingMercenary = null;
         }
 
@@ -2606,6 +2644,8 @@ public class InGameState extends MainGame.GameState {
             SaveUtil.INSTANCE.addAttrBool(wingmanElem, "hostile", wingman.getHostile());
             if (wingman.getAlly())
                 SaveUtil.INSTANCE.addAttrBool(wingmanElem, "ally", true);
+            if (wingman.getMercenary())
+                SaveUtil.INSTANCE.addAttrBool(wingmanElem, "mercenary", true);
             wingman.getShip().saveToXML(wingmanElem, refs);
             root.addContent(wingmanElem);
         }
@@ -2705,10 +2745,12 @@ public class InGameState extends MainGame.GameState {
         List<Ship> loadedWingmen = new ArrayList<>();
         List<Boolean> loadedWingmenHostile = new ArrayList<>();
         List<Boolean> loadedWingmenAlly = new ArrayList<>();
+        List<Boolean> loadedWingmenMercenary = new ArrayList<>();
         for (Element wingmanElem : root.getChildren("wingman")) {
             loadedWingmen.add(deserialiseSingleShip(wingmanElem, refs, null));
             loadedWingmenHostile.add(SaveUtil.INSTANCE.getAttrBool(wingmanElem, "hostile"));
             loadedWingmenAlly.add(Boolean.parseBoolean(wingmanElem.getAttributeValue("ally")));
+            loadedWingmenMercenary.add(Boolean.parseBoolean(wingmanElem.getAttributeValue("mercenary")));
         }
         fleetRewards.loadFromXML(root, refs);
         boolean wingmenSpawned = root.getAttributeValue("wingmenSpawned") != null
@@ -2770,6 +2812,7 @@ public class InGameState extends MainGame.GameState {
             Ship next = loadedWingmen.remove(0);
             boolean hostile = loadedWingmenHostile.remove(0);
             loadedWingmenAlly.remove(0);
+            loadedWingmenMercenary.remove(0);
             setEnemy(next, hostile);
             wingmenSpawned = true;
         }
@@ -2779,6 +2822,8 @@ public class InGameState extends MainGame.GameState {
             addWingman(loadedWingmen.get(i), loadedWingmenHostile.get(i));
             if (loadedWingmenAlly.get(i))
                 opponents.get(opponents.size() - 1).setAlly(true);
+            if (loadedWingmenMercenary.get(i))
+                opponents.get(opponents.size() - 1).setMercenary(true);
         }
         if (getEnemy() != null && (wingmenSpawned || !getWingmen().isEmpty())) {
             wingmenSpawnedFor = getEnemy();
@@ -3064,6 +3109,19 @@ public class InGameState extends MainGame.GameState {
     public boolean isAlly(@Nullable Ship ship) {
         Opponent opponent = opponentFor(ship);
         return opponent != null && opponent.getAlly();
+    }
+
+    /**
+     * Whether a mercenary the player hired is still fighting beside them
+     * (not destroyed, and its crew not lost), so it takes its cut of the
+     * fight's rewards (see FleetRewards.show).
+     */
+    public boolean isMercenaryFighting() {
+        for (Opponent opponent : opponents) {
+            if (opponent.getMercenary() && opponent.getAlly() && !opponent.getShip().isGone())
+                return true;
+        }
+        return false;
     }
 
     // Which side a ship's on: 1 the player's (the player, and its allies),
@@ -3982,7 +4040,9 @@ public class InGameState extends MainGame.GameState {
             generator = new ShipGenerator(datafile, blueprintManager);
             translator = new Translator(datafile, language);
             eventManager = new EventManager(datafile, translator, blueprintManager);
-            nameManager = new CrewNameManager(datafile, "en");
+            // (the crew's names in the game's language, the Russian ones in
+            // Cyrillic, see CrewNameManager)
+            nameManager = new CrewNameManager(datafile, language);
             achievements = new Achievement.AchievementTable(datafile);
             hotkeyManager = new HotkeyManager();
 
@@ -4038,7 +4098,7 @@ public class InGameState extends MainGame.GameState {
             if (preset == null) {
                 return nameManager;
             }
-            return presetNameManagers.computeIfAbsent(preset, p -> new CrewNameManager(datafile, "en", p));
+            return presetNameManagers.computeIfAbsent(preset, p -> new CrewNameManager(datafile, translator.getLanguage(), p));
         }
 
         public void freeResources() {

@@ -66,6 +66,10 @@ SMALL = font(10)
 BIG = font(15)
 
 
+# The row of each indoor drone's sheet its walk down's on (animations.xml)
+WALK_DOWN_ROW = {"repair": 6, "battle": 5, "boarder_ion": 2}
+
+
 class Drones:
     """The vanilla drones' blueprints and images."""
 
@@ -114,7 +118,10 @@ class Drones:
         kind = blueprint["type"]
         if kind in ("REPAIR", "BATTLE", "BOARDER"):
             look = "boarder_ion" if name == "BOARDER_ION" else ("repair" if kind == "REPAIR" else "battle")
-            return self.pawn(look, row=0)
+            # (standing still, facing down: the first frame of its walk
+            # down, as the game draws it, rather than its portrait, which
+            # has the repair drone and the Ion Intruder at work)
+            return self.pawn(look, row=WALK_DOWN_ROW[look])
         look = blueprint["image"]
         base = self.image("img/ship/drones/%s_charged.png" % look)
         if kind != "DEFENSE":

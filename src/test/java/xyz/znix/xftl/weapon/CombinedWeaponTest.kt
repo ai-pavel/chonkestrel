@@ -98,7 +98,36 @@ class CombinedWeaponTest {
     }
 
     @Test
-    fun vanillaWeaponsAreCombinedButNotAdvancedEditionOnes() {
+    fun eachFlakCopyFiresItsOwnSpread() {
+        val kit = kit()
+        kit.givePlayerBP(WeaponSizes.nameFor("COMBO_FLAK", 2))
+        kit.upgradeAll()
+        kit.powerUpAll()
+
+        val weapon = kit.player.hardpoints[0].weapon!!
+        repeat(200) {
+            if (!weapon.isCharged)
+                kit.updateSingle(0.1f)
+        }
+        assertTrue(weapon.isCharged)
+
+        val rooms = kit.player.rooms
+        (weapon as IRoomTargetingWeapon).fireCombined { copy -> rooms[copy] }
+
+        val fired = HashSet<AbstractWeaponProjectile>()
+        repeat(100) {
+            kit.updateSingle(0.02f)
+            fired += kit.player.projectiles.filterIsInstance<AbstractWeaponProjectile>()
+        }
+
+        // Three pieces from each copy, at its own room
+        assertEquals(6, fired.size)
+        assertEquals(3, fired.count { it.target == rooms[0] })
+        assertEquals(3, fired.count { it.target == rooms[1] })
+    }
+
+    @Test
+    fun theGamesWeaponsAreCombinedButNotTheRepairBurst() {
         val blueprints = BlueprintManager(Datafile(VanillaDatafile.createWithDefaultPath(), emptyList()), true)
         fun combined(name: String, size: Int) = blueprints.getOrNull(WeaponSizes.nameFor(name, size))
 
@@ -109,18 +138,30 @@ class CombinedWeaponTest {
             assertNotNull(name, combined(name, 3))
         }
 
-        // Not the ones from Advanced Edition (for now), nor the drones'
-        for (name in listOf("LASER_CHAINGUN", "SHOTGUN", "MISSILE_CHARGEGUN", "DRONE_LASER", "ARTILLERY_FED")) {
+        // The Advanced Edition's too: the chain and charge weapons, the flak,
+        // the Swarm Missiles and the stunners (the Vulcan as a triple too),
+        // and the player's own flak and Laser Charger, which have no rarity
+        // but some ships start with their twins
+        for (name in listOf("LASER_CHAINGUN", "LASER_CHAINGUN_2", "ION_CHAINGUN", "LASER_CHARGEGUN", "ION_CHARGEGUN",
+            "SHOTGUN", "SHOTGUN_2", "MISSILE_CHARGEGUN", "ION_STUN", "BOMB_STUN",
+            "SHOTGUN_PLAYER", "LASER_CHARGEGUN_PLAYER")) {
+            assertNotNull(name, combined(name, 2))
+            assertNotNull(name, combined(name, 3))
+        }
+
+        // Not its Repair Burst (which fires at its own ship), nor the drones',
+        // the artillery or the battery's shot
+        for (name in listOf("BOMB_HEAL_SYSTEM", "DRONE_LASER", "ARTILLERY_FED", "ARTILLERY_FED_C", "PDS_SHOT")) {
             assertNull(name, combined(name, 2))
         }
     }
 
     @Test
-    fun noCombinedWeaponIsFromAdvancedEdition() {
+    fun everyCombinedWeaponIsMadeOfOneOfTheGames() {
         // With the Chonkestrel mod, as the game's played: every double and
-        // triple weapon is made from a weapon of the original game, never
-        // one first defined in Advanced Edition's files (such as the flak
-        // guns, the chain lasers and the Vulcan)
+        // triple weapon is made from a weapon of the game, the original's or
+        // the Advanced Edition's (such as the flak guns, the chain lasers
+        // and the Vulcan), but never the Repair Burst
         val df = Datafile(VanillaDatafile.createWithDefaultPath(), listOf(SlipstreamDirectoryMod(File("mods/chonkestrel").toPath())))
         val blueprints = BlueprintManager(df, true)
         val original = df.parseXML(df["data/blueprints.xml"]).rootElement
@@ -134,9 +175,10 @@ class CombinedWeaponTest {
         assertTrue(combined.size > 50)
         for (weapon in combined) {
             val single = weapon.combinedOf.first()
-            assertTrue("${weapon.name} is made from $single", single in original)
-            assertTrue("${weapon.name} is made from $single", single !in advancedEdition)
+            assertTrue("${weapon.name} is made from $single", single in original || single in advancedEdition)
+            assertTrue("${weapon.name} is made from $single", single != "BOMB_HEAL_SYSTEM")
         }
+        assertTrue(combined.any { it.combinedOf.first() == "SHOTGUN" })
     }
 
     @Test
@@ -144,9 +186,9 @@ class CombinedWeaponTest {
         // In a mirage nebula, an enemy's weapon looks like a weapon of another
         // kind (see Mirage.weaponDisguise). A single one can look like any of
         // them, Advanced Edition's flak guns too, but a double or triple one
-        // looks like another of the same size (never one of Advanced
-        // Edition's, which aren't combined), so it isn't drawn as copies of
-        // a single weapon, such as a twin flak gun
+        // looks like another of the same size (now the Advanced Edition's
+        // too, which have their own images), so it isn't drawn as copies of
+        // a single weapon
         val blueprints = BlueprintManager(Datafile(VanillaDatafile.createWithDefaultPath(), emptyList()), true)
         val weapons = blueprints.blueprints.values.filterIsInstance<AbstractWeaponBlueprint>()
             .filter { (it.rarity ?: 0) > 0 }
@@ -164,14 +206,14 @@ class CombinedWeaponTest {
                 assertEquals(disguise.name, size, disguise.combinedCount)
                 assertTrue(disguise.name, Mirage.weaponKind(disguise) != "laser")
             }
-            assertTrue(disguises.none { it.combinedOf.first().startsWith("SHOTGUN") || it.combinedOf.first().contains("CHAINGUN") })
         }
     }
 
     // The weapons whose triple one is drawn as a triangle (see
     // tools/weapon_sizes.py)
     private val TRIANGLE = setOf(
-        "ion_1", "ion_2", "ion_4", "laser_heavy_1", "laser_heavy_2", "laser_hull", "missiles_1", "missiles_2"
+        "ion_1", "ion_2", "ion_4", "laser_heavy_1", "laser_heavy_2", "laser_hull", "missiles_1", "missiles_2",
+        "ion_stun"
     )
 
     @Test
@@ -186,7 +228,8 @@ class CombinedWeaponTest {
         val blueprints = BlueprintManager(df, true)
         // (only those whose single weapon has an animation of its own: the
         // crystal shard doesn't, so it's drawn as copies)
-        val vanillaAnims = df.parseXML(df["data/animations.xml"]).rootElement.getChildren("weaponAnim")
+        val vanillaAnims = listOf("data/animations.xml", "data/dlcAnimations.xml")
+            .flatMap { df.parseXML(df[it]).rootElement.getChildren("weaponAnim") }
             .map { it.getAttributeValue("name") }.toSet()
         val combined = blueprints.blueprints.values.filterIsInstance<AbstractWeaponBlueprint>()
             .filter { it.isCombined && it.launcher in vanillaAnims }
@@ -264,6 +307,22 @@ class CombinedWeaponTest {
         <power>2</power>
         <cooldown>10</cooldown>
         <cost>30</cost>
+        <rarity>2</rarity>
+    </weaponBlueprint>
+    <weaponBlueprint name="COMBO_FLAK">
+        <type>BURST</type>
+        <weaponArt>generic_test_weapon</weaponArt>
+        <iconImage>dummy_anim</iconImage>
+        <image>dummy_anim</image>
+        <shots>1</shots>
+        <damage>1</damage>
+        <radius>30</radius>
+        <projectiles>
+            <projectile count="3" fake="false">dummy_anim</projectile>
+        </projectiles>
+        <power>2</power>
+        <cooldown>10</cooldown>
+        <cost>60</cost>
         <rarity>2</rarity>
     </weaponBlueprint>
     <weaponBlueprint name="COMBO_BEAM">

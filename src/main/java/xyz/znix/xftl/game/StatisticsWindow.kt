@@ -57,22 +57,31 @@ class StatisticsWindow(
                 index, record
             )
         }
+        val buttonTop = HEIGHT - PADDING - BIG_BUTTON_HEIGHT
         buttons += BackButton(
-            ConstPoint(PADDING, HEIGHT - PADDING - BIG_BUTTON_HEIGHT),
-            ConstPoint(BIG_BUTTON_WIDTH, BIG_BUTTON_HEIGHT)
+            ConstPoint(PADDING, buttonTop),
+            ConstPoint(bigButtonWidth("xftl_button_back"), BIG_BUTTON_HEIGHT)
         )
-        // Reset, across from it at the other end of the list, if there's
-        // anything to reset
+        // Delete all, across from it at the other end of the list, and
+        // Delete (the game picked) beside it, if there's anything to delete
         if (games.isNotEmpty()) {
-            buttons += ResetButton(
-                ConstPoint(PADDING + LIST_WIDTH - BIG_BUTTON_WIDTH, HEIGHT - PADDING - BIG_BUTTON_HEIGHT),
-                ConstPoint(BIG_BUTTON_WIDTH, BIG_BUTTON_HEIGHT)
+            val allWidth = bigButtonWidth("xftl_button_delete_all")
+            val allX = PADDING + LIST_WIDTH - allWidth
+            buttons += DeleteAllButton(ConstPoint(allX, buttonTop), ConstPoint(allWidth, BIG_BUTTON_HEIGHT))
+            val oneWidth = bigButtonWidth("xftl_button_delete")
+            buttons += DeleteButton(
+                ConstPoint(allX - BIG_BUTTON_GAP - oneWidth, buttonTop),
+                ConstPoint(oneWidth, BIG_BUTTON_HEIGHT)
             )
         }
     }
 
-    // Reset's confirmation, while it's open, drawn over this screen (see
-    // ResetButton), and given its clicks and escape
+    // A big button's width: as wide as usual, or wider, for a long label
+    private fun bigButtonWidth(labelKey: String): Int =
+        maxOf(BIG_BUTTON_WIDTH, bigButtonFont.getWidth(game.translator[labelKey]) + 2 * BIG_BUTTON_TEXT_PADDING)
+
+    // Delete's or Delete all's confirmation, while it's open, drawn over
+    // this screen (see DeleteButton), and given its clicks and escape
     private var confirm: ConfirmWindow? = null
 
     override fun draw(g: Graphics) {
@@ -488,7 +497,8 @@ class StatisticsWindow(
             rowFont.drawString(pos.x + 8f, y, rank, text)
             rowFont.drawString(pos.x + 90f, y, record.score.toString(), text)
             // (the ship's name cut short, if it would run into the end)
-            val end = "${game.translator["xftl_stats_sector"]} ${record.sector}: ${outcomeText(record)}"
+            // (how it ended: its sector's in the details, see drawDetails)
+            val end = outcomeText(record)
             val endX = size.x - 8 - rowFont.getWidth(end)
             rowFont.drawString(pos.x + 170f, y, fitted(rowFont, record.shipName, endX - 170 - 12), text)
             rowFont.drawString(pos.x + endX.f, y, end, text)
@@ -511,22 +521,45 @@ class StatisticsWindow(
     }
 
     /**
-     * Reset: forget every game in the statistics (the profile's best
-     * games; the achievements stay), once the player's said yes to the
-     * confirmation (over this screen, see [confirm]), then show the screen
-     * again, empty. No, or escape, goes back to the screen as it was.
+     * Delete: forget the game picked in the list, once the player's said
+     * yes to the confirmation (over this screen, see [confirm]), then show
+     * the screen again without it. No, or escape, goes back to the screen
+     * as it was.
      */
-    private inner class ResetButton(pos: IPoint, size: IPoint) : BigButton(pos, size, "xftl_button_reset") {
+    private inner class DeleteButton(pos: IPoint, size: IPoint) : BigButton(pos, size, "xftl_button_delete") {
+        override fun click(button: Int) {
+            val record = selected ?: return
+            if (button != Input.MOUSE_LEFT_BUTTON)
+                return
+            val profile = game.mainGame.profile
+            confirmThen("xftl_stats_delete_confirm") { profile.removeGameRecord(record) }
+        }
+    }
+
+    /**
+     * Delete all: forget every game in the statistics (the profile's best
+     * games; the achievements stay), as [DeleteButton] does the one picked.
+     */
+    private inner class DeleteAllButton(pos: IPoint, size: IPoint) : BigButton(pos, size, "xftl_button_delete_all") {
         override fun click(button: Int) {
             if (button != Input.MOUSE_LEFT_BUTTON)
                 return
-            val ui = game.shipUI
             val profile = game.mainGame.profile
-            confirm = ConfirmWindow(game, game.translator["xftl_stats_reset_confirm"], {
-                profile.clearGameRecords()
-                ui.showMenuWindow(StatisticsWindow(game, profile.shownTopGames, null, close))
-            }) { confirm = null }
+            confirmThen("xftl_stats_reset_confirm") { profile.clearGameRecords() }
         }
+    }
+
+    // Ask [messageKey]'s question over this screen; on yes, [change] the
+    // profile's games, and show the screen again with what's left (the
+    // game just finished still marked, if it's still there)
+    private fun confirmThen(messageKey: String, change: () -> Unit) {
+        val ui = game.shipUI
+        val profile = game.mainGame.profile
+        confirm = ConfirmWindow(game, game.translator[messageKey], {
+            change()
+            val games = profile.shownTopGames
+            ui.showMenuWindow(StatisticsWindow(game, games, highlight?.takeIf { it in games }, close))
+        }) { confirm = null }
     }
 
     // A big rounded button, as the new game window's, labelled [labelKey]
@@ -535,8 +568,10 @@ class StatisticsWindow(
         private val textY: Int = centredBaseline(bigButtonFont, size.y)
 
         override fun draw(g: Graphics) {
-            g.colour = if (hovered) Constants.UI_BUTTON_HOVER else Constants.SECTOR_CUTOUT_TEXT
-            Buttons.drawRounded(g, pos.x, pos.y, size.x, size.y, 4)
+            // (bordered, as every back button is, and the delete buttons
+            // beside it, as the new game window's back and start are)
+            val colour = if (hovered) Constants.UI_BUTTON_HOVER else Constants.SECTOR_CUTOUT_TEXT
+            Buttons.drawButtonShape(g, pos.x, pos.y, size.x, size.y, colour, true)
             val textX = (size.x - bigButtonFont.getWidth(label)) / 2f
             bigButtonFont.drawString(pos.x + textX, pos.y + textY.f, label, Constants.JUMP_DISABLED_TEXT)
         }
@@ -617,6 +652,11 @@ class StatisticsWindow(
 
         private const val BIG_BUTTON_WIDTH = 140
         private const val BIG_BUTTON_HEIGHT = 40
+
+        // The space either side of a big button's label, at the least, and
+        // between Delete and Delete all
+        private const val BIG_BUTTON_TEXT_PADDING = 16
+        private const val BIG_BUTTON_GAP = 10
 
         private val DATE_FORMAT = SimpleDateFormat("yyyy-MM-dd HH:mm")
     }

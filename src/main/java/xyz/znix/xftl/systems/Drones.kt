@@ -115,6 +115,9 @@ class Drones(blueprint: SystemBlueprint) : MainSystem(blueprint) {
             }
         }
 
+        for ((slot, info) in drones.withIndex())
+            relaunchLostCopies(slot, info ?: continue)
+
         repairDockedDrones(dt)
 
         // If a drone has turned itself on or off, find out why and fix it.
@@ -158,16 +161,34 @@ class Drones(blueprint: SystemBlueprint) : MainSystem(blueprint) {
     }
 
     /**
-     * One of [info]'s drones has been destroyed (see AbstractDrone.destroy):
-     * its slot's turned off, its other copies with it (as a single drone's
-     * is, with its one drone gone), giving its power back, whatever the
-     * ions. The player turns it on again, once its cooldown's over, to send
-     * out the lost one.
+     * One of [info]'s drones has been destroyed (see AbstractDrone.destroy).
+     * With none of its copies left out (a single drone's one drone, say),
+     * its slot's turned off, giving its power back, whatever the ions; the
+     * player turns it on again, once its cooldown's over. A combined drone
+     * with copies still out keeps them working, its power and all, and
+     * sends the lost ones out again by itself once the cooldown's over
+     * (see [relaunchLostCopies]).
      */
     fun droneLost(info: DroneInfo) {
         val slot = drones.indexOf(info)
-        if (slot != -1)
+        if (slot != -1 && info.liveCopies.isEmpty())
             setDronePowerInternal(slot, false)
+    }
+
+    /**
+     * A combined drone that's on, with some of its copies lost, sends them
+     * out again once its cooldown's over: a drone part each, as turning it
+     * on does, as long as there are parts (or else it works on with the
+     * ones it has, trying again when there are).
+     */
+    private fun relaunchLostCopies(slot: Int, info: DroneInfo) {
+        if (info.cooldown != null)
+            return
+        val live = info.liveCopies
+        if (live.isEmpty() || live.size >= bodiesFor(info) || !live.all { it.isPowered })
+            return
+        allowDroneDeploy = info
+        setDronePowerInternal(slot, true)
     }
 
     private fun setDronePowerInternal(slot: Int, power: Boolean) {
@@ -224,7 +245,8 @@ class Drones(blueprint: SystemBlueprint) : MainSystem(blueprint) {
                     ship.dronesCount -= parts
                 }
 
-                val copy = info.type.makeInstance()
+                // (a mixed drone's copies are each their own drone, see MixedDrones)
+                val copy = info.type.copyBlueprint(index).makeInstance()
                 copy.copyIndex = index
                 info.copies[index] = copy
                 copy.init(ship)
@@ -247,7 +269,8 @@ class Drones(blueprint: SystemBlueprint) : MainSystem(blueprint) {
      * anti-personnel drone, which is one big bulwark (see AntiPersonnelDrone).
      */
     private fun bodiesFor(info: DroneInfo): Int = when {
-        info.type.type == DroneBlueprint.DroneType.BATTLE && info.type.isCombined && ship != ship.sys.player -> 1
+        info.type.type == DroneBlueprint.DroneType.BATTLE && info.type.isCombined && !info.type.isMixed &&
+                ship != ship.sys.player -> 1
         else -> info.copies.size
     }
 
@@ -286,6 +309,10 @@ class Drones(blueprint: SystemBlueprint) : MainSystem(blueprint) {
 
             val droneElem = Element("drone")
             SaveUtil.addAttr(droneElem, "type", drone.type.name)
+            // (its cooldown after being shot down, so loading doesn't skip
+            // it, and a combined drone's lost copies aren't sent out again
+            // straight away)
+            drone.cooldown?.let { SaveUtil.addAttrFloat(droneElem, "cooldown", it) }
             elem.addContent(droneElem)
         }
     }
@@ -304,7 +331,9 @@ class Drones(blueprint: SystemBlueprint) : MainSystem(blueprint) {
                 firstSlot = drones.size
                 drones.add(null)
             }
-            drones[firstSlot] = DroneInfo(blueprint, null)
+            drones[firstSlot] = DroneInfo(blueprint, null).also {
+                it.cooldown = SaveUtil.getOptionalAttrFloat(droneElem, "cooldown")
+            }
         }
     }
 

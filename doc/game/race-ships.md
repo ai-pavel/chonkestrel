@@ -138,7 +138,7 @@ And the Type C versions:
 | The Chonkswallow | Human | The Swallow (Kestrel C) | 15 x 10 | two each of weapons, shields, engines, oxygen and sensors |
 | The Chonkagon | Engi | The Tetragon | 9 x 11 | three drones systems, beam drones |
 | The Chonkerenkov | Zoltan | Cerenkov | 13 x 11 | three shields systems, two backup batteries |
-| The Chonkatidae | Federation | The Fregatidae | 15 x 12 | two Artillery Beams |
+| The Chonkatidae | Federation | The Fregatidae | 15 x 12 | a Flak Artillery and an Artillery Beam |
 | The Chonkolimax | Slug | Ariolimax | 8 x 12 | two sensors, two hacking, two mind control |
 | The Chonkeseus | Mantis | The Theseus | 12 x 14 | two teleporters (one for eight), two medbays |
 | The Chonktite | Rock | Tektite | 9 x 10 | three weapons systems |
@@ -149,7 +149,8 @@ And the Type C versions:
 A drone carrier. It has three drones systems, the Torus's own and two new
 2x2 rooms at the rear, each with three drone slots, all installed, and 40
 drone parts. It starts with a Combat Drone, a Defence Drone and a Repair
-Drone in the first, and a twin Combat Drone in the second. Its new rows
+Drone in the first, and a mixed Combat Drone and Beam Drone (see
+[drone-sizes.md](drone-sizes.md#mixed-drones)) in the second. Its new rows
 also have a second shields system and its second weapons system (an Ion
 Blast II in the first, a twin Ion Blast in the second), and the sensors and
 teleporter rooms the new rows go through are 1x6 (a pad for six). Six Engi,
@@ -170,7 +171,9 @@ the weapons and the engines.
 A boarding ship. Its rows go in on either side of its middle, so it stays
 symmetric, and the medbay, mind control, oxygen and hacking rooms they go
 through become 2x4. The Gila Monster's teleporter is moved into two new
-2x2 teleporters, each sending four crew at once, and there's a second
+2x2 teleporters, each sending four crew at once, each with its own
+buttons and cooldown (the send and return keys go through the ready ones
+in turn, see `Teleporter.forHotkey`), and there's a second
 medbay (3x2) to patch them up, as well as the first, now 2x4. Its second
 weapons system has a twin Basic Laser and a Small Bomb. Seven Mantis (two
 at the doors and the oxygen, and two more, with no consoles left for them,
@@ -208,7 +211,9 @@ Chain Burst Laser and an Ion Stunner, as the first does.
 
 Made to vanish. It has two cloaking systems, both installed: only one can
 cloak the ship at once, but while one is cooling down, the other can cloak
-it again (see `Ship.cloakingSystems`). Its second weapons system has a twin
+it again, 8 seconds after the first's cloak ended (`Cloaking.SHARED_COOLDOWN`:
+otherwise the two would keep it cloaked nearly all the time; see
+`Ship.cloakingSystems`). Its second weapons system has a twin
 Crystal Burst and a Heavy Crystal. The oxygen room and the empty room by
 the nose that the new rows go through are 1x6, and there are big empty
 rooms for its six Crystals, who have Crystal Vengeance.
@@ -281,7 +286,8 @@ cloaking and weapons rooms the new rows go through are 2x6. Six Zoltan.
 The Basilisk boards with drones as well as crew. It has its own 2x2
 teleporter and a new one, with a new medbay between them and its own medbay
 above, two drones systems (a Boarding Drone and a Defense Drone in the
-first, a twin Boarding Drone in the second, and 30 drone parts), and a
+first, a mixed Boarding Drone and Ion Intruder in the second, see
+[drone-sizes.md](drone-sizes.md#mixed-drones), and 30 drone parts), and a
 Basic Laser in each weapons system. The piloting room the new rows go
 through is 1x6. Eight Mantis (at the doors, the sensors, the oxygen and a
 drones system too, ready to board), and Mantis Pheromones.
@@ -356,7 +362,8 @@ Six humans and two Lanius (at the engines), as the Swallow has a Lanius.
 ### The Chonkagon (Engi C)
 
 The Tetragon's beam drones, three drones systems' worth: two Anti-Ship
-Beam Drones and a Defense Drone in the first, a twin Beam Drone in the second, and 40 drone
+Beam Drones and a Defense Drone in the first, a mixed two Beam Drones and a
+Combat Drone in the second (see [drone-sizes.md](drone-sizes.md#mixed-drones)), and 40 drone
 parts, with the Tetragon's defense scrambler. A Dual Shot Laser and a twin
 one. The shields and the empty room by the nose that the new rows go
 through are 2x6 and 1x6. Five Engi and a Lanius at the hacking.
@@ -370,9 +377,9 @@ its middle, where no rooms are in the way. Seven Zoltan.
 
 ### The Chonkatidae (Federation C)
 
-The Fregatidae with two Artillery Beams, as the Chonksprey has: its own,
-in its 2x2 room (2x6 now, as the new rows go through it), and a new one, in
-a 2x1 room, their guns on the nose. A Dual Shot Laser in each weapons
+The Fregatidae with two artilleries, as the Chonksprey has: its own Flak
+Artillery, in its 2x2 room (2x6 now, as the new rows go through it), and a new Artillery
+Beam, in a 2x1 room, their guns on the nose. A Dual Shot Laser in each weapons
 system and a second shields system. Five humans, two Zoltan (one in the
 artillery room) and a Mantis.
 

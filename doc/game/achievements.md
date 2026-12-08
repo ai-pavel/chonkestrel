@@ -55,7 +55,7 @@ And three for its race, each within a single game:
 | Federation A: Chonksprey | **Orbital Bombardment**: 300 hull damage with your artillery beams (`artilleryDamage`) | **Sweeping Beams**: finish off 10 enemy ships with your artillery (`artilleryKills`) | **By the Book**: win without ever having a hacking or mind control system (`winNoMindTricks`) |
 | Federation B: Chonknisos | **Humanity First**: win with only humans in your crew (`winAllHuman`) | **Terms Accepted**: accept 5 enemy ships' surrenders (`surrenders`) | **Heavy Ordnance**: destroy a boss with a hit from your artillery (`bossArtillery`) |
 | Stealth A: Chonkasio | **Ghost Ship**: 150 enemy shots miss you (`dodges`) | **Not a Scratch**: win 10 fights without losing any hull in them (`flawlessFights`) | **Thin Skin**: reach sector 8 without ever having a shields system (`noShieldsSector`) |
-| Stealth B: DA-CHONK 24 | **Phase Shift**: fire 50 volleys while cloaked (`cloakedVolleys`) | **Double Blind**: cloak again within 3 seconds of a cloak ending, 10 times (`cloakChains`) | **Shadow Strike**: destroy a boss while cloaked (`bossCloaked`) |
+| Stealth B: DA-CHONK 24 | **Phase Shift**: fire 50 volleys while cloaked (`cloakedVolleys`) | **Double Blind**: cloak again as soon as you can after a cloak ends (within 3 seconds), 10 times (`cloakChains`) | **Shadow Strike**: destroy a boss while cloaked (`bossCloaked`) |
 | Lanius: Chonkruos, Chonkrike | **Vacuum Embrace**: suffocate 50 enemy crew (`suffocated`) | **Airless Ascent**: win without ever having an oxygen system (`winNoOxygen`) | **Hostile Takeover**: beat 10 ships with your boarders aboard (`boardedWins`) |
 | Crystal: Chonkravais, Chonkelian | **Phantom Prism**: 100 enemy shots miss while cloaked (`cloakMisses`) | **Lockdown Protocol**: 25 lockdowns by your Crystal crew (`lockdowns`) | **Unseen Blade**: destroy 10 ships while cloaked (`cloakedKills`) |
 
@@ -116,7 +116,7 @@ Where each is counted:
 | `flawlessFights` | A won fight (see `fleetFight`) in which the player's hull never went below what it was at its start | close, as `fleetFight` |
 | `noShieldsSector` | Entering a sector (its number, from 1) while the player ship has never had a shields system (checked every update, and saved) | exact |
 | `cloakedVolleys` | One of the player's weapons (in a weapon slot, so not a drone's or an artillery's) firing while the cloak's up | exact |
-| `cloakChains` | One of the player's cloaks starting within 3 seconds (`AchievementTracker.CLOAK_CHAIN_TIME`, of play) of the last one ending, as with two cloaking systems | exact (not saved across a save in the middle of it) |
+| `cloakChains` | One of the player's cloaks starting within 11 seconds (`AchievementTracker.CLOAK_CHAIN_TIME`, of play) of the last one ending: 3 seconds after the other cloaking system's let cloak (`Cloaking.SHARED_COOLDOWN`, 8 seconds), as with two cloaking systems | exact (not saved across a save in the middle of it) |
 | `bossCloaked` | A boss destroyed while the player's cloaked | exact |
 | `lockdowns` | One of the player's own Crystal crew (not mind controlled) locking a room down | exact |
 | `cloakedKills` | An enemy ship destroyed while the player's cloaked | exact |

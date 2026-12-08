@@ -204,7 +204,9 @@ defence drones and combat drones.
 
 **Three phases**, each a layer of it, one after another. When a phase is
 beaten, that layer breaks away, its hybrids jump away, the player's
-boarders come home, and the Mainframe moves on to a beacon next to that
+boarders come home (its own on the player's ship are left behind, and
+fight on to the end, `InGameState.sendPlayersBoardersHome`), and the
+Mainframe moves on to a beacon next to that
 one, picked at random (one the fleet hasn't taken, with no ship or store,
 if there's one like that; `InGameState.mainframeMovesTo`), which the map
 then marks as its: the next phase is waiting there, a jump away, and

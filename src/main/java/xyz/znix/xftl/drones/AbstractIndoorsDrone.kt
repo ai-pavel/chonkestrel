@@ -125,6 +125,10 @@ abstract class AbstractIndoorsDrone(type: DroneBlueprint) : AbstractDrone(type) 
      * somewhere.
      */
     protected fun claimedBySibling(room: Room): Boolean = siblingCopies.any { other ->
+        // (only those of its own kind: a mixed drone's repair drone and
+        // anti-personnel drone don't keep each other out, see MixedDrones)
+        if (other.javaClass != javaClass)
+            return@any false
         val pawn = (other as? AbstractIndoorsDrone)?.pawn ?: return@any false
         pawn.pathingTarget?.room == room || (pawn.pathingTarget == null && pawn.room == room)
     }

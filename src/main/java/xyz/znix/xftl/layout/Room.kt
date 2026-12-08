@@ -36,6 +36,11 @@ private const val LOCKDOWN_SHARD_SPACING = 7
 private const val LOCKDOWN_SHARD_GROW_TIME = 0.5f
 private const val LOCKDOWN_SHARD_MAX_DELAY = 0.4f
 
+// How big the shards are drawn, against vanilla's frames: smaller, as
+// they're on both sides of a wall shared with another room (see
+// makeLockdownShards)
+private const val LOCKDOWN_SHARD_SCALE = 0.75f
+
 data class Room(val ship: Ship, val id: Int, val x: Int, val y: Int, val width: Int, val height: Int) {
 
     init {
@@ -399,8 +404,10 @@ data class Room(val ship: Ship, val id: Int, val x: Int, val y: Int, val width: 
 
     /**
      * A locked-down room's crystal, as vanilla's: shards of it all round
-     * its walls and over its doors, pointing in, which grow when it's
-     * locked down and shrink away as it's lifted. Drawn after the doors
+     * its walls and over its doors, which grow when it's locked down and
+     * shrink away as it's lifted. Where a wall's shared with another room,
+     * every other shard points out into that room, so the crystal's half
+     * on either side of it. Drawn after the doors
      * (see Ship), to cover them.
      */
     fun renderLockdown(g: Graphics, alpha: Float) {
@@ -426,9 +433,11 @@ data class Room(val ship: Ship, val id: Int, val x: Int, val y: Int, val width: 
             val image = ship.sys.getImg(path)
             val srcX = (frame * LOCKDOWN_SHARD_WIDTH).f
             // Its base a little into the wall, growing up from it
+            val halfWidth = LOCKDOWN_SHARD_WIDTH / 2f * LOCKDOWN_SHARD_SCALE
+            val base = 3f * LOCKDOWN_SHARD_SCALE
             image.draw(
-                -LOCKDOWN_SHARD_WIDTH / 2f, 3f - LOCKDOWN_SHARD_HEIGHT,
-                LOCKDOWN_SHARD_WIDTH / 2f, 3f,
+                -halfWidth, base - LOCKDOWN_SHARD_HEIGHT * LOCKDOWN_SHARD_SCALE,
+                halfWidth, base,
                 srcX, 0f, srcX + LOCKDOWN_SHARD_WIDTH, LOCKDOWN_SHARD_HEIGHT.f,
                 alpha, Colour.white
             )
@@ -437,18 +446,24 @@ data class Room(val ship: Ship, val id: Int, val x: Int, val y: Int, val width: 
     }
 
     // The shards along each of the room's walls (see renderLockdown), a
-    // little apart, each pointing into the room, of either kind at random
+    // little apart, of either kind at random, each pointing into the room,
+    // or every other one out into the next room where there's one through
+    // the wall (out into space looks wrong, so those all point in)
     private fun makeLockdownShards(): List<LockdownShard> {
         val rand = Random()
         val shards = ArrayList<LockdownShard>()
-        fun along(length: Int, at: (Float) -> Pair<Float, Float>, angle: Float) {
+        fun along(length: Int, at: (Float) -> Pair<Float, Float>, angle: Float, outX: Int, outY: Int) {
             val count = max(1, length / LOCKDOWN_SHARD_SPACING)
             val step = length.f / count
+            val outParity = rand.nextInt(2)
             for (i in 0 until count) {
                 val (sx, sy) = at(step * (i + 0.5f) + (rand.nextFloat() - 0.5f) * 3f)
+                val beyond = ConstPoint(sx.toInt() + outX * 2, sy.toInt() + outY * 2)
+                val out = i % 2 == outParity && ship.rooms.any { it !== this && it.containsShipSpace(beyond) }
                 val sheet = rand.nextInt(LOCKDOWN_SHARD_SHEETS.size)
                 shards += LockdownShard(
-                    sx, sy, angle, sheet, rand.nextFloat() * LOCKDOWN_SHARD_MAX_DELAY, rand.nextFloat() - 0.5f
+                    sx, sy, if (out) (angle + 180f) % 360f else angle, sheet,
+                    rand.nextFloat() * LOCKDOWN_SHARD_MAX_DELAY, rand.nextFloat() - 0.5f
                 )
             }
         }
@@ -456,10 +471,10 @@ data class Room(val ship: Ship, val id: Int, val x: Int, val y: Int, val width: 
         val top = offsetY.f
         val right = left + pixelWidth
         val bottom = top + pixelHeight
-        along(pixelWidth, { left + it to top }, 180f)
-        along(pixelWidth, { left + it to bottom }, 0f)
-        along(pixelHeight, { left to top + it }, 90f)
-        along(pixelHeight, { right to top + it }, 270f)
+        along(pixelWidth, { left + it to top }, 180f, 0, -1)
+        along(pixelWidth, { left + it to bottom }, 0f, 0, 1)
+        along(pixelHeight, { left to top + it }, 90f, -1, 0)
+        along(pixelHeight, { right to top + it }, 270f, 1, 0)
         return shards
     }
 

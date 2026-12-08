@@ -29,7 +29,9 @@
 
     <text name="xftl_options_display">Configure Display Settings</text>
     <text name="xftl_button_back">BACK</text>
-    <text name="xftl_button_reset">RESET</text>
+    <text name="xftl_button_delete">DELETE</text>
+    <text name="xftl_button_delete_all">DELETE ALL</text>
+    <text name="xftl_stats_delete_confirm">Delete this game\nfrom your statistics?</text>
     <text name="xftl_stats_reset_confirm">Are you sure?\nThis will erase all\nyour statistics.</text>
     <text name="xftl_display_title">DISPLAY SETTINGS</text>
     <text name="xftl_display_desc">The interface needs at least 1920x1080.</text>
@@ -139,6 +141,22 @@
     <text name="xftl_reward_missiles">\1 missiles</text>
     <text name="xftl_reward_drones">\1 drone parts</text>
     <text name="xftl_reward_nothing">nothing</text>
+    <!-- A mixed drone's short name: each of its drones' tokens (see MixedDrones) -->
+    <text name="xftl_drone_token_COMBAT_1">Cb1</text>
+    <text name="xftl_drone_token_COMBAT_2">Cb2</text>
+    <text name="xftl_drone_token_COMBAT_BEAM">Bm1</text>
+    <text name="xftl_drone_token_COMBAT_BEAM_2">Bm2</text>
+    <text name="xftl_drone_token_COMBAT_FIRE">Fire</text>
+    <text name="xftl_drone_token_DEFENSE_1">Df1</text>
+    <text name="xftl_drone_token_DEFENSE_2">Df2</text>
+    <text name="xftl_drone_token_ANTI_DRONE">AD</text>
+    <text name="xftl_drone_token_DRONE_SHIELD_PLAYER">Sh</text>
+    <text name="xftl_drone_token_REPAIR">Rep</text>
+    <text name="xftl_drone_token_BATTLE">AP</text>
+    <text name="xftl_drone_token_BOARDER">Brd</text>
+    <text name="xftl_drone_token_BOARDER_ION">Ion</text>
+    <text name="xftl_drone_mixed_desc">\1, launched from one slot. Each works as it would in a twin or triple of its own kind.</text>
+    <text name="xftl_mercenary_cut">The mercenary takes its share, half of it: \1.</text>
     <text name="xftl_max_piercing">Max Piercing: \1</text>
     <text name="xftl_weapon_combined">\1 in one: fires at up to \1 enemy ships at once</text>
     <text name="xftl_weapon_combined_beam">\1 in one: one long beam, through up to \1 enemy ships</text>

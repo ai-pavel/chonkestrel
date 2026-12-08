@@ -61,6 +61,7 @@ class BlueprintManager {
 
         addCombinedWeapons()
         addCombinedDrones()
+        addMixedDrones()
 
         // Remove any blueprints from lists that don't actually exist
         for (bp in blueprints.values) {
@@ -173,6 +174,23 @@ class BlueprintManager {
                 val combined = DroneSizes.combinedElement(elem, size)
                 mutableBlueprints[combined.getAttributeValue("name")] = buildDroneBlueprint(combined)
             }
+        }
+    }
+
+    /**
+     * Add the mixed drones (see [MixedDrones]): two or three drones of a
+     * group, not all the same, launched from one slot. Those of a drone
+     * that isn't loaded (the Advanced Edition's, without it) are left out.
+     */
+    private fun addMixedDrones() {
+        val mutableBlueprints = blueprints as HashMap<String, IBlueprint>
+        val loaded = droneElements.filterKeys { blueprints[it] is DroneBlueprint }
+        for (parts in MixedDrones.allMixes()) {
+            val elem = MixedDrones.mixedElement(parts, loaded) ?: continue
+            val mix = DroneBlueprint(elem)
+            // (its copies' blueprints, which it needs before finishSetup)
+            mix.copyBlueprints = parts.map { blueprints[it] as DroneBlueprint }
+            mutableBlueprints[elem.getAttributeValue("name")] = mix
         }
     }
 
@@ -367,7 +385,7 @@ open class Blueprint(elem: Element) : IBlueprint {
 
     open val title = elem.getGameTextChild("title")
     open val short = elem.getGameTextChild("short")
-    val desc = elem.getGameTextChild("desc")
+    open val desc = elem.getGameTextChild("desc")
 
     // Note the tip is always localised
     val tip = elem.getChildTextTrim("tip")?.let { GameText.localised(it) }

@@ -82,7 +82,10 @@ printed in the log (`[screenshots] Fighting ...`). They show off the double
 and triple weapons (see [weapon-sizes.md](../game/weapon-sizes.md)): the enemies'
 weapons are made double (in 4) or triple (in 5 and 6) where their weapons
 systems can power them, and the Chonkestrel has doubles and triples of every
-kind, as many as its weapons systems can power (`SITE_WEAPONS`). The fight's
+kind, half of them the Advanced Edition's (the flak, the Ion Stunner, the
+Chain Burst Laser and the Stun Bomb), as many as its weapons systems can
+power (`SITE_WEAPONS`). Its drones are `XFTL_RANDOMIZE`'s (see below), half
+of them mixed drones (see [drone-sizes.md](../game/drone-sizes.md)). The fight's
 fought for real (`VideoDirector.BattleDriver`), with everyone's weapons
 charged as it starts, so they're firing when it's taken, two and a half
 seconds in, and the enemies' crew are shown even in a nebula.
@@ -90,13 +93,18 @@ seconds in, and the enemies' crew are shown even in a nebula.
 7. `upgrades`: the upgrades screen, with the bigger reactor and the doubled
    systems.
 8. `cargo`: the equipment screen, with the weapons, drones, the bigger
-   cargo hold and the augments.
+   cargo hold and the augments. With `XFTL_RANDOMIZE`, half the weapons are
+   the Advanced Edition's doubles and triples, and every other drone (in
+   the slots and the cargo hold) is a mixed drone
+   (`Ship.randomizeDebugWeapons` and `fillDebugDrones`).
 9. `store`: a store, with twice as many items, in a hostile sector near
     the end of the game, so it sells double weapons (see
     [stores.md](../game/stores.md)): the first store found there with at least
     three double or triple weapons that are some use in a fight, and
     systems. The cargo
     hold and augments are emptied first, so everything in it can be bought.
+    It takes the first one that also sells a double or triple weapon of
+    the Advanced Edition's and a mixed drone, if there's one in ten sectors.
 
 The site's other six screenshots (10-15) aren't taken by the screenshot
 generator: they're the last six fights of the trailer (see

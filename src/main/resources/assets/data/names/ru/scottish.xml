@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Russian (Cyrillic) version of the scottish crew names, used when the game's
+    language is Russian. Name i here is the Russian form of name i in
+    ../scottish.xml. See doc/game/names.md.
+-->
+<FTL>
+    <nameList race="human" sex="male">
+        <name>Аласдер</name>
+        <name>Ангус</name>
+        <name>Арчи</name>
+        <name>Арран</name>
+        <name>Блэр</name>
+        <name>Броди</name>
+        <name>Брюс</name>
+        <name>Каллум</name>
+        <name>Камерон</name>
+        <name>Крейг</name>
+        <name>Дугал</name>
+        <name>Дуглас</name>
+        <name>Дункан</name>
+        <name>Юэн</name>
+        <name>Юан</name>
+        <name>Фергус</name>
+        <name>Финлей</name>
+        <name>Фрейзер</name>
+        <name>Гэвин</name>
+        <name>Гордон</name>
+        <name>Грэм</name>
+        <name>Грант</name>
+        <name>Грегор</name>
+        <name>Хеймиш</name>
+        <name>Гектор</name>
+        <name>Иэн</name>
+        <name>Иннес</name>
+        <name>Джок</name>
+        <name>Кир</name>
+        <name>Кеннет</name>
+        <name>Лахлан</name>
+        <name>Леннокс</name>
+        <name>Льюис</name>
+        <name>Малкольм</name>
+        <name>Мердо</name>
+        <name>Нил</name>
+        <name>Норри</name>
+        <name>Росс</name>
+        <name>Руари</name>
+        <name>Сэнди</name>
+        <name>Шемас</name>
+        <name>Шолто</name>
+        <name>Струан</name>
+        <name>Тавиш</name>
+        <name>Торквил</name>
+        <name>Уоллес</name>
+        <name>Каллан</name>
+        <name>Альпин</name>
+        <name>Энгус</name>
+        <name>Доналл</name>
+        <name>Эхан</name>
+        <name>Сомерлед</name>
+        <name>Юистан</name>
+        <name>Колл</name>
+        <name>Кензи</name>
+        <name>Ангус Грант</name>
+        <name>Арран Уоллес</name>
+        <name>Блэр Драммонд</name>
+        <name>Брюс Патерсон</name>
+        <name>Каллум Гордон</name>
+        <name>Крейг Морисон</name>
+        <name>Дугал Фрейзер</name>
+        <name>Дункан Линдси</name>
+        <name>Юэн Данбар</name>
+        <name>Юан Стюарт</name>
+        <name>Фергус Рид</name>
+        <name>Фрейзер Маккей</name>
+        <name>Гэвин Огилви</name>
+        <name>Гордон Маклауд</name>
+        <name>Грант Дуглас</name>
+        <name>Грегор Грэм</name>
+        <name>Гектор Росс</name>
+        <name>Иэн Манро</name>
+        <name>Иннес Камерон</name>
+        <name>Джок Макгрегор</name>
+        <name>Кир Мюррей</name>
+        <name>Кеннет Скотт</name>
+        <name>Лахлан Керр</name>
+        <name>Малкольм Грант</name>
+        <name>Мердо Синклер</name>
+        <name>Нил Уоллес</name>
+        <name>Росс Робертсон</name>
+        <name>Сэнди Гордон</name>
+        <name>Струан Фрейзер</name>
+        <name>Уоллес Данбар</name>
+        <name>Каллан Стюарт</name>
+        <name>Альпин Рид</name>
+        <name>Эхан Огилви</name>
+        <name>Колл Дуглас</name>
+        <name>Кензи Грэм</name>
+        <name>Ангус Росс</name>
+        <name>Арчи Манро</name>
+        <name>Арран Камерон</name>
+        <name>Броди Мюррей</name>
+        <name>Брюс Скотт</name>
+        <name>Каллум Керр</name>
+        <name>Дугал Грант</name>
+        <name>Дункан Уоллес</name>
+        <name>Юэн Драммонд</name>
+        <name>Юан Робертсон</name>
+    </nameList>
+    <nameList race="human" sex="female">
+        <name>Эйлин</name>
+        <name>Эйлса</name>
+        <name>Эйнсли</name>
+        <name>Элисон</name>
+        <name>Аннабел</name>
+        <name>Эйлис</name>
+        <name>Бехаг</name>
+        <name>Бонни</name>
+        <name>Катриона</name>
+        <name>Элспет</name>
+        <name>Эйли</name>
+        <name>Фенелла</name>
+        <name>Фиона</name>
+        <name>Флора</name>
+        <name>Джиллиан</name>
+        <name>Грир</name>
+        <name>Хизер</name>
+        <name>Айона</name>
+        <name>Айла</name>
+        <name>Изобел</name>
+        <name>Джин</name>
+        <name>Джесси</name>
+        <name>Кирсти</name>
+        <name>Лорна</name>
+        <name>Лесли</name>
+        <name>Мари</name>
+        <name>Марсали</name>
+        <name>Мораг</name>
+        <name>Мойра</name>
+        <name>Вари</name>
+        <name>Мюриэл</name>
+        <name>Никола</name>
+        <name>Ойрих</name>
+        <name>Пейги</name>
+        <name>Рона</name>
+        <name>Ровена</name>
+        <name>Шонаг</name>
+        <name>Шона</name>
+        <name>Шина</name>
+        <name>Скай</name>
+        <name>Вильма</name>
+        <name>Ишбел</name>
+        <name>Кенна</name>
+        <name>Эффи</name>
+        <name>Айли</name>
+        <name>Эйлса Скотт</name>
+        <name>Эйлис Маккей</name>
+        <name>Фиона Мюррей</name>
+        <name>Флора Манро</name>
+        <name>Джиллиан Грэм</name>
+        <name>Грир Маклауд</name>
+        <name>Айона Данбар</name>
+        <name>Айла Фрейзер</name>
+        <name>Изобел Гордон</name>
+        <name>Джин Драммонд</name>
+        <name>Джесси Грант</name>
+        <name>Кирсти Керр</name>
+        <name>Лесли Росс</name>
+        <name>Мари Дуглас</name>
+        <name>Марсали Огилви</name>
+        <name>Мораг Рид</name>
+        <name>Мойра Линдси</name>
+        <name>Никола Уоллес</name>
+        <name>Пейги Скотт</name>
+        <name>Рона Камерон</name>
+        <name>Шона Маккей</name>
+        <name>Шина Стюарт</name>
+        <name>Скай Маккензи</name>
+        <name>Кенна Синклер</name>
+        <name>Эффи Гамильтон</name>
+        <name>Айли Мюррей</name>
+        <name>Эйлин Манро</name>
+        <name>Эйлса Грэм</name>
+        <name>Аннабел Данбар</name>
+        <name>Эйлис Фрейзер</name>
+        <name>Бехаг Гордон</name>
+        <name>Катриона Грант</name>
+        <name>Элспет Керр</name>
+        <name>Фенелла Росс</name>
+        <name>Фиона Дуглас</name>
+        <name>Флора Огилви</name>
+        <name>Джиллиан Рид</name>
+        <name>Грир Линдси</name>
+        <name>Айона Патерсон</name>
+        <name>Айла Уоллес</name>
+        <name>Джин Скотт</name>
+        <name>Джесси Камерон</name>
+        <name>Лорна Фергюсон</name>
+        <name>Лесли Маккей</name>
+        <name>Мари Стюарт</name>
+        <name>Никола Мюррей</name>
+        <name>Ойрих Манро</name>
+        <name>Пейги Грэм</name>
+        <name>Рона Маклауд</name>
+        <name>Шонаг Данбар</name>
+        <name>Шона Фрейзер</name>
+        <name>Шина Гордон</name>
+        <name>Скай Драммонд</name>
+        <name>Вильма Грант</name>
+        <name>Ишбел Керр</name>
+    </nameList>
+</FTL>

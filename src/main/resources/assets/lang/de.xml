@@ -37,7 +37,9 @@
     <text name="xftl_hangar_chonky">CHONKY</text>
     <text name="xftl_options_display">Anzeige einstellen</text>
     <text name="xftl_button_back">ZURÜCK</text>
-    <text name="xftl_button_reset">LÖSCHEN</text>
+    <text name="xftl_button_delete">LÖSCHEN</text>
+    <text name="xftl_button_delete_all">ALLE LÖSCHEN</text>
+    <text name="xftl_stats_delete_confirm">Dieses Spiel aus\nder Statistik löschen?</text>
     <text name="xftl_stats_reset_confirm">Bist du sicher?\nDeine ganze Statistik\nwird gelöscht.</text>
     <text name="xftl_display_title">ANZEIGE</text>
     <text name="xftl_display_desc">Die Oberfläche braucht mindestens 1920x1080.</text>
@@ -132,6 +134,22 @@
     <text name="xftl_reward_missiles">\1 Raketen</text>
     <text name="xftl_reward_drones">\1 Drohnenteile</text>
     <text name="xftl_reward_nothing">nichts</text>
+    <!-- A mixed drone's short name: each of its drones' tokens (see MixedDrones) -->
+    <text name="xftl_drone_token_COMBAT_1">Kf1</text>
+    <text name="xftl_drone_token_COMBAT_2">Kf2</text>
+    <text name="xftl_drone_token_COMBAT_BEAM">St1</text>
+    <text name="xftl_drone_token_COMBAT_BEAM_2">St2</text>
+    <text name="xftl_drone_token_COMBAT_FIRE">Feuer</text>
+    <text name="xftl_drone_token_DEFENSE_1">Ab1</text>
+    <text name="xftl_drone_token_DEFENSE_2">Ab2</text>
+    <text name="xftl_drone_token_ANTI_DRONE">AKD</text>
+    <text name="xftl_drone_token_DRONE_SHIELD_PLAYER">Schild</text>
+    <text name="xftl_drone_token_REPAIR">Rep</text>
+    <text name="xftl_drone_token_BATTLE">AP</text>
+    <text name="xftl_drone_token_BOARDER">Ent</text>
+    <text name="xftl_drone_token_BOARDER_ION">Int</text>
+    <text name="xftl_drone_mixed_desc">\1 in einem Steckplatz, zusammen gestartet. Jede arbeitet wie in einer Zwillings- oder Drillingsdrohne ihrer Art.</text>
+    <text name="xftl_mercenary_cut">Der Söldner nimmt seinen Anteil, die Hälfte: \1.</text>
     <text name="xftl_max_piercing">Max. Durchdringung: \1</text>
     <text name="xftl_weapon_combined">\1 in einer: feuert auf bis zu \1 Feindschiffe zugleich</text>
     <text name="xftl_weapon_combined_beam">\1 in einer: ein langer Strahl durch bis zu \1 Feindschiffe</text>
@@ -206,4 +224,8 @@
     <text name="xftl_map_boss_loc">Der Boss des Sektors hält den Ausgang: Du kannst den Sektor erst verlassen, wenn er besiegt ist.</text>
     <text name="xftl_zoltan_shield_boarded">Deine Entertrupps haben zwei Schiffe mit Zoltan-Schilden erobert. Deine Techniker bauen den besseren der beiden Schildgeneratoren aus und verkabeln ihn mit deinem eigenen Schiff.</text>
     <text name="xftl_exit_hold_broken">Ohne das Kommandoschiff bricht die Blockade zusammen, und die Rebellenflotte hinter dir drängt nach vorn, um die Lücke zu schließen. Ihre Schiffe stehen schon an den anderen Ausgängen der Linie. Es bleibt nur ein Weg: weiter, aus dem Sektor hinaus.</text>
+
+    <!-- The hangar's show / hide rooms button: vanilla's own were too wide
+         for it (152, see ship_list_abc.xml) -->
+    <text name="ship_showrooms_button">RÄUME AUF</text>
 </FTL>

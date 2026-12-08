@@ -174,6 +174,27 @@ data class ButtonImageSet(val normal: Image, val off: Image, val hover: Image, v
 }
 
 object Buttons {
+    /** The width of a bordered button's outline, and of the gap inside it (see [drawButtonShape]). */
+    const val BORDER = 2
+
+    /**
+     * A button's rounded shape, in [colour]: [bordered], with a light
+     * outline around it and a dark gap inside that, as the back buttons
+     * have, to stand out from the others.
+     */
+    fun drawButtonShape(g: Graphics, x: Int, y: Int, width: Int, height: Int, colour: Colour, bordered: Boolean) {
+        var inset = 0
+        if (bordered) {
+            g.colour = colour
+            drawRounded(g, x, y, width, height, 4)
+            g.colour = Constants.JUMP_DISABLED_TEXT
+            drawRounded(g, x + BORDER, y + BORDER, width - 2 * BORDER, height - 2 * BORDER, 3)
+            inset = 2 * BORDER
+        }
+        g.colour = colour
+        drawRounded(g, x + inset, y + inset, width - 2 * inset, height - 2 * inset, 4 - inset / 2)
+    }
+
     fun drawRounded(g: Graphics, x: Int, y: Int, width: Int, height: Int, radius: Int) {
         // Note: this loop's range is inclusive, and will run for both 0 and radius.
         for (i in 0..radius) {
@@ -342,14 +363,21 @@ object Buttons {
         private val radius: Int, private val font: SILFontLoader, private val yOffset: Int,
         private val cb: () -> Unit
     ) : Button(game, pos, size) {
+        /** Whether it has a light outline, as a back button does (see [drawButtonShape]). */
+        var bordered: Boolean = false
 
         override fun draw(g: Graphics) {
-            g.colour = when {
+            val colour = when {
                 disabled -> Constants.JUMP_DISABLED
                 hovered -> Constants.UI_BUTTON_HOVER
                 else -> Constants.SECTOR_CUTOUT_TEXT
             }
-            drawRounded(g, pos.x, pos.y, size.x, size.y, radius)
+            if (bordered) {
+                drawButtonShape(g, pos.x, pos.y, size.x, size.y, colour, true)
+            } else {
+                g.colour = colour
+                drawRounded(g, pos.x, pos.y, size.x, size.y, radius)
+            }
 
             val (labelFont, raise) = fittedFont
             val x = (size.x - labelFont.getWidth(label)) / 2f
@@ -530,8 +558,8 @@ object Buttons {
                 }
 
                 is DroneBlueprint -> {
-                    // Draw the drone name
-                    val name = blueprint.translateShort(game)
+                    // Draw the drone name (cut down to fit, see ShortNames)
+                    val name = ShortNames.fit(blueprint.translateShort(game), weaponNameFont, 96, 1)
                     val nameWindowWidth = 96
                     val nameX = (nameWindowWidth - weaponNameFont.getWidth(name)) / 2
 

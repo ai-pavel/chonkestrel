@@ -128,8 +128,20 @@ class BossesTest {
         assertTrue(blockade.bossHoldsExit)
         assertTrue(blockade.hasFleet)
         assertEquals(3, blockade.exitCount)
-        assertEquals(1.15f, blockade.fleetSpeed)
+        assertEquals(1.75f, blockade.fleetSpeed)
         assertEquals(1f, map.sectorType("CIVILIAN_SECTOR")!!.fleetSpeed)
+        // The fleet that takes up the chase once a hunter's beaten is
+        // slower, and the hybrid sectors' faster
+        for (hunter in listOf("XFTL_MAW", "XFTL_GULLET", "XFTL_BELLY"))
+            assertEquals(hunter, 0.75f, map.sectorType(hunter)!!.fleetSpeed, 0f)
+        assertEquals(1.25f, map.sectorType("XFTL_HYBRID_MANTIS_ROCK")!!.fleetSpeed)
+        // and faster still where it's the Rebels' own space; the strange
+        // nebulas' hazards slow it as they are
+        assertEquals(1.5f, map.sectorType("XFTL_HYBRID_REBEL_MANTIS")!!.fleetSpeed)
+        assertEquals(1.15f, map.sectorType("REBEL_SECTOR")!!.fleetSpeed)
+        assertEquals(1.25f, map.sectorType("REBEL_SECTOR_MINIBOSS")!!.fleetSpeed)
+        for (nebula in listOf("XFTL_RADIATION_FIELDS", "XFTL_MIRAGE_EXPANSE", "XFTL_DARK_REACH"))
+            assertEquals(nebula, 1f, map.sectorType(nebula)!!.fleetSpeed, 0f)
     }
 
     @Test

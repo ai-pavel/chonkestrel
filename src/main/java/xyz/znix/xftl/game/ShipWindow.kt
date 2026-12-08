@@ -410,17 +410,7 @@ class ShipWindow(val game: InGameState, val ship: Ship, initialTab: Tab, private
                         }
                         numberFont.drawString(pos.x + 235f, pos.y + 105f + reactorExtra, priceStr, fontColour)
 
-                        // Draw the 'n power bars' text - this is annoyingly mixed between two fonts
-                        // TODO mix them properly to work in languages where the power number doesn't
-                        //  come first - is this something FTL does?
-                        val text = game.translator["upgrade_reactor_power"].replaceArg("")
-                        reactorFont.drawStringLeftAligned(pos.x + 179f, pos.y + 105f + reactorExtra, text, fontColour)
-                        numberFont.drawStringLeftAligned(
-                            pos.x + 47f,
-                            pos.y + 105f + reactorExtra,
-                            ship.purchasedReactorPower.toString(),
-                            fontColour
-                        )
+                        drawPowerBarsLabel(pos, pos.y + 105f + reactorExtra, fontColour)
                     }
 
                     override fun click(button: Int) {
@@ -677,9 +667,11 @@ class ShipWindow(val game: InGameState, val ship: Ship, initialTab: Tab, private
                     crewNameFont.drawString(pos.x + 2f + nameX, pos.y + 61f, name, nameColour)
                 }
 
-                // Draw the crewmember portrait
-                // TODO align properly
-                val portrait = crew.icon.currentFrame
+                // Draw the crewmember portrait, centred by its own size
+                // (not the current frame of their animation: one waiting to
+                // be cloned is dying, a frame of another size, and was drawn
+                // off in a corner)
+                val portrait = crew.portraitImage
                 crew.drawPortrait(
                     pos.x + 2 + (96 - portrait.width * 2) / 2,
                     pos.y + 2 + (45 - portrait.height * 2) / 2,
@@ -904,6 +896,36 @@ class ShipWindow(val game: InGameState, val ship: Ship, initialTab: Tab, private
     }
 
     /**
+     * The reactor button's "n power bars": the number in its own font, in
+     * the text where the translation puts it (first in English, "\\1 POWER
+     * BARS", but not in Russian, "МОЩНОСТЬ: \\1 ЕД."), all on one line. It
+     * ends where vanilla's does (REACTOR_LABEL_RIGHT), unless that'd take it
+     * past the button's left edge, when it moves right, up to the price; and
+     * if it's too wide even then, its text's in a smaller font.
+     */
+    private fun drawPowerBarsLabel(pos: IPoint, y: Float, colour: Colour) {
+        val parts = game.translator["upgrade_reactor_power"].split("\\1", limit = 2)
+        val before = parts[0]
+        val after = parts.getOrElse(1) { "" }
+        val number = ship.purchasedReactorPower.toString()
+
+        val font = reactorFonts.firstOrNull {
+            it.getWidth(before) + numberFont.getWidth(number) + it.getWidth(after) <= REACTOR_LABEL_MAX_RIGHT - REACTOR_LABEL_LEFT
+        } ?: reactorFonts.last()
+        val width = font.getWidth(before) + numberFont.getWidth(number) + font.getWidth(after)
+
+        var x = pos.x + maxOf(REACTOR_LABEL_LEFT, REACTOR_LABEL_RIGHT - width).f
+        font.drawString(x, y, before, colour)
+        x += font.getWidth(before)
+        numberFont.drawString(x, y, number, colour)
+        x += numberFont.getWidth(number)
+        font.drawString(x, y, after, colour)
+    }
+
+    // The power bars label's text's fonts, biggest first (see drawPowerBarsLabel)
+    private val reactorFonts = listOf(reactorFont, game.getFont("HL1", 1f))
+
+    /**
      * How much taller the reactor's button is drawn: down to the bottom of
      * the subsystems beside it, if they're taller than its tiers need.
      */
@@ -1059,6 +1081,13 @@ class ShipWindow(val game: InGameState, val ship: Ship, initialTab: Tab, private
         private const val VANILLA_COLUMN_PITCH = 44f
         private const val REACTOR_TIER_HEIGHT = VANILLA_REACTOR_ROWS * REACTOR_BAR_PITCH
         private const val REACTOR_IMAGE_SPLIT_Y = 40
+
+        // Where the reactor button's power bars label goes (see
+        // drawPowerBarsLabel): where vanilla's ends, the furthest left it can
+        // start, and the furthest right it can end, short of the price
+        private const val REACTOR_LABEL_RIGHT = 179
+        private const val REACTOR_LABEL_LEFT = 14
+        private const val REACTOR_LABEL_MAX_RIGHT = 225
         private const val REACTOR_IMAGE_CHUNK_HEIGHT = 5
 
         // Where to split the upgrades tab background to fit extra rows of

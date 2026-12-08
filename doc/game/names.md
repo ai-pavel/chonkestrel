@@ -58,8 +58,17 @@ names entirely.
 | `startrek` | Star Trek characters, from every series                     | Kirk, La Forge / Uhura, T'Pol              |
 | `masseffect` | Mass Effect characters, from the games, books and comics  | Garrus, Kai Leng / Liara, Shala'Raan       |
 
-The Russian, Arabic, Chinese, Japanese and Korean names are in the Latin
-alphabet, as the game's fonts don't have those alphabets, the Turkish names
+In Russian, every preset has a version of its own in Cyrillic
+(`assets/data/names/ru/<preset>.xml`, as many names, in the same order):
+names as they're usually written in Russian, the Chinese ones in the
+Palladius system, the Korean in Kontsevich's and the Japanese in
+Polivanov's, and the characters' names as the films', series' and games'
+Russian localisations have them. `CrewNameManager.loadPreset` picks a
+preset's version in the game's language, or else the Latin one, which
+the other languages use.
+
+In the Latin versions, the Russian, Arabic, Chinese, Japanese and Korean
+names are romanised, as the game's fonts don't have most of those alphabets, the Turkish names
 are without the Turkish letters (c for ç, s for ş and so on), and the Irish names don't
 have accents (fadas) in case the fonts don't have them either. There aren't
 100 common Irish and Scottish first names of each sex, so those presets make
@@ -77,14 +86,17 @@ The game picks a list first and then a name from it, so names in shorter
 lists come up more often: for example, half of all women get one of the three
 names in the second female list (Beth, Debbie and Kara).
 
-The Chonkestrel mod adds 169 more names (140 male and 29 female, as many as
-the game has) to the first English lists, in `names.xml.append`, as it has
-room for eighteen crew.
+The game uses the lists in its language (`CrewNameManager`): the Russian
+ones in Cyrillic, and the others' Latin ones. The Chonkestrel mod adds 169
+more names (140 male and 29 female, as many as the game has) to the first
+English lists, in `names.xml.append`, as it has room for eighteen crew, and
+the same names to each other language's lists: in Cyrillic to the Russian
+ones, and as they are to the German, French, Italian and Spanish ones.
 
 ## Adding a preset
 
 Presets are in `src/main/resources/assets/data/names`, one file each, in the
 same format as `names.xml`: a `nameList` element for each sex, with a `name`
-element for each name. To add one, add a file there and add its name to
-`CrewNameManager.PRESETS`, and its button's label (`xftl_names_<preset>`) to
-`assets/lang/en.xml`. `CrewNamePresetTest` checks every preset.
+element for each name. To add one, add a file there (and its Russian
+version in `ru/`) and add its name to `CrewNameManager.PRESETS`, and its
+button's label (`xftl_names_<preset>`) to `assets/lang/en.xml`. `CrewNamePresetTest` checks every preset.

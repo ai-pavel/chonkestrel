@@ -116,6 +116,14 @@ class FleetRewards(private val game: InGameState) {
         }
         lines.clear()
 
+        // A hired mercenary still fighting takes half the resources (not
+        // the items), as its share
+        if (game.isMercenaryFighting) {
+            val cut = mercenaryCut(total)
+            if (cut.scrap + cut.fuel + cut.missiles + cut.droneParts > 0)
+                text.append("\n\n").append(game.translator["xftl_mercenary_cut"].replaceArg(describe(cut)))
+        }
+
         val event = DialogueWindow.SyntheticEvent(text.toString())
         event.resources += total
         game.shipUI.showSyntheticDialogue(event)
@@ -167,10 +175,32 @@ class FleetRewards(private val game: InGameState) {
         }
     }
 
-    private companion object {
+    companion object {
+        /** The share of a fight's resources a hired mercenary takes (see [show]). */
+        const val MERCENARY_SHARE = 0.5f
+
+        /**
+         * Take a hired mercenary's cut out of [total]: its share of each
+         * resource the player gains (rounded down, so an odd one's the
+         * player's), but none of the items. Returns what it took.
+         */
+        fun mercenaryCut(total: ResourceSet): ResourceSet {
+            fun take(amount: Int): Int = if (amount > 0) (amount * MERCENARY_SHARE).toInt() else 0
+            val cut = ResourceSet()
+            cut.scrap = take(total.scrap)
+            cut.fuel = take(total.fuel)
+            cut.missiles = take(total.missiles)
+            cut.droneParts = take(total.droneParts)
+            total.scrap -= cut.scrap
+            total.fuel -= cut.fuel
+            total.missiles -= cut.missiles
+            total.droneParts -= cut.droneParts
+            return cut
+        }
+
         // An event that just gives resources or items, with nothing else to
         // show or do
-        fun isPlainReward(event: Event): Boolean = event.choices.isEmpty() &&
+        private fun isPlainReward(event: Event): Boolean = event.choices.isEmpty() &&
                 event.addedCrew.isEmpty() && event.removedCrew.isEmpty() &&
                 event.hullDamage.isEmpty() && event.systemUpgrades.isEmpty() &&
                 event.modifyPursuit == 0 && event.unlockShip == null &&
@@ -180,7 +210,7 @@ class FleetRewards(private val game: InGameState) {
                 !event.isLastStandRepair && event.fleetBackground == null &&
                 event.counterChanges.isEmpty()
 
-        fun isPlainResources(resources: ResourceSet): Boolean = resources.crew.isEmpty() &&
+        private fun isPlainResources(resources: ResourceSet): Boolean = resources.crew.isEmpty() &&
                 resources.lostCrew.isEmpty() && resources.intruders.isEmpty() &&
                 resources.damage.isEmpty() && resources.upgrades.isEmpty() && resources.modifyPursuit == 0
     }

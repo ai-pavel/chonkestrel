@@ -2,6 +2,7 @@ package xyz.znix.xftl.game
 
 import org.jdom2.Element
 import xyz.znix.xftl.Blueprint
+import xyz.znix.xftl.BuyableArtillery
 import xyz.znix.xftl.Ship
 import xyz.znix.xftl.augments.AugZoltanShield
 import xyz.znix.xftl.augments.AugmentBlueprint
@@ -15,6 +16,7 @@ import xyz.znix.xftl.sector.SectorType
 import xyz.znix.xftl.systems.*
 import xyz.znix.xftl.weapons.AbstractWeaponBlueprint
 import xyz.znix.xftl.weapons.DroneBlueprint
+import xyz.znix.xftl.weapons.MixedDrones
 import java.util.*
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -39,6 +41,13 @@ class StoreData {
      * been given.
      */
     var freeDrone: DroneBlueprint? = null
+
+    /**
+     * Which artillery weapon the artillery system this store offers fires
+     * (see BuyableArtillery): the Artillery Beam or the Flak Artillery, at
+     * random. Null when it doesn't offer one.
+     */
+    var artilleryWeapon: AbstractWeaponBlueprint? = null
 
     /**
      * If this store has a weapons section, this contains the weapons, or null if they're sold out.
@@ -150,6 +159,7 @@ class StoreData {
                 sector?.storeDoubleChance ?: profile.doubleChance(progress),
                 sector?.storeTripleChance ?: profile.tripleChance, profile.rareBias
             )
+            addMixedDrones(game, rand, profile, progress, sector)
         }
         // (not those the player can't buy: one they have that doesn't stack,
         // or a Zoltan Shield once they have as many as stack)
@@ -166,6 +176,26 @@ class StoreData {
         if (sections.contains(Section.CREW)) {
             crew += game.lootPool.getManyRandom(CrewBlueprint::class.java, rand, itemsPerSection, rareBias = profile.rareBias)
                 .map { LivingCrewInfo.generateRandom(it, game).also { info -> trainCrew(info, profile, progress, rand) } }
+        }
+    }
+
+    /**
+     * Now and then, a drone is a mixed one in place of the one it'd be (see
+     * MixedDrones): none in the civilian sectors, nor in the first quarter
+     * of the game, and more and more after that, twice as often in the
+     * hybrid sectors; with a second-tier copy in act 2, and two or three in
+     * the most dangerous sectors (the Gullet and the Belly).
+     */
+    private fun addMixedDrones(game: InGameState, rand: Random, profile: StoreProfile, progress: Float, sector: SectorType?) {
+        if (profile == StoreProfile.CIVILIAN)
+            return
+        val chance = MixedDrones.storeChance(progress, sector?.hybridRaces != null)
+        val deadly = sector?.hazards?.let { it >= SectorType.HazardLevel.CATASTROPHIC } == true
+        val secondTier = MixedDrones.foundSecondTier(progress, deadly)
+        for (i in drones.indices) {
+            if (drones[i] == null || rand.nextFloat() >= chance)
+                continue
+            MixedDrones.random(game.blueprintManager, rand, secondTier)?.let { drones[i] = it }
         }
     }
 
@@ -284,6 +314,12 @@ class StoreData {
         // BuyableArtillery) is rare: it's only offered some of the time
         if (rand.nextFloat() >= ARTILLERY_CHANCE)
             possibleSystems.removeIf { it.info == Artillery.INFO }
+        // and it's either of the Federation's (see BuyableArtillery)
+        if (possibleSystems.any { it.info == Artillery.INFO }) {
+            artilleryWeapon = BuyableArtillery.WEAPONS
+                .mapNotNull { game.blueprintManager.getOrNull(it) as? AbstractWeaponBlueprint }
+                .randomOrNull(rand)
+        }
 
         // The forced systems first (as in vanilla, they're always offered),
         // then the others at random, three at most in all (or however many
@@ -341,6 +377,7 @@ class StoreData {
         saveBlueprints(elem, "system", systems)
         saveBlueprints(elem, "augment", augments)
         freeDrone?.let { SaveUtil.addTag(elem, "freeDrone", it.name) }
+        artilleryWeapon?.let { SaveUtil.addTag(elem, "artilleryWeapon", it.name) }
 
         for ((i, crew) in crew.withIndex()) {
             if (crew == null)
@@ -369,6 +406,8 @@ class StoreData {
         loadBlueprints(game, elem, "system", systems, SystemBlueprint::class.java)
         loadBlueprints(game, elem, "augment", augments, AugmentBlueprint::class.java)
         freeDrone = elem.getChild("freeDrone")?.let { game.blueprintManager[SaveUtil.getAttr(it, "v")] as? DroneBlueprint }
+        artilleryWeapon = elem.getChild("artilleryWeapon")
+            ?.let { game.blueprintManager.getOrNull(SaveUtil.getAttr(it, "v")) as? AbstractWeaponBlueprint }
 
         for (crewElem in elem.getChildren("crew")) {
             val idx = SaveUtil.getAttrInt(crewElem, "idx")
@@ -418,7 +457,7 @@ class StoreData {
 
     companion object {
         /**
-         * The chance of a store's systems offering the Artillery Beam, when
+         * The chance of a store's systems offering an artillery, when
          * the ship could buy it (see generateSystems).
          */
         const val ARTILLERY_CHANCE = 0.3f

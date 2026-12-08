@@ -212,13 +212,11 @@ FREE COLONIES (XFTL_FEDERATION_REMNANT)
 	<text id="text_XFTL_REMNANT_START_2"/>
 	<text id="text_XFTL_REMNANT_START_3"/>
 </textList>
-<!-- The sector's quest is offered as the player arrives, so it's always met -->
+
 <event name="XFTL_REMNANT_START">
 	<text load="XFTL_REMNANT_START"/>
-	<choice>
-		<text id="event_XFTL_REMNANT_START_c1_choice"/>
-		<event load="XFTL_REMNANT_COURIER"/>
-	</choice>
+	<!-- The sector's quest waits at one of its beacons, not behind the start -->
+	<quest event="XFTL_REMNANT_COURIER" xftlAhead="true" xftlHidden="true"/>
 </event>
 
 <event name="XFTL_REMNANT_DRYDOCK">
@@ -347,11 +345,8 @@ THE ANVIL YARDS
 <event name="XFTL_ANVIL_START">
 	<text id="event_XFTL_ANVIL_START_text"/>
 	<img back="BACKGROUND" planet="NONE"/>
-	<!-- The sector's quest is offered as the player arrives, so it's always met -->
-	<choice>
-		<text id="event_XFTL_ANVIL_START_c1_choice"/>
-		<event load="XFTL_ANVIL_PROTOTYPE"/>
-	</choice>
+	<!-- The sector's quest waits at one of its beacons, not behind the start -->
+	<quest event="XFTL_ANVIL_PROTOTYPE" xftlAhead="true" xftlHidden="true"/>
 </event>
 
 <event name="XFTL_ANVIL_YARD">
@@ -1924,7 +1919,7 @@ has its quest once, at the beacon given to it in sector_data.xml.append.
 <!-- The Maw: a sector where every beacon has one or two hazards at once (see sector_data.xml.append) -->
 <event name="XFTL_MAW_START">
 	<text id="event_XFTL_MAW_START_text"/>
-	<quest event="XFTL_MAW_SONG_EXILE" xftlAhead="true"/>
+	<quest event="XFTL_MAW_SONG_EXILE" xftlAhead="true" xftlHidden="true"/>
 </event>
 
 <!--
@@ -2094,7 +2089,7 @@ has its quest once, at the beacon given to it in sector_data.xml.append.
 <!-- The Gullet: an act 2 sector where most beacons have three hazards at once (see sector_data.xml.append) -->
 <event name="XFTL_GULLET_START">
 	<text id="event_XFTL_GULLET_START_text"/>
-	<quest event="XFTL_GULLET_FORK_TECH" xftlAhead="true"/>
+	<quest event="XFTL_GULLET_FORK_TECH" xftlAhead="true" xftlHidden="true"/>
 </event>
 
 <!--
@@ -2368,7 +2363,7 @@ has its quest once, at the beacon given to it in sector_data.xml.append.
 <!-- The Belly: an act 2 sector where most beacons have all four hazards at once (see sector_data.xml.append) -->
 <event name="XFTL_BELLY_START">
 	<text id="event_XFTL_BELLY_START_text"/>
-	<quest event="XFTL_BELLY_REST_KEEPER" xftlAhead="true"/>
+	<quest event="XFTL_BELLY_REST_KEEPER" xftlAhead="true" xftlHidden="true"/>
 </event>
 
 <!--
@@ -3100,11 +3095,8 @@ place in act 2.
 <event name="XFTL_QUIET_START">
 	<text id="event_XFTL_QUIET_START_text"/>
 	<img back="BACKGROUND" planet="NONE"/>
-	<!-- The sector's quest is offered as the player arrives, so it's always met -->
-	<choice>
-		<text id="event_XFTL_QUIET_START_c1_choice"/>
-		<event load="XFTL_QUIET_HERMIT"/>
-	</choice>
+	<!-- The sector's quest waits at one of its beacons, not behind the start -->
+	<quest event="XFTL_QUIET_HERMIT" xftlAhead="true" xftlHidden="true"/>
 </event>
 
 <textList name="XFTL_QUIET_EMPTY">
@@ -10418,7 +10410,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_REBEL_MANTIS">
 	<text id="event_XFTL_HYBRIDSEC_START_REBEL_MANTIS_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_REBEL_MANTIS_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_REBEL" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_REBEL" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_REBEL_MANTIS_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_REBEL_MANTIS_DONE_text"/>
@@ -10426,7 +10418,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_REBEL_ROCK">
 	<text id="event_XFTL_HYBRIDSEC_START_REBEL_ROCK_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_REBEL_ROCK_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_ROCK" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_ROCK" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_REBEL_ROCK_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_REBEL_ROCK_DONE_text"/>
@@ -10434,7 +10426,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_REBEL_SLUG">
 	<text id="event_XFTL_HYBRIDSEC_START_REBEL_SLUG_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_REBEL_SLUG_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_REBEL" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_REBEL" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_REBEL_SLUG_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_REBEL_SLUG_DONE_text"/>
@@ -10442,7 +10434,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_REBEL_LANIUS">
 	<text id="event_XFTL_HYBRIDSEC_START_REBEL_LANIUS_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_REBEL_LANIUS_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_LANIUS" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_LANIUS" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_REBEL_LANIUS_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_REBEL_LANIUS_DONE_text"/>
@@ -10450,7 +10442,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_REBEL_CRYSTAL">
 	<text id="event_XFTL_HYBRIDSEC_START_REBEL_CRYSTAL_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_REBEL_CRYSTAL_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_REBEL" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_REBEL" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_REBEL_CRYSTAL_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_REBEL_CRYSTAL_DONE_text"/>
@@ -10458,7 +10450,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_REBEL_ENGI">
 	<text id="event_XFTL_HYBRIDSEC_START_REBEL_ENGI_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_REBEL_ENGI_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_ENGI" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_ENGI" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_REBEL_ENGI_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_REBEL_ENGI_DONE_text"/>
@@ -10466,7 +10458,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_REBEL_ZOLTAN">
 	<text id="event_XFTL_HYBRIDSEC_START_REBEL_ZOLTAN_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_REBEL_ZOLTAN_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_REBEL" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_REBEL" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_REBEL_ZOLTAN_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_REBEL_ZOLTAN_DONE_text"/>
@@ -10474,7 +10466,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_MANTIS_ROCK">
 	<text id="event_XFTL_HYBRIDSEC_START_MANTIS_ROCK_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_MANTIS_ROCK_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_ROCK" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_ROCK" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_MANTIS_ROCK_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_MANTIS_ROCK_DONE_text"/>
@@ -10482,7 +10474,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_MANTIS_SLUG">
 	<text id="event_XFTL_HYBRIDSEC_START_MANTIS_SLUG_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_MANTIS_SLUG_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_MANTIS" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_MANTIS" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_MANTIS_SLUG_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_MANTIS_SLUG_DONE_text"/>
@@ -10490,7 +10482,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_MANTIS_LANIUS">
 	<text id="event_XFTL_HYBRIDSEC_START_MANTIS_LANIUS_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_MANTIS_LANIUS_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_LANIUS" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_LANIUS" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_MANTIS_LANIUS_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_MANTIS_LANIUS_DONE_text"/>
@@ -10498,7 +10490,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_MANTIS_CRYSTAL">
 	<text id="event_XFTL_HYBRIDSEC_START_MANTIS_CRYSTAL_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_MANTIS_CRYSTAL_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_MANTIS" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_MANTIS" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_MANTIS_CRYSTAL_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_MANTIS_CRYSTAL_DONE_text"/>
@@ -10506,7 +10498,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_MANTIS_ENGI">
 	<text id="event_XFTL_HYBRIDSEC_START_MANTIS_ENGI_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_MANTIS_ENGI_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_ENGI" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_ENGI" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_MANTIS_ENGI_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_MANTIS_ENGI_DONE_text"/>
@@ -10514,7 +10506,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_MANTIS_ZOLTAN">
 	<text id="event_XFTL_HYBRIDSEC_START_MANTIS_ZOLTAN_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_MANTIS_ZOLTAN_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_MANTIS" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_MANTIS" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_MANTIS_ZOLTAN_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_MANTIS_ZOLTAN_DONE_text"/>
@@ -10522,7 +10514,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_ROCK_SLUG">
 	<text id="event_XFTL_HYBRIDSEC_START_ROCK_SLUG_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_ROCK_SLUG_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_SLUG" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_SLUG" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_ROCK_SLUG_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_ROCK_SLUG_DONE_text"/>
@@ -10530,7 +10522,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_ROCK_LANIUS">
 	<text id="event_XFTL_HYBRIDSEC_START_ROCK_LANIUS_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_ROCK_LANIUS_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_ROCK" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_ROCK" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_ROCK_LANIUS_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_ROCK_LANIUS_DONE_text"/>
@@ -10538,7 +10530,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_ROCK_CRYSTAL">
 	<text id="event_XFTL_HYBRIDSEC_START_ROCK_CRYSTAL_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_ROCK_CRYSTAL_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_CRYSTAL" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_CRYSTAL" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_ROCK_CRYSTAL_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_ROCK_CRYSTAL_DONE_text"/>
@@ -10546,7 +10538,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_ROCK_ENGI">
 	<text id="event_XFTL_HYBRIDSEC_START_ROCK_ENGI_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_ROCK_ENGI_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_ROCK" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_ROCK" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_ROCK_ENGI_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_ROCK_ENGI_DONE_text"/>
@@ -10554,7 +10546,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_ROCK_ZOLTAN">
 	<text id="event_XFTL_HYBRIDSEC_START_ROCK_ZOLTAN_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_ROCK_ZOLTAN_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_ZOLTAN" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_ZOLTAN" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_ROCK_ZOLTAN_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_ROCK_ZOLTAN_DONE_text"/>
@@ -10562,7 +10554,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_SLUG_LANIUS">
 	<text id="event_XFTL_HYBRIDSEC_START_SLUG_LANIUS_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_SLUG_LANIUS_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_SLUG" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_SLUG" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_SLUG_LANIUS_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_SLUG_LANIUS_DONE_text"/>
@@ -10570,7 +10562,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_SLUG_CRYSTAL">
 	<text id="event_XFTL_HYBRIDSEC_START_SLUG_CRYSTAL_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_SLUG_CRYSTAL_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_CRYSTAL" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_CRYSTAL" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_SLUG_CRYSTAL_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_SLUG_CRYSTAL_DONE_text"/>
@@ -10578,7 +10570,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_SLUG_ENGI">
 	<text id="event_XFTL_HYBRIDSEC_START_SLUG_ENGI_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_SLUG_ENGI_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_SLUG" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_SLUG" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_SLUG_ENGI_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_SLUG_ENGI_DONE_text"/>
@@ -10586,7 +10578,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_SLUG_ZOLTAN">
 	<text id="event_XFTL_HYBRIDSEC_START_SLUG_ZOLTAN_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_SLUG_ZOLTAN_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_ZOLTAN" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_ZOLTAN" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_SLUG_ZOLTAN_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_SLUG_ZOLTAN_DONE_text"/>
@@ -10594,7 +10586,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_LANIUS_CRYSTAL">
 	<text id="event_XFTL_HYBRIDSEC_START_LANIUS_CRYSTAL_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_LANIUS_CRYSTAL_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_LANIUS" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_LANIUS" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_LANIUS_CRYSTAL_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_LANIUS_CRYSTAL_DONE_text"/>
@@ -10602,7 +10594,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_LANIUS_ENGI">
 	<text id="event_XFTL_HYBRIDSEC_START_LANIUS_ENGI_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_LANIUS_ENGI_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_ENGI" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_ENGI" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_LANIUS_ENGI_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_LANIUS_ENGI_DONE_text"/>
@@ -10610,7 +10602,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_LANIUS_ZOLTAN">
 	<text id="event_XFTL_HYBRIDSEC_START_LANIUS_ZOLTAN_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_LANIUS_ZOLTAN_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_LANIUS" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_LANIUS" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_LANIUS_ZOLTAN_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_LANIUS_ZOLTAN_DONE_text"/>
@@ -10618,7 +10610,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_CRYSTAL_ENGI">
 	<text id="event_XFTL_HYBRIDSEC_START_CRYSTAL_ENGI_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_CRYSTAL_ENGI_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_ENGI" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_ENGI" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_CRYSTAL_ENGI_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_CRYSTAL_ENGI_DONE_text"/>
@@ -10626,7 +10618,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_CRYSTAL_ZOLTAN">
 	<text id="event_XFTL_HYBRIDSEC_START_CRYSTAL_ZOLTAN_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_CRYSTAL_ZOLTAN_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_CRYSTAL" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_CRYSTAL" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_CRYSTAL_ZOLTAN_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_CRYSTAL_ZOLTAN_DONE_text"/>
@@ -10634,7 +10626,7 @@ WILD SPACE
 <event name="XFTL_HYBRIDSEC_START_ENGI_ZOLTAN">
 	<text id="event_XFTL_HYBRIDSEC_START_ENGI_ZOLTAN_text"/>
 	<xftlInstead counter="XFTL_CONCORD_CODES" atLeast="4" event="XFTL_HYBRIDSEC_START_ENGI_ZOLTAN_DONE"/>
-	<quest event="XFTL_HYBRIDSEC_RELAY_ZOLTAN" xftlAhead="true"/>
+	<quest event="XFTL_HYBRIDSEC_RELAY_ZOLTAN" xftlAhead="true" xftlHidden="true"/>
 </event>
 <event name="XFTL_HYBRIDSEC_START_ENGI_ZOLTAN_DONE">
 	<text id="event_XFTL_HYBRIDSEC_START_ENGI_ZOLTAN_DONE_text"/>

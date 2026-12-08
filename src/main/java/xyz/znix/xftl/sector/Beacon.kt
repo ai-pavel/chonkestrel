@@ -283,10 +283,16 @@ class Beacon(
     /**
      * Who this beacon's Anti-Ship Battery fires at, or null if it hasn't
      * got one (see [AntiShipBattery]). An overtaken beacon's is the fleet's,
-     * from its new event.
+     * from its new event. The last stand's base has none: the Mainframe
+     * meets the player there alone, even at a beacon it's moved on to that
+     * had one, or that the fleet had taken (see InGameState.mainframeMovesTo).
      */
     val antiShipBatteryTarget: AntiShipBattery.Target?
-        get() = if (isOvertaken) fleetBatteryTarget else event.antiShipBattery
+        get() = when {
+            isBase -> null
+            isOvertaken -> fleetBatteryTarget
+            else -> event.antiShipBattery
+        }
 
     /**
      * Who the Anti-Ship Battery of the fleet's event fires at, once the

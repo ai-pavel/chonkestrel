@@ -41,7 +41,7 @@ public class DesktopOnlyStubs implements TeaVMPlugin, ClassHolderTransformer {
             // Finding and picking ftl.dat on the computer: the page has the
             // player pick it before the game starts
             Map.entry("xyz.znix.xftl.game.MainGame",
-                    Set.of("showProfileError", "switchToDatafileSelect", "readSavedFtlDat")),
+                    Set.of("showProfileError", "switchToDatafileSelect", "readSavedFtlDat", "wasFoundAutomatically")),
             Map.entry("xyz.znix.xftl.sys.FTLFinder", Set.of("findNextToGame", "findInstallations", "findRunningInstance")),
             Map.entry("xyz.znix.xftl.sys.PackagedGame", Set.of("isPackaged")),
             // TrueType text (with STB), only on the screen-too-small screen

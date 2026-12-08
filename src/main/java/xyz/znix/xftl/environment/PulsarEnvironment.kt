@@ -4,7 +4,6 @@ import org.jdom2.Element
 import xyz.znix.xftl.AbstractSystem
 import xyz.znix.xftl.Constants
 import xyz.znix.xftl.Ship
-import xyz.znix.xftl.augments.AugmentBlueprint
 import xyz.znix.xftl.game.InGameState
 import xyz.znix.xftl.random
 import xyz.znix.xftl.rendering.Colour
@@ -172,10 +171,8 @@ class PulsarEnvironment(game: InGameState, beacon: Beacon) : AbstractEnvironment
     }
 
     private fun dealIonDamage(ship: Ship) {
-        val ionArmour = game.blueprintManager[AugmentBlueprint.REVERSE_ION_FIELD] as AugmentBlueprint
-        val count = ship.augments.count { it == ionArmour }
-        val armourAmount = ionArmour.value * count
-        val resistDamage = armourAmount > Random.nextFloat()
+        // (the Reverse Ion Field's chance, see Ship.ionResistChance)
+        val resistDamage = ship.ionResistChance > Random.nextFloat()
 
         // Super-shields block all incoming damage
         if (ship.superShield > 0 && !resistDamage) {

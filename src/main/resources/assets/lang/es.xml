@@ -36,7 +36,9 @@
     <text name="xftl_hangar_chonky">CHONKY</text>
     <text name="xftl_options_display">Configurar pantalla</text>
     <text name="xftl_button_back">VOLVER</text>
-    <text name="xftl_button_reset">BORRAR</text>
+    <text name="xftl_button_delete">BORRAR</text>
+    <text name="xftl_button_delete_all">BORRAR TODO</text>
+    <text name="xftl_stats_delete_confirm">¿Borrar esta partida\nde tus estadísticas?</text>
     <text name="xftl_stats_reset_confirm">¿Seguro?\nSe borrarán todas\ntus estadísticas.</text>
     <text name="xftl_display_title">PANTALLA</text>
     <text name="xftl_display_desc">La interfaz necesita al menos 1920x1080.</text>
@@ -131,6 +133,22 @@
     <text name="xftl_reward_missiles">\1 misiles</text>
     <text name="xftl_reward_drones">\1 piezas de dron</text>
     <text name="xftl_reward_nothing">nada</text>
+    <!-- A mixed drone's short name: each of its drones' tokens (see MixedDrones) -->
+    <text name="xftl_drone_token_COMBAT_1">Cb1</text>
+    <text name="xftl_drone_token_COMBAT_2">Cb2</text>
+    <text name="xftl_drone_token_COMBAT_BEAM">Ry1</text>
+    <text name="xftl_drone_token_COMBAT_BEAM_2">Ry2</text>
+    <text name="xftl_drone_token_COMBAT_FIRE">Fuego</text>
+    <text name="xftl_drone_token_DEFENSE_1">Df1</text>
+    <text name="xftl_drone_token_DEFENSE_2">Df2</text>
+    <text name="xftl_drone_token_ANTI_DRONE">AD</text>
+    <text name="xftl_drone_token_DRONE_SHIELD_PLAYER">Esc</text>
+    <text name="xftl_drone_token_REPAIR">Rep</text>
+    <text name="xftl_drone_token_BATTLE">AP</text>
+    <text name="xftl_drone_token_BOARDER">Abo</text>
+    <text name="xftl_drone_token_BOARDER_ION">Ion</text>
+    <text name="xftl_drone_mixed_desc">\1 en una sola ranura, lanzados juntos. Cada uno funciona como en un dron doble o triple de su tipo.</text>
+    <text name="xftl_mercenary_cut">El mercenario se lleva su parte, la mitad: \1.</text>
     <text name="xftl_max_piercing">Perforación máx.: \1</text>
     <text name="xftl_weapon_combined">\1 en uno: dispara hasta a \1 naves enemigas a la vez</text>
     <text name="xftl_weapon_combined_beam">\1 en uno: un rayo largo que atraviesa hasta \1 naves enemigas</text>

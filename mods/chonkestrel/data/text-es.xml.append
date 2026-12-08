@@ -138,7 +138,6 @@
 <text name="text_XFTL_REMNANT_START_1">Colonos de la Federación y desertores rebeldes se esconden juntos en este sector. Hace un mes se habrían disparado nada más verse. Ahora comparten el mismo miedo al zumbido.</text>
 <text name="text_XFTL_REMNANT_START_2">El control de tráfico de la baliza solo emite en viejas bandas de radio. Si usas algo más moderno, dicen los colonos, CONCORD empieza a escuchar.</text>
 <text name="text_XFTL_REMNANT_START_3">Estaciones remendadas ondean banderas de la Federación y de los rebeldes, una al lado de la otra. Los lugareños desconfían, pero son amables con cualquiera que no zumbe.</text>
-<text name="event_XFTL_REMNANT_START_c1_choice">Responder a la llamada de un administrador de la colonia.</text>
 <text name="event_XFTL_REMNANT_DRYDOCK_text">En esta baliza sigue funcionando un dique seco construido para naves de todos los tamaños, atendido por ingenieros federales y rebeldes por igual. El jefe de muelle se ofrece a reparar tu casco.</text>
 <text name="event_XFTL_REMNANT_DRYDOCK_c1_choice">Reparar parte del casco.</text>
 <text name="event_XFTL_REMNANT_DRYDOCK_c1_text">Los operarios del muelle reparan los peores daños.</text>
@@ -167,7 +166,6 @@
 <text name="ship_XFTL_REMNANT_RAIDER_destroyed_text">Los inhibidores de la colonia vuelven a funcionar, y su gobernador te envía los suministros que pueden darte.</text>
 <text name="ship_XFTL_REMNANT_RAIDER_deadCrew_text">El gobernador de la colonia te da las gracias y te envía los suministros que pueden darte.</text>
 <text name="event_XFTL_ANVIL_START_text">Los Astilleros del Yunque. Ocultos en los cinturones de asteroides de este sector, aquí la Federación construyó las naves del Proyecto Chonkestrel: cruceros pesados del doble de tamaño que un Halcón, construidos a toda prisa con un diseño antiguo, sin red y sin ordenadores dignos de ese nombre. A sus ingenieros les daban vergüenza. Ahora los Astilleros son el único astillero en el que CONCORD no puede ver, y sus naves rastrean los cinturones en su busca.</text>
-<text name="event_XFTL_ANVIL_START_c1_choice">Responder al ingeniero jefe de los Astilleros.</text>
 <text name="event_XFTL_ANVIL_YARD_text">El ingeniero jefe de los Astilleros examina tu nave. "No podemos terminar los cruceros antes de que CONCORD nos encuentre, pero podemos reacondicionar tu nave. Elige una cosa y nos ponemos manos a la obra".</text>
 <text name="event_XFTL_ANVIL_YARD_c1_choice">Ampliar el reactor.</text>
 <text name="event_XFTL_ANVIL_YARD_c1_text">Los ingenieros instalan un núcleo de reactor destinado a uno de los cruceros.</text>
@@ -721,7 +719,6 @@
 <text name="event_XFTL_CHORUS_LOYALISTS_c3_text">La nave de CONCORD hace sus cálculos, y se marcha. Los leales no saben si darte las gracias o maldecirte, así que hacen las dos cosas, te envían lo que pueden, y uno de sus oficiales pide unirse a una nave de ese tamaño.</text>
 <text name="ship_XFTL_CHORUS_CONCORD_HUNTER_destroyed_text">El capitán de los leales te envía suministros a regañadientes, junto con uno de sus artilleros. "No le digáis a nadie que he hecho esto".</text>
 <text name="event_XFTL_QUIET_START_text">El Silencio. Los monjes zoltan llevan mil años manteniendo este sector en meditación, y su calma es tan fuerte que ahoga por completo el zumbido. Naves de todas las razas han venido a esconderse en ella. Tu tripulación vuelve a oír sus propios pensamientos.</text>
-<text name="event_XFTL_QUIET_START_c1_choice">Responder a la llamada del monasterio.</text>
 <text name="text_XFTL_QUIET_EMPTY_1">No hay nada en esta baliza, ni nada en las comunicaciones. Tu tripulación había olvidado lo bien que suena el silencio.</text>
 <text name="text_XFTL_QUIET_EMPTY_2">Unas cuantas naves de refugiados están fondeadas aquí, con sus tripulaciones dormidas. Nadie ha dormido bien en semanas.</text>
 <text name="text_XFTL_QUIET_EMPTY_3">Un monje zoltan flota solo en la baliza, meditando con un traje presurizado. Te saluda con la cabeza al pasar.</text>
@@ -2814,7 +2811,7 @@
 <text name="xftl_ship_PLAYER_SHIP_XFTL_ZOLTAN_3_desc">El Cherenkov, alimentado por su tripulación y sus baterías: tres sistemas de escudos, dos baterías de reserva, dos escudos zoltan, Cargadores iónicos y una tripulación zoltan.</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_class">Chonkatidae</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_name">El Chonkatidae</text>
-<text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_desc">La Fragata, con dos Rayos de artillería, un Láser de disparo dual en cada sistema de armas y una tripulación federal de humanos con zoltan y una mantis.</text>
+<text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_desc">La Fragata, con su Artillería de metralla y un Rayo de artillería, un Láser de disparo dual en cada sistema de armas y una tripulación federal de humanos con zoltan y una mantis.</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_SLUG_3_class">Chonkolimax</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_SLUG_3_name">El Chonkolimax</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_SLUG_3_desc">El Ariolimax, todo ojos y mentes: dos sistemas de sensores, dos de hackeo y dos de control mental, todos instalados, Láseres de repetición en cadena y una tripulación de babosas.</text>
@@ -3018,7 +3015,7 @@
 <text name="XFTL_ACH_XFTL_STEALTH_2_4_name">Cambio de fase</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_4_desc">Dispara \1 andanadas mientras estás oculto, en una sola partida.</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_5_name">Doble ciego</text>
-<text name="XFTL_ACH_XFTL_STEALTH_2_5_desc">Vuelve a ocultarte en menos de 3 segundos tras acabar una ocultación, \1 veces en una sola partida.</text>
+<text name="XFTL_ACH_XFTL_STEALTH_2_5_desc">Vuelve a ocultarte en cuanto puedas tras acabar una ocultación (en menos de 3 segundos), \1 veces en una sola partida.</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_6_name">Golpe en la sombra</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_6_desc">Destruye a un jefe mientras estás oculto.</text>
 <text name="XFTL_ACH_XFTL_LANIUS_1_name">Rompebloqueos</text>

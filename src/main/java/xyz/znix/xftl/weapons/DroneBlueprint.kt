@@ -43,15 +43,61 @@ class DroneBlueprint(xml: Element) : Blueprint(xml) {
     val isCombined: Boolean get() = combinedOf.size > 1
 
     /**
+     * Whether this is a mixed drone, a combined one whose copies aren't all
+     * the same drone (see [MixedDrones]).
+     */
+    val isMixed: Boolean = combinedOf.toSet().size > 1
+
+    /**
      * The name of the drone this is: its own, or for a combined one, the
      * single drone it's made of (so a twin Ion Intruder is still an Ion
-     * Intruder, see BoardingDrone.isIon).
+     * Intruder, see BoardingDrone.isIon). A mixed drone's is its own.
      */
-    val baseName: String get() = combinedOf.firstOrNull() ?: name
+    val baseName: String get() = if (isMixed) name else combinedOf.firstOrNull() ?: name
 
-    // A combined drone is called "Twin" or "Triple", as a combined weapon is
-    override val title: GameText? = super.title?.let { if (isCombined) combinedName(it, "title") else it }
-    override val short: GameText? = super.short?.let { if (isCombined) combinedName(it, "short") else it }
+    /**
+     * The blueprint each of its copies is an instance of (see
+     * Drones.DroneInfo.copies): this one, for each of a single or combined
+     * drone's, and each of a mixed drone's its own drone's (see
+     * [MixedDrones]). A mixed drone's are set as it's made (see
+     * Blueprints.addMixedDrones), the rest in [finishSetup].
+     */
+    var copyBlueprints: List<DroneBlueprint> = emptyList()
+        internal set
+
+    /** The blueprint its copy [index] is an instance of (see [copyBlueprints]). */
+    fun copyBlueprint(index: Int): DroneBlueprint = if (isMixed) copyBlueprints[index] else this
+
+    // A combined drone is called "Twin" or "Triple", as a combined weapon is;
+    // a mixed one is its drones' names, " + " between them, with a count
+    // before those there are two of ("2× Combat Drone Mark I + ..."), and its
+    // short name each one's token ("2×Cb1 + Bm2", see MixedDrones)
+    private val plainTitle: GameText? = super.title?.let { if (isCombined) combinedName(it, "title") else it }
+    private val plainShort: GameText? = super.short?.let { if (isCombined) combinedName(it, "short") else it }
+    override val title: GameText? get() = if (isMixed) mixedTitle else plainTitle
+
+    // (a mixed drone's says what it's made of, rather than being its first
+    // drone's)
+    private val plainDesc: GameText? = super.desc
+    override val desc: GameText? get() = if (isMixed) GameText.localisedWith(MIXED_DESC, mixedTitle) else plainDesc
+    override val short: GameText? get() = if (isMixed) mixedShort else plainShort
+
+    private val mixedKinds: List<String> get() = combinedOf.distinct()
+    private fun countPrefix(kind: String, spaced: Boolean): GameText? =
+        combinedOf.count { it == kind }.takeIf { it > 1 }?.let { GameText.literal(if (spaced) "$it× " else "$it×") }
+
+    private val mixedShort: GameText by lazy {
+        GameText.joined(mixedKinds.map { kind ->
+            val token = GameText.localised(TOKEN_PREFIX + kind)
+            countPrefix(kind, false)?.let { GameText.joined(listOf(it, token)) } ?: token
+        }, MIXED_SEPARATOR)
+    }
+    private val mixedTitle: GameText by lazy {
+        GameText.joined(mixedKinds.map { kind ->
+            val title = copyBlueprints.first { it.name == kind }.title ?: GameText.literal(kind)
+            countPrefix(kind, true)?.let { GameText.joined(listOf(it, title)) } ?: title
+        }, MIXED_SEPARATOR)
+    }
 
     private fun combinedName(base: GameText, kind: String): GameText =
         GameText.localisedWith("xftl_weapon_${kind}_x$combinedCount", base)
@@ -64,7 +110,13 @@ class DroneBlueprint(xml: Element) : Blueprint(xml) {
     // positioning them, and obviously different drones are different sizes.
     // These are mostly guessed, I couldn't find anywhere to measure them and
     // disassembling the UI code to look for this seems a bit excessive.
-    val iconSize: ConstPoint get() = combinedIconSize(singleIconSize)
+    val iconSize: ConstPoint
+        get() = if (isMixed) combinedIconSize(mixedSingleIconSize) else combinedIconSize(singleIconSize)
+
+    // A mixed drone's copies' icons are drawn in spaces as big as the
+    // biggest of them
+    private val mixedSingleIconSize: ConstPoint
+        get() = ConstPoint(copyBlueprints.maxOf { it.singleIconSize.x }, copyBlueprints.maxOf { it.singleIconSize.y })
 
     // A combined drone's icon is its single one's, two side by side or
     // three in a triangle (see drawIconUI)
@@ -74,7 +126,7 @@ class DroneBlueprint(xml: Element) : Blueprint(xml) {
         else -> ConstPoint(single.x + 2 * tripleSpread(single.x), single.y + TRIPLE_RISE)
     }
 
-    private val singleIconSize: ConstPoint = when (type) {
+    internal val singleIconSize: ConstPoint = when (type) {
         // TODO find some logic behind this - is it the laser arm
         //  in defence drones that make them taller?
         // DEFENSE_1 drones use 46 pixels of Y in the event option UI, while COMBAT_1 uses 38.
@@ -91,6 +143,11 @@ class DroneBlueprint(xml: Element) : Blueprint(xml) {
 
     // This version is used by the ship editor, since it doesn't have an InGameState instance.
     fun drawIconUI(animations: Animations, pos: IPoint, getImg: (String) -> Image) {
+        if (isMixed) {
+            drawMixedIcon(animations, pos, getImg)
+            return
+        }
+
         // A combined drone's is N of the single one's, as the combined
         // weapons are drawn: a twin's two side by side, a triple's three in
         // a triangle, two behind (darker, raised) and one in front
@@ -112,6 +169,30 @@ class DroneBlueprint(xml: Element) : Blueprint(xml) {
         }
     }
 
+    /**
+     * A mixed drone's icon: as a twin's or triple's, but each copy its own
+     * drone's. A triple's pair of one kind is behind, and the odd one in
+     * front; with three kinds, the one needing the most power is in front.
+     */
+    private fun drawMixedIcon(animations: Animations, pos: IPoint, getImg: (String) -> Image) {
+        val single = mixedSingleIconSize
+        if (copyBlueprints.size == 2) {
+            val offset = (single.x + TWIN_GAP) / 2
+            copyBlueprints[0].drawSingleIcon(animations, ConstPoint(pos.x - offset, pos.y), getImg, Colour.white)
+            copyBlueprints[1].drawSingleIcon(animations, ConstPoint(pos.x + offset, pos.y), getImg, Colour.white)
+            return
+        }
+        val kinds = copyBlueprints.groupBy { it.name }
+        val front = kinds.values.firstOrNull { it.size == 1 && kinds.size == 2 }?.first()
+            ?: copyBlueprints.maxBy { it.power }
+        val back = copyBlueprints.toMutableList().also { it.remove(front) }
+        val spread = tripleSpread(single.x)
+        val backY = pos.y - TRIPLE_RISE / 2
+        back[0].drawSingleIcon(animations, ConstPoint(pos.x - spread, backY), getImg, TRIPLE_BACK)
+        back[1].drawSingleIcon(animations, ConstPoint(pos.x + spread, backY), getImg, TRIPLE_BACK)
+        front.drawSingleIcon(animations, ConstPoint(pos.x, pos.y + TRIPLE_RISE / 2), getImg, Colour.white)
+    }
+
     private fun drawSingleIcon(animations: Animations, pos: IPoint, getImg: (String) -> Image, filter: Colour) {
         var base: Image? = null
 
@@ -129,7 +210,11 @@ class DroneBlueprint(xml: Element) : Blueprint(xml) {
             else -> null
         }
         if (indoorIcon != null) {
-            val portraitAnim = animations.animations["${indoorIcon}_portrait"]
+            // Standing still, facing down: the first frame of its walk, as
+            // its portrait (the first frame of its sheet) is the repair
+            // drone and the Ion Intruder at work, sparks and all
+            val portraitAnim = animations.animations["${indoorIcon}_walk_down"]
+                ?: animations.animations["${indoorIcon}_portrait"]
             if (portraitAnim != null) {
                 val img = getImg(portraitAnim.sheet.sheetPath)
                 base = portraitAnim.sheet.getSprite(img, portraitAnim.x, portraitAnim.y)
@@ -194,6 +279,11 @@ class DroneBlueprint(xml: Element) : Blueprint(xml) {
         if (weaponBlueprintName != null) {
             weaponBlueprint = content.blueprintManager[weaponBlueprintName] as AbstractWeaponBlueprint
         }
+
+        if (isMixed)
+            copyBlueprints = combinedOf.map { content.blueprintManager[it] as DroneBlueprint }
+        else
+            copyBlueprints = List(combinedCount) { this }
     }
 
     enum class DroneType(val needsHostileShip: Boolean) {
@@ -227,6 +317,12 @@ class DroneBlueprint(xml: Element) : Blueprint(xml) {
         private const val TRIPLE_RISE = 8
         private fun tripleSpread(iconWidth: Int): Int = (iconWidth * 0.55f).roundToInt()
         private val TRIPLE_BACK = Colour(0.65f, 0.65f, 0.65f, 1f)
+
+        // A mixed drone's short name: each of its drones' tokens (these keys
+        // and the drone's name), joined by this
+        const val TOKEN_PREFIX = "xftl_drone_token_"
+        const val MIXED_SEPARATOR = " + "
+        private const val MIXED_DESC = "xftl_drone_mixed_desc"
     }
 
 }

@@ -15,14 +15,25 @@ weapon bar). Their blueprint has an `xftlCombined` element listing the
 weapons it's made of; for now that's always two or three of the same one,
 but it's a list so different weapons can be put together later.
 
-Left out, for now:
+The Advanced Edition's weapons are combined too: the charge weapons (the
+Laser Chargers and the Ion Charger), the chain weapons (the Chain Burst
+Laser, the Chain Vulcan, a triple one too, and the Chain Ion), the flak guns,
+the Swarm Missiles, the Ion Stunner and the Stun Bomb. A charge weapon's
+copies each fire every charge it's stored, a chain weapon's chain builds up
+for them all (the Chain Ion's extra damage goes with every copy's shot), and
+each copy of a flak gun or the Swarm Missiles fires its own spread.
 
-- Advanced Edition's weapons (flak, the chain and charge weapons and so
-  on): the ones only in its `dlc*.xml` files.
+Left out:
+
+- The Advanced Edition's Repair Burst, which fires at its own ship, so there
+  are no other ships for its copies, and its Anti-Ship Battery's shot
+  (`PDS_SHOT`), which isn't a ship's weapon.
 - Weapons that are part of something else: the bosses' artillery, and the
   drones' guns.
 - Anything without a rarity, as a vanilla weapon always has one (even if
-  it's 0, as many of the enemies' weapons are, such as the Dual Shot Laser).
+  it's 0, as many of the enemies' weapons are, such as the Dual Shot Laser),
+  but the player's own Advanced Flak and Laser Charger, which some ships
+  start with twins of (`WeaponSizes.UNFOUND_COMBINED`).
 
 ## Balance
 
@@ -128,6 +139,18 @@ with their animations in its `animations.xml.append`):
 - A bomb launcher has a second hatch, with a bomb over each, and a triple
   one a third bomb over them in the middle, so they make a triangle (its
   image is taller for it). The bombs themselves are drawn their usual size.
+
+The Advanced Edition's weapons are drawn the same way, from its
+`dlcAnimations.xml`, with narrow bands (a barrel or two, or one of the Ion
+Charger's tubes, a whole one of its six-pixel pattern), so their triples
+fit in the stores' boxes; the Ion Stunner's triple is a triangle. Where a
+weapon's rear, against the hull, would be repeated for each copy, out in
+the air, it's one base under them all instead, stretched by its band's
+first column below a row given for each (`BASE_ROW`: the Laser Charger, the
+Chain Burst Laser, the Swarm Missiles and the Ion Charger). A charge or chain
+weapon's lights (an animation of their own, over the weapon, saying how many
+charges it has or how far its chain's built up) are widened the same way,
+and the combined weapon's animation has them as its `boost`.
 
 The mount, on the left of the image, which goes against the hull, is kept
 as it is. `python3 tools/weapon_sizes.py ftl.dat --preview out/` makes the

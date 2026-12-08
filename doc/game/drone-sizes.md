@@ -41,10 +41,12 @@ As the weapons', compared with the single drone:
 So it saves slots and power, not drone parts.
 
 **Losing copies.** When a copy's shot down (or otherwise destroyed), the
-slot turns off, the other copies with it, and gives its power back, as a
-single drone's does when it's lost (`Drones.droneLost`). Turning it on
-again, once the drone's cooldown is over, sends only the copies it's lost,
-for a drone part each, and the others go back to work. Turning it off, or the drones system losing
+others work on, and the slot keeps its power (`Drones.droneLost`); once the
+drone's cooldown is over, the lost copies go out again by themselves, for a
+drone part each (`Drones.relaunchLostCopies`), or, with no parts left, the
+slot works on with the ones it has. Only when the last copy's lost does
+the slot turn off and give its power back, as a single drone's does; turning
+it on again, once the cooldown's over, sends them all. Turning it off, or the drones system losing
 the power for it, or being ionised or hacked, takes all of them at once, as
 with a single drone.
 
@@ -256,6 +258,114 @@ The same as the combined weapons (see
 - **Bosses:** every boss drone is a twin or a triple, as their weapons
   are, more of them triples the stronger the boss. The Ossuary's slipway
   rebuilds the copies too.
+
+## Mixed drones
+
+A **mixed drone** is a twin or triple whose copies aren't all the same
+drone, such as two Combat Drone Is and an Anti-Ship Beam Drone I in one
+slot (`weapons/MixedDrones.kt`). Each copy is an instance of its own
+drone's blueprint (`DroneBlueprint.copyBlueprint`), so it works as it would
+in a twin or triple of its own kind (see [How each kind
+works](#how-each-kind-works)); the slot launches, loses and relaunches them
+as any combined drone's. Where copies share the work out, they share it
+with the copies of their own kind (an anti-personnel copy doesn't keep a
+repair copy out of a room, `AbstractIndoorsDrone.claimedBySibling`), and a
+defence screen or overcharger bank is spread by the slot's size
+(`AbstractDrone.copyCount`). An enemy's mixed crew drone is never a
+bulwark.
+
+They're made when the blueprints are loaded (`Blueprints.addMixedDrones`),
+named `XFTL_MIX_` and their copies' drones joined by `__`, in their group's
+order (`XFTL_MIX_COMBAT_1__COMBAT_1__COMBAT_BEAM`), with an `xftlCombined`
+listing them, a copy of the first's blueprint otherwise (its type is the
+slot's: whether it needs an enemy, whether it boards). Their description
+says what they're made of (`xftl_drone_mixed_desc`).
+
+**What mixes.** Any two or three drones of one group, of at least two
+kinds, the Advanced Edition's included; a drone's Mark I and Mark II mix
+too. Copies of different groups never mix (an attack drone and a defence
+drone, say, or a boarder and an anti-personnel drone).
+
+| Group | Drones |
+|-|-|
+| Attack | Combat I and II, Beam I and II, Fire Beam |
+| Defence | Defence I and II, Anti-Combat, Shield Overcharger |
+| Crew | System Repair, Anti-Personnel |
+| Assault | Boarding, Ion Intruder |
+
+That's 68: 40 attack, 22 defence, 3 crew and 3 assault (every mix of two or
+three, as `combinations_with_replacement` of the group, without the ones
+all of one kind, which are the twins and triples).
+
+**Tiers.** A drone needing 3 power or more is the second tier (Combat II,
+Beam II, the Fire Beam, Defence II and both boarders), the rest the first.
+Mixes with at most one second-tier copy are the common ones; those with two
+or three are only the strong enemies' and the bosses' (and found late, see
+below).
+
+**Power and price.** Power is the most any copy needs, and half the rest,
+rounded up (the same as a twin's or triple's for copies all of one kind):
+2Combat I + Beam II is 3 + 2 = 5. At most 8, as a triple Combat II already is.
+The price is the copies' prices added up, times 1.1.
+
+**Names.** Their short name is each kind's token (`xftl_drone_token_<drone>`,
+in every language), with a count before it for two of a kind, joined by
+" + ": "2×Cb1 + Bm2" ("2×БД1 + Луч2"); their title the drones' titles,
+joined the same way.
+
+| Drone | en | ru |
+|-|-|-|
+| Combat I / II | Cb1 / Cb2 | БД1 / БД2 |
+| Beam I / II | Bm1 / Bm2 | Луч1 / Луч2 |
+| Fire Beam | Fire | Огонь |
+| Defence I / II | Df1 / Df2 | ЗД1 / ЗД2 |
+| Anti-Combat | AD | АД |
+| Shield Overcharger | Sh | Щит |
+| System Repair | Rep | Рем |
+| Anti-Personnel | AP | Охр |
+| Boarding | Brd | Абр |
+| Ion Intruder | Ion | Див |
+
+A name that doesn't fit the stores' box (one line of 96 pixels) or the
+drones bar (two lines of 58) has its longest token cut down a step at a
+time (Луч1 to Л1, Огонь to Огн and then О, Fire to Fi and then F), until
+it does, measured in the game's own fonts (`ShortNames.fit`; the stores'
+box now fits a drone's name too).
+
+**Icon.** As a twin's or triple's, but each copy its own: a twin's two side
+by side; a triple's pair of one kind behind, darker and raised, and the odd
+one in front (with three kinds, the one needing the most power in front).
+An indoors drone's icon is the first frame of its walk down, standing
+still, not its portrait (which has the repair drone and the Ion Intruder at
+work).
+
+**Where they turn up.**
+
+- **The start.** The Engi A's twin Combat I is a Combat I + Beam I, the Engi
+  C's twin Beam I a 2Beam I + Combat I, and the Mantis B's twin Boarding
+  drone a Boarding + Ion Intruder.
+- **Stores** (`StoreData.addMixedDrones`): none in the civilian sectors,
+  nor in the first quarter of the game; then a drone is a mix 8% of the
+  time, rising to 25% by the end, twice as often in the hybrid sectors.
+  First-tier mixes in act 1, a second-tier copy in act 2, and two or three
+  in the Gullet and the Belly (`MixedDrones.foundSecondTier`).
+- **Rewards.** An event's random combined drone is a mixed one a third of
+  the time, with a second-tier copy at most (`LootPool.getCombinedDrone`).
+- **Strong enemies** (the long and wide ships): each drone a quarter of the
+  time a mix with it among its copies, in place of a twin or triple, with
+  two or three second-tier copies from half way through the game
+  (`DroneSizes.enemyDrone`), as far as the power goes.
+- **Bosses:** each of a size 3 boss's drones 40% of the time
+  (`ShipGenerator.combineBossDrones`). The Mainframe's Splicing Bays start
+  with a mixed triple attack and defence drone, and their bays build
+  mixed drones too (`ColossalBoss.BAY_DRONES`).
+
+Splicing the player's own drones into a mixed one (at a CONCORD station,
+or the Anvil Yards) is left for later.
+
+The preview (the stores' box and the drones bar for each, in English and
+Russian) was made with a script drawing them as `tools/drone_sizes.py`
+does, in the game's fonts.
 
 ## Previewing it
 

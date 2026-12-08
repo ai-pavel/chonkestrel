@@ -135,7 +135,9 @@ giving up the boss's rewards.
   single hazard (a nebula among them) an ordinary beacon. And with the
   hunter gone, the Rebel fleet takes up the chase: it turns up three
   jumps' worth behind the beacon where the boss was beaten
-  (`Sector.startFleetPursuit`), and advances as in any other sector.
+  (`Sector.startFleetPursuit`, three of its jumps at this sector's pace),
+  and advances three quarters as fast as usual (`xftlFleetSpeed="0.75"`),
+  as the player's had a hard fight to get there.
 
 **The beacon suits it.** A boss's beacon has the boss's own environment,
 whatever the sector would roll for it (its event's `<environment>`, with
@@ -157,7 +159,7 @@ through the Blockade Line, so every game fights the Vigilance.
 
 ### Faster pursuit
 
-In the Blockade Line, the Rebel fleet advances 1.15 times as fast
+In the Blockade Line, the Rebel fleet advances 1.75 times as fast
 (`xftlFleetSpeed`, a multiplier on `Sector.DANGER_ZONE_ADVANCE`). Nebulas
 still slow it as they do now, and `modifyPursuit` still doubles or stops
 it. The sector's check that the player can reach the exit before the fleet
@@ -237,8 +239,9 @@ and the Oxygen Masks augment helps. Its fires never burn.
 player's ship repairs a point of hull instead. And a Lanius crew member
 asks to leave with the player.
 
-**The Maw's quest: the long ship's song.** The Maw's start marks a beacon
-ahead: a Lanius cast out of the hive, who knows the hive won't eat metal
+**The Maw's quest: the long ship's song.** The Maw's start hides a beacon
+ahead, unmarked, for the player to find, as it does in the Gullet and the
+Belly: a Lanius cast out of the hive, who knows the hive won't eat metal
 that sings, and where the Rebel long ship the Lanius won't touch is. Its
 comms core (the second beacon, a fight or a blue option to get it out)
 can be sown through the Devourer's feeding ground at the third

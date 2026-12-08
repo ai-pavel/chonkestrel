@@ -15,6 +15,7 @@ import xyz.znix.xftl.game.AchievementGoal.Progress
 import xyz.znix.xftl.rendering.Graphics
 import xyz.znix.xftl.savegame.SaveUtil
 import xyz.znix.xftl.sector.Sector
+import xyz.znix.xftl.systems.Cloaking
 import xyz.znix.xftl.weapons.AbstractWeaponInstance
 import xyz.znix.xftl.weapons.Damage
 
@@ -515,8 +516,12 @@ class AchievementTracker(private val game: InGameState) {
         // The human race's blueprint name, for winning with only humans
         private const val HUMAN = "human"
 
-        /** How soon after a cloak ends the next must start, in seconds, to count as straight after it. */
-        const val CLOAK_CHAIN_TIME = 3f
+        /**
+         * How soon after a cloak ends the next must start, in seconds, to
+         * count as straight after it: within 3 seconds of the other
+         * cloaking system being let cloak (see Cloaking.SHARED_COOLDOWN).
+         */
+        const val CLOAK_CHAIN_TIME = Cloaking.SHARED_COOLDOWN + 3f
 
         // The unlock notice: how long each is shown, and its box
         const val TOAST_TIME = 5f

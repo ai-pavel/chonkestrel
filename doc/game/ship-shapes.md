@@ -257,7 +257,9 @@ chonky ships (see [race-ships.md](race-ships.md), and the Chonkestrel)
 get wide doors too, though they have no bulwarks, and whatever their
 rooms' systems: every wall between two rooms at least 2x2, but the cells
 a system's console faces (where the game puts it), in runs of at least
-two. `python3 tools/wide_passages.py ftl.dat --scan`
+two; and every wall at least two cells long between rooms of any size, so
+the long thin rooms their cuts make (a 1x6 one, say) have doors all along
+them, not one at the end. `python3 tools/wide_passages.py ftl.dat --scan`
 lists every wall between two big rooms, with its doors and its longest
 run of them.
 

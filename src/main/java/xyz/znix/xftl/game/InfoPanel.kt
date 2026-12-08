@@ -182,9 +182,19 @@ class InfoPanel(private val game: InGameState) {
      * drones system's free drone) that don't fit in it, to pass on to
      * [drawSystemPowerBox].
      */
-    fun drawDescriptionBoxSystem(blueprint: SystemBlueprint, extraLines: List<String> = emptyList()): Int {
-        val desc = if (blueprint.info == Cloaking.INFO) cloakingDescription(blueprint.desc) else blueprint.desc
-        return drawDescriptionBox(blueprint.title, desc, null, extraLines, INFO_HEIGHT_SYSTEM) - INFO_HEIGHT_SYSTEM
+    fun drawDescriptionBoxSystem(
+        blueprint: SystemBlueprint,
+        extraLines: List<String> = emptyList(),
+        // an artillery system's weapon, whose name and description it takes
+        artilleryWeapon: AbstractWeaponBlueprint? = null,
+    ): Int {
+        val desc = when {
+            artilleryWeapon != null -> artilleryWeapon.desc
+            blueprint.info == Cloaking.INFO -> cloakingDescription(blueprint.desc)
+            else -> blueprint.desc
+        }
+        val title = artilleryWeapon?.title ?: blueprint.title
+        return drawDescriptionBox(title, desc, null, extraLines, INFO_HEIGHT_SYSTEM) - INFO_HEIGHT_SYSTEM
     }
 
     /**

@@ -54,6 +54,7 @@ class NebulaQuestsTest {
             val startEvent = events[start] as Event
             assertEquals(start, first, startEvent.questName)
             assertTrue(start, startEvent.questAhead)
+            assertTrue(start, startEvent.questHidden)
 
             // The first beacon leads on to the second
             val firstEvents = reachable(events[first])

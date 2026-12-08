@@ -37,10 +37,39 @@ object WeaponSizes {
     private val CHARGE_FACTOR = mapOf(2 to 1.25f, 3 to 1.5f)
 
     /**
-     * The weapon types that can be combined. Flak is left out, as it's from
-     * Advanced Edition (as are all the weapons from it, see [canCombine]).
+     * The weapon types that can be combined: the Advanced Edition's flak
+     * and Swarm Missiles (BURST) too.
      */
-    private val COMBINABLE_TYPES = setOf("LASER", "MISSILES", "BEAM", "BOMB")
+    private val COMBINABLE_TYPES = setOf("LASER", "MISSILES", "BEAM", "BOMB", "BURST")
+
+    /**
+     * The Advanced Edition's weapons that can be combined: the rest of its
+     * own (the charge and chain weapons, the flak, the Swarm Missiles and the
+     * stunners), but not the Repair Burst, which fires at its own ship, so
+     * there are no other ships for its copies, nor the Anti-Ship Battery's
+     * shot (PDS_SHOT), which isn't a weapon of a ship's. See
+     * doc/game/weapon-sizes.md.
+     */
+    private val ADVANCED_EDITION_EXCLUDED = setOf("BOMB_HEAL_SYSTEM", "PDS_SHOT")
+
+    /**
+     * The Advanced Edition's weapons that are found in the game (with a
+     * rarity) and combined, for debug mode's random loadout and the site's
+     * screenshots and trailer, to show their doubles and triples off.
+     */
+    val ADVANCED_EDITION_WEAPONS = setOf(
+        "SHOTGUN", "SHOTGUN_2", "MISSILE_CHARGEGUN",
+        "LASER_CHAINGUN", "LASER_CHAINGUN_2", "ION_CHAINGUN",
+        "LASER_CHARGEGUN", "LASER_CHARGEGUN_2", "ION_CHARGEGUN",
+        "ION_STUN", "BOMB_STUN",
+    )
+
+    /**
+     * Weapons without a rarity (so never found) that are combined all the
+     * same, as some ships start with their twins: the player's own versions
+     * of the Advanced Flak and the Laser Charger.
+     */
+    private val UNFOUND_COMBINED = setOf("SHOTGUN_PLAYER", "LASER_CHARGEGUN_PLAYER")
 
     fun nameFor(base: String, size: Int): String = "XFTL_X${size}_$base"
 
@@ -177,21 +206,21 @@ object WeaponSizes {
     fun powerFor(power: Int, size: Int): Int = power + ceil(power * (size - 1) / 2f).toInt()
 
     /**
-     * Whether the weapon with this blueprint element can be combined: it
-     * has to be a vanilla weapon (not from Advanced Edition, which are left
-     * for later), of a type that can be, with a rarity (even if it's 0, as
-     * many of the enemies' weapons are, such as the Dual Shot Laser), and
-     * not an artillery, drone or boss weapon.
+     * Whether the weapon with this blueprint element can be combined: one
+     * of a type that can be (see [COMBINABLE_TYPES]), with a rarity (even if
+     * it's 0, as many of the enemies' weapons are, such as the Dual Shot
+     * Laser, or one of [UNFOUND_COMBINED]), and not an artillery, drone or
+     * boss weapon, nor the Advanced Edition's Repair Burst.
      */
     fun canCombine(elem: Element, isAdvancedEdition: Boolean): Boolean {
-        if (isAdvancedEdition)
+        val name = elem.getAttributeValue("name")
+        if (isAdvancedEdition && name in ADVANCED_EDITION_EXCLUDED)
             return false
         if (elem.getChildTextTrim("type") !in COMBINABLE_TYPES)
             return false
-        val name = elem.getAttributeValue("name")
         if (EXCLUDED_PREFIXES.any { name.startsWith(it) })
             return false
-        return elem.getChild("rarity") != null && elem.getChild("xftlCombined") == null
+        return (elem.getChild("rarity") != null || name in UNFOUND_COMBINED) && elem.getChild("xftlCombined") == null
     }
 
     // The weapons that are part of something else, rather than weapons of

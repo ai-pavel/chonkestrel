@@ -73,6 +73,7 @@ class HybridSectorsTest {
             val relayName = start.questName
             assertTrue(start.debugId, relayName in listOf("XFTL_HYBRIDSEC_RELAY_$first", "XFTL_HYBRIDSEC_RELAY_$second"))
             assertTrue(start.debugId, start.questAhead)
+            assertTrue(start.debugId, start.questHidden)
             variants += relayName!!
         }
         // (every race's turns up somewhere)

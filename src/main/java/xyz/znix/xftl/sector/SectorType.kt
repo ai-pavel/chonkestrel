@@ -60,9 +60,12 @@ class SectorType(private val eventManager: EventManager, elem: Element) {
     val extraFuel: Int = elem.getAttributeValue("xftlExtraFuel")?.toInt() ?: 0
 
     /**
-     * How much faster than usual the Rebel fleet advances in this sector:
-     * an XFTL extension (`xftlFleetSpeed`), for the sectors whose exit a
-     * boss holds (see doc/game/bosses.md), so the player has to hurry.
+     * How much faster (or, below 1, slower) than usual the Rebel fleet
+     * advances in this sector: an XFTL extension (`xftlFleetSpeed`). Faster
+     * in the Blockade Line, the Rebels' sectors and the hybrid sectors, so
+     * the player has to hurry; slower behind a hunting boss, once it's
+     * beaten and the fleet takes up the chase (see doc/game/bosses.md and
+     * doc/game/sectors.md).
      */
     val fleetSpeed: Float = elem.getAttributeValue("xftlFleetSpeed")?.toFloat() ?: 1f
 

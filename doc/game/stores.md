@@ -38,8 +38,9 @@ them, but the rarer it is.
   oxygen and the doors are never sold (their rarity is 0), as the
   Chonkestrel has them all from the start, and the engines cost 60 rather
   than vanilla's 1, as a big ship can have a second engines room.
-- **The Artillery Beam** (the Federation's, ARTILLERY_FED), never sold in
-  vanilla, can be bought for the player's ship's hacking or mind control
+- **An artillery** (the Federation's: the Artillery Beam, ARTILLERY_FED,
+  or the Flak Artillery, ARTILLERY_FED_C, whichever the store offers, at
+  random, `StoreData.artilleryWeapon`), never sold in vanilla, can be bought for the player's ship's hacking or mind control
   room (150 scrap), rarely: a store only offers it 30% of the times it
   could (`StoreData.ARTILLERY_CHANCE`). It's in place of that system: the room takes one
   or the other, and neither replaces the other once it's in

@@ -8,8 +8,9 @@ import xyz.znix.xftl.game.InGameState
 import xyz.znix.xftl.testkit.InGameTest
 
 /**
- * A quest marked `xftlAhead` (see Event.questAhead) goes on the way to the
- * sector's exit, a few jumps on, or else waits for the next sector; one
+ * A quest marked `xftlAhead` (see Event.questAhead) goes at any beacon a
+ * few jumps on that isn't behind the player, or else waits for the next
+ * sector; one
  * marked `xftlHidden` (see Event.questHidden) isn't marked on the map.
  */
 class QuestPlacementTest {
@@ -17,28 +18,32 @@ class QuestPlacementTest {
         beacons.filter { it.isExit }.mapNotNull { findShortestPath(beacon, it)?.size }.min()
 
     @Test
-    fun testAheadQuestsGoTowardsTheExit() {
+    fun testAheadQuestsGoAnywhereNotBehind() {
         val kit = InGameTest()
         val map = kit.state.gameMap
         val info = map.sectors.first().single()
+        var notNearest = 0
         repeat(30) {
             val sector = map.generateSector(info, kit.state)
             val start = sector.startBeacon
             assertTrue(sector.addQuest(start, start.event, ignoreDistance = true, ahead = true))
 
+            // A few jumps on, and no further from the exit than the start
             val quest = sector.beacons.single { it.hasQuest }
             assertTrue(sector.findShortestPath(start, quest)!!.size >= Sector.AHEAD_QUEST_MIN_JUMPS)
-            assertTrue(sector.jumpsToExit(quest) < sector.jumpsToExit(start))
+            assertTrue(sector.jumpsToExit(quest) <= sector.jumpsToExit(start))
 
-            // And as near the exit as it can be: no other beacon it could
-            // have used is nearer it
+            // But not always as near the exit as it could be: any beacon
+            // that isn't behind will do
             val nearer = sector.beacons.filter {
                 !it.hasQuest && !it.isExit && !it.hasStore && !it.isOwnNebula && !it.event.isDistressBeacon &&
                         sector.findShortestPath(start, it)!!.size >= Sector.AHEAD_QUEST_MIN_JUMPS &&
                         sector.jumpsToExit(it) < sector.jumpsToExit(quest)
             }
-            assertTrue(nearer.isEmpty())
+            if (nearer.isNotEmpty())
+                notNearest++
         }
+        assertTrue(notNearest > 0)
     }
 
     @Test
@@ -49,10 +54,15 @@ class QuestPlacementTest {
         repeat(30) {
             val sector = map.generateSector(info, kit.state)
 
-            // Next to the exit, there's nowhere ahead to put it
+            // Next to the exit, it can only go next to the exit too, if
+            // anywhere
             val exit = sector.beacons.first { it.isExit }
             val nearExit = exit.neighbours.first { !it.isExit }
-            assertFalse(sector.addQuest(nearExit, nearExit.event, ignoreDistance = true, ahead = true))
+            if (sector.addQuest(nearExit, nearExit.event, ignoreDistance = true, ahead = true)) {
+                val quest = sector.beacons.single { it.hasQuest }
+                assertTrue(sector.jumpsToExit(quest) <= 1)
+                quest.hasQuest = false
+            }
 
             // A plain quest still goes anywhere
             assertTrue(sector.addQuest(nearExit, nearExit.event, ignoreDistance = true))

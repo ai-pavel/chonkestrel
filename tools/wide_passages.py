@@ -25,7 +25,9 @@ bosses (boss_ships.py's) get them whatever the rooms' systems, as the
 bosses' big rooms nearly all have one: every wall between two rooms at
 least 2x2 gets a door on each of its cells but those a system's console
 faces (where the game puts it, see SystemInstallConfiguration), each run of
-at least two of them.
+at least two of them. On the player's ships, so does every wall at least
+two cells long between rooms of any size: the long rooms one cell deep
+that their cuts make (1x6, say) aren't a long walk to their one door.
 
 Those walls are then wide doors (see doc/game/drone-sizes.md): one door 2
 or 3 cells long, rather than a row of single ones, opening and closing as
@@ -38,7 +40,7 @@ door_sizes.py's sprites.
 
 The DOOR and XFTL_WIDE_DOOR lines are added at the end of each layout's
 .txt, so it's otherwise as its script wrote it, and running this again
-adds none.
+adds none (only those a change to its rules adds).
 --scan lists every pair of big rooms (each at least 2 cells deep across
 the wall between them), with the doors on the wall and its longest run of
 them, and sums them up; it writes nothing.
@@ -61,6 +63,11 @@ HAND_MADE = "chonkestrel"
 # The ships whose big rooms are all opened up (see fill_open): the
 # player's, and the bosses', the others only where a bulwark walks
 OPEN = {"race_ships", HAND_MADE, "boss_ships"}
+
+# The player's ships, whose long thin rooms (1 cell deep, as the 1x6 ones
+# their cuts make) are opened up too: a long room with one door in it is
+# a long walk round for the crew
+PLAYER = {"race_ships", HAND_MADE}
 
 # Where the game puts a console without a slot of its own: the systems'
 # default slots and the walls they face (see SystemInstallConfiguration);
@@ -279,22 +286,29 @@ def fill(rooms, doors, systems):
     return added, wide
 
 
-def fill_open(rooms, doors, listed):
+def fill_open(rooms, doors, listed, thin=False):
     """
     The doors to add to a player's ship or a boss, and its wide doors (as
     fill's): one on each cell of every wall between two rooms at least 2x2,
     whatever their systems (so their big rooms are as open as the other
     enemies' empty ones), but those a console faces (see console_walls),
-    each run of at least two of them side by side.
+    each run of at least two of them side by side. With [thin] (the
+    player's ships), every wall at least two cells long, whatever the
+    rooms' sizes: a long room one cell deep too.
     """
     have = {(x, y, v) for x, y, a, b, v in doors}
     blocked = console_walls(rooms, listed, have)
     added = []
     wide = []
-    for wall in look_at(rooms, doors, set()):
+    if thin:
+        all_walls = [dict(rooms=pair, vertical=vertical, cells=cells)
+                     for pair, (vertical, cells) in walls(rooms).items() if len(cells) >= 2]
+    else:
+        all_walls = look_at(rooms, doors, set())
+    for wall in all_walls:
         a, b = wall["rooms"]
         vertical = wall["vertical"]
-        if min(rooms[a][2:] + rooms[b][2:]) < 2:
+        if not thin and min(rooms[a][2:] + rooms[b][2:]) < 2:
             continue
         # (the cells no console faces, in runs side by side)
         runs = [[]]
@@ -373,12 +387,12 @@ def main():
             text = path.read_text()
             rooms, doors = parse_layout(text)
             if script in OPEN:
-                added, wide = fill_open(rooms, doors, systems[name])
+                added, wide = fill_open(rooms, doors, systems[name], thin=script in PLAYER)
             else:
                 added, wide = fill(rooms, doors, by_layout[name])
-            # (made into wide doors already, it's been done)
-            if WIDE_DOOR in text:
-                wide = []
+            # (the wide doors made already, the last time, are kept)
+            made = set(re.findall(r"%s\s+(-?\d+)\s+(-?\d+)\s+(\d)\s+\d+" % WIDE_DOOR, text))
+            wide = [w for w in wide if tuple(map(str, w[:3])) not in made]
             if not added and not wide:
                 continue
             lines = "".join("DOOR\n%s\n" % "\n".join(map(str, door)) for door in added)

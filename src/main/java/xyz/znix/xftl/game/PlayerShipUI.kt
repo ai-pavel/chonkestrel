@@ -45,6 +45,10 @@ import kotlin.math.*
 
 class PlayerShipUI(val ship: Ship, private val game: InGameState) {
     private val font = game.getFont("HL2", 2f)
+
+    // The autofire button's, where its label's too long for the labels'
+    // font (see AutofireButton)
+    private val autofireSmallFont = game.getFont("JustinFont12Bold")
     private val weaponNameText = game.getFont("JustinFont8")
     private val crewNameText = game.getFont(CREW_NAME_FONT)
     private val weaponNumberFont = game.getFont("c&c")
@@ -272,6 +276,13 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
      * True if sending crew to an enemy ship, false if receiving.
      */
     val teleportMode: Boolean? get() = (game.clickEvent as? TeleportRoomListener)?.send
+
+    /**
+     * The teleporter the player's picking a room for, if they are: on a
+     * ship with two (see Ship.teleporterSystems), the one whose button was
+     * pressed.
+     */
+    val teleportingWith: Teleporter? get() = (game.clickEvent as? TeleportRoomListener)?.teleporter
 
     /**
      * Check if the player is selecting a room for a given hacking or mind
@@ -1096,7 +1107,9 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
             val slots = lastWeapons.uiSlots.count()
             // Just past the right of the box's outline
             val boxRight = weaponBoxX + 25 + slots * 97
-            buttons += AutofireButton(boxRight, weaponBoxY + 61)
+            // (and clear of the box's label on the left)
+            val labelRight = weaponLabelRight(weaponBoxX, weaponBoxName("weapons_label", lastWeapons.uiIndex))
+            buttons += AutofireButton(boxRight, weaponBoxY + 61, labelRight)
         }
 
         // Draw the weapons boxes, one for each weapons system.
@@ -2509,6 +2522,16 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
         else -> "456_${slots}weapon"
     }
 
+    // A weapons or drones box's label: its name, and its system's number if
+    // there are several
+    private fun weaponBoxName(label: String, index: Int?): String =
+        game.translator[label] + (index?.let { " $it" } ?: "")
+
+    // Where the label of a box at [x] named [name] ends on the right, its
+    // ramp and all (as drawWeaponBox draws it)
+    private fun weaponLabelRight(x: Int, name: String): Int =
+        x + 18 + font.getWidth(name) - 13 + game.getImg("img/box_weapons_bottom_label.png").width
+
     private fun drawWeaponBox(x: Int, label: String, size: Int, y: Int = weaponBoxY, index: Int? = null) {
         game.getImg("img/box_weapons_bottom$size.png").draw(x.f, y.f)
 
@@ -2517,7 +2540,7 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
 
         // Draw the 'weapons' or 'drones' label, with the system's number if
         // there's several (matching the number on its icon)
-        val name = game.translator[label] + (index?.let { " $it" } ?: "")
+        val name = weaponBoxName(label, index)
         val textWidth = font.getWidth(name)
         val img = game.getImg("img/box_weapons_bottom_label.png")
 
@@ -2934,8 +2957,8 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
      * When the 'send to enemy ship' button is clicked, [send] is true.
      * Otherwise it's false.
      */
-    fun teleportSelected(send: Boolean) {
-        game.clickEvent = TeleportRoomListener(send)
+    fun teleportSelected(teleporter: Teleporter, send: Boolean) {
+        game.clickEvent = TeleportRoomListener(teleporter, send)
     }
 
     /**
@@ -3324,13 +3347,17 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
      * the 'weapons' label's mirror image, with its right edge at [right]
      * and its top at [labelY]: grey while autofire's off, and green while
      * it's on. It's a bit taller than the label, so its text isn't right
-     * under the weapons.
+     * under the weapons. Where its text would take it as far left as the
+     * box's label (ending at [labelRight]), on a narrow box with a long
+     * translation, it's in a smaller font.
      */
     private inner class AutofireButton(
         private val right: Int,
         private val labelY: Int,
+        labelRight: Int,
         private val text: String = game.translator["button_autofire"],
-        private val textLeft: Int = right - AUTOFIRE_TEXT_PADDING - font.getWidth(text)
+        private val textFont: SILFontLoader = autofireFont(right, labelRight, text),
+        private val textLeft: Int = right - AUTOFIRE_TEXT_PADDING - textFont.getWidth(text)
     ) : Button(game, ConstPoint(textLeft - 20, labelY), ConstPoint(right - (textLeft - 20), 20 + AUTOFIRE_TOP_PADDING)) {
         private val tooltip = object : DelayedTooltip(game) {
             override fun getText(): String {
@@ -3355,7 +3382,7 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
             // The padding at the top repeats the image's top row, for both
             // parts, so their bottoms line up.
             val img = game.getImg("img/box_weapons_bottom_label.png")
-            val rampX = textLeft - 42
+            val rampX = textLeft - AUTOFIRE_RAMP
             val stretchX = rampX + img.width
             val imgY = labelY + AUTOFIRE_TOP_PADDING
             // Each part's left and right, and the column of the image its
@@ -3374,7 +3401,7 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
                 )
             }
 
-            font.drawString(textLeft.f, imgY + 15f, text, UI_TEXT_COLOUR_1)
+            textFont.drawString(textLeft.f, imgY + 15f, text, UI_TEXT_COLOUR_1)
 
             if (hovered) {
                 g.tooltip = tooltip
@@ -3385,6 +3412,13 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
             if (button == Input.MOUSE_LEFT_BUTTON)
                 toggleAutofire()
         }
+    }
+
+    // The autofire button's font (see AutofireButton): the labels', or the
+    // smaller one if its tab, its ramp and all, would run into the box's label
+    private fun autofireFont(right: Int, labelRight: Int, text: String): SILFontLoader {
+        val left = right - AUTOFIRE_TEXT_PADDING - font.getWidth(text) - AUTOFIRE_RAMP
+        return if (left >= labelRight + AUTOFIRE_LABEL_GAP) font else autofireSmallFont
     }
 
     private abstract inner class WeaponDroneButton(pos: IPoint, slotNumber: Int, size: ConstPoint) :
@@ -3653,13 +3687,13 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
         fun getCursor(): Cursor?
     }
 
-    private inner class TeleportRoomListener(val send: Boolean) : RoomClickCursor {
+    private inner class TeleportRoomListener(val teleporter: Teleporter, val send: Boolean) : RoomClickCursor {
         override fun roomClicked(room: Room, gc: GameContainer) {
             // Can't teleport to/from our own ship
             if (room.ship == ship)
                 return
 
-            ship.teleporter!!.selectTeleportAction(send, room)
+            teleporter.selectTeleportAction(send, room)
         }
 
         override fun getCursor(): Cursor {
@@ -3925,6 +3959,11 @@ class PlayerShipUI(val ship: Ship, private val game: InGameState) {
 
         // How much taller the autofire button's tab is than the label's
         private const val AUTOFIRE_TOP_PADDING = 2
+
+        // How far left of its text the autofire button's tab starts (its
+        // ramp), and the least gap between it and the box's label
+        private const val AUTOFIRE_RAMP = 42
+        private const val AUTOFIRE_LABEL_GAP = 4
 
         private val SUPER_SHIELD_PANEL_BACKGROUND = Colour(0f, 0f, 0f, 0.6f)
 

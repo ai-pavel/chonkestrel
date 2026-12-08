@@ -64,6 +64,14 @@ abstract class AbstractDrone(val type: DroneBlueprint) {
     val siblingCopies: List<AbstractDrone>
         get() = droneInfo?.liveCopies?.filter { it !== this } ?: emptyList()
 
+    /**
+     * How many copies its slot has (its size, see doc/game/drone-sizes.md):
+     * a mixed drone's copies are each their own drone (see MixedDrones), so
+     * it's the slot's, not this drone's.
+     */
+    val copyCount: Int
+        get() = droneInfo?.copies?.size ?: type.combinedCount
+
     open val isStunned: Boolean get() = droneSystem.isHackActive
 
     /**
@@ -98,10 +106,9 @@ abstract class AbstractDrone(val type: DroneBlueprint) {
      * This should be called when a drone is destroyed by something,
      * for example a repair drone destroyed by boarders.
      *
-     * Its slot's turned off, as a single drone's is with its drone gone,
-     * so a combined drone's other copies are too (see [Drones.droneLost]):
-     * turning it on again, once the cooldown's over, sends the lost one out
-     * again.
+     * A single drone's slot is turned off, with its drone gone; a combined
+     * drone's other copies work on, and the lost one goes out again by
+     * itself once the cooldown's over (see [Drones.droneLost]).
      */
     open fun destroy() {
         // Do this before calling removeInstance, otherwise we won't
@@ -221,7 +228,8 @@ abstract class AbstractDrone(val type: DroneBlueprint) {
             val info = it.droneSystems[systemIndex].drones[slot]!!
 
             // A couple of simple checks to make sure we're not ending up in the wrong slot.
-            require(info.type == type)
+            // (A mixed drone's copies are each their own drone, see MixedDrones.)
+            require(info.type.copyBlueprint(copyIndex) == type)
             info.place(this, copyIndex)
         }
     }

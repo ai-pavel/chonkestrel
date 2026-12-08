@@ -8,7 +8,6 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import xyz.znix.xftl.Blueprint
 import xyz.znix.xftl.Ship
@@ -277,8 +276,6 @@ class CrewBugProofsTest {
      * kept in the save). This is the first half: an Engi, with a human just
      * as free, leaves the fight to the human.
      */
-    @Ignore("still a bug: the bad fighter penalty only weighs the fight against what the crew are doing; " +
-            "between two idle crew, the first in the list (here the Engi) is still sent")
     @Test
     fun testTheEngiAreTheLastPickedToFight() {
         val kit = createKit("PROOF_IDLE_ENEMY")

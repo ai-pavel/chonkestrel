@@ -110,10 +110,16 @@ class Translator {
  */
 class GameText private constructor(
     private val literal: String?, private val key: String?,
-    private val arg: GameText? = null
+    private val arg: GameText? = null,
+    // (several texts one after another, with [literal] between them, see joined)
+    private val parts: List<GameText>? = null,
 ) {
 
     fun get(translator: Translator): String {
+        if (parts != null) {
+            return parts.joinToString(literal ?: "") { it.get(translator) }
+        }
+
         if (literal != null) {
             return literal
         }
@@ -153,6 +159,15 @@ class GameText private constructor(
          */
         fun localisedWith(key: String, arg: GameText): GameText {
             return GameText(null, key, arg)
+        }
+
+        /**
+         * [parts], one after another, with [separator] between them (each
+         * localised as it is), such as a mixed drone's name (see
+         * MixedDrones).
+         */
+        fun joined(parts: List<GameText>, separator: String = ""): GameText {
+            return GameText(separator, null, null, parts)
         }
     }
 }

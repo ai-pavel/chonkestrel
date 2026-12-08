@@ -27,9 +27,11 @@ Windows. See [doc/tools/release.md](doc/tools/release.md).
 
 Without `XFTL_DATAFILE`, the game finds `ftl.dat` itself: next to the game,
 in the path it saved last time (`ftl-path.txt` in the saves directory), or
-in Steam, GOG, Epic Games or an FTL app on macOS. If it finds more than one,
-or none, it asks, and the player can browse for `ftl.dat` (or the game's
-executable or app), or drop it onto the window.
+in Steam, GOG, Epic Games (and wherever the Heroic and Legendary launchers
+installed it) or an FTL app on macOS. If it finds more than one, or none, it
+asks, and the player can browse for `ftl.dat` (or the game's executable or
+app), or drop it onto the window. If the path it saved was found by itself,
+as the only copy, and there are more now, it asks again.
 
 ## 🛸 The Chonkestrel mod
 

@@ -34,8 +34,11 @@ class ShipEditor(val state: SelectShipState, val ship: EditableShip) {
         .filter { it.launcher in state.animations.weaponAnimations }
         .sortedBy { bp -> bp.short?.let { state.translator[it] } ?: bp.name }
 
+    // (not the mixed drones, see MixedDrones: whose copies' blueprints are
+    // only set up in a game)
     val droneBlueprints = state.blueprints.blueprints.values
         .filterIsInstance<DroneBlueprint>()
+        .filter { !it.isMixed }
         .sortedBy { bp -> bp.short?.let { state.translator[it] } ?: bp.name }
 
     private var selected: UIObject? = null

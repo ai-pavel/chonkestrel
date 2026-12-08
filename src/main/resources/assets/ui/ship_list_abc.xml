@@ -112,7 +112,9 @@
 
             <!-- Laid out to fit "show rooms", the wider of its two labels
                  (it's set to "hide rooms" as the hangar opens), as wide as
-                 the random ship button, as the type buttons are -->
+                 the random ship button, as the type buttons are; vanilla's
+                 translations too wide for it have shorter ones in
+                 assets/lang (Russian, French, Italian, German) -->
             <widget type="button" w="152" pTop="0" id="hide_rooms">
                 <widget type="label" colour="text-dark" font="HL2" scale="2" text="ship_showrooms_button"
                         pLeft="4" pRight="4" pTop="6" pBottom="6" id="hide_rooms_label"/>

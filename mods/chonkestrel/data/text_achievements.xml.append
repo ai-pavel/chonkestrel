@@ -195,7 +195,7 @@
 <text name="XFTL_ACH_XFTL_STEALTH_2_4_name">Phase Shift</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_4_desc">Fire \1 volleys while you're cloaked, in a single game.</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_5_name">Double Blind</text>
-<text name="XFTL_ACH_XFTL_STEALTH_2_5_desc">Cloak again within 3 seconds of a cloak ending, \1 times in a single game.</text>
+<text name="XFTL_ACH_XFTL_STEALTH_2_5_desc">Cloak again as soon as you can after a cloak ends (within 3 seconds), \1 times in a single game.</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_6_name">Shadow Strike</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_6_desc">Destroy a boss while you're cloaked.</text>
 <text name="XFTL_ACH_XFTL_LANIUS_1_name">Blockade Breaker</text>

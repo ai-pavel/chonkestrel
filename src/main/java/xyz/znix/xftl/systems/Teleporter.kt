@@ -275,13 +275,39 @@ class Teleporter(blueprint: SystemBlueprint) : MainSystem(blueprint) {
     override fun hotkeyPressed(key: Hotkey) {
         super.hotkeyPressed(key)
 
+        val send = when (key.id) {
+            VanillaHotkeys.SYS_ACTION_TELEPORT_SEND -> true
+            VanillaHotkeys.SYS_ACTION_TELEPORT_RECV -> false
+            else -> return
+        }
+
+        // Every teleporter's told of the key: the first picks which one it's
+        // for (see forHotkey), so they don't all take it
+        if (ship.teleporterSystems.firstOrNull() != this)
+            return
+        val teleporter = forHotkey(send) ?: return
+
         // Calling Button.click bit hacky, but it properly shows the super-shield warning
-        if (key.id == VanillaHotkeys.SYS_ACTION_TELEPORT_SEND) {
-            sendButton?.click(Input.MOUSE_LEFT_BUTTON)
-        }
-        if (key.id == VanillaHotkeys.SYS_ACTION_TELEPORT_RECV) {
-            recvButton?.click(Input.MOUSE_LEFT_BUTTON)
-        }
+        val button = if (send) teleporter.sendButton else teleporter.recvButton
+        button?.click(Input.MOUSE_LEFT_BUTTON)
+    }
+
+    /**
+     * Which of the ship's teleporters the send (or receive) key is for: on a
+     * ship with two or more, the first that can (one with crew on its pads,
+     * to send), and pressed again while picking a room for one, the next,
+     * so each can send its own crew somewhere else. With none that can, the
+     * first, which says why not.
+     */
+    internal fun forHotkey(send: Boolean): Teleporter? {
+        val all = ship.teleporterSystems
+        val ready = all.filter { if (send) it.isSendAvailable else it.isReceiveAvailable }
+        if (ready.isEmpty())
+            return all.firstOrNull()
+        val ui = ship.sys.shipUI
+        val current = if (ship.isPlayerShip && ui?.teleportMode == send) ui.teleportingWith else null
+        val index = ready.indexOf(current)
+        return if (index == -1) ready.first() else ready[(index + 1) % ready.size]
     }
 
     fun selectTeleportAction(send: Boolean, room: Room) {
@@ -338,7 +364,8 @@ class Teleporter(blueprint: SystemBlueprint) : MainSystem(blueprint) {
 
                 // If we're selecting, or have selected, a teleport of this type,
                 // then keep the button highlighted.
-                ship.sys.shipUI.teleportMode == isSend -> images.hover
+                ship.sys.shipUI.teleportMode == isSend && ship.sys.shipUI.teleportingWith == this@Teleporter ->
+                    images.hover
                 commandedTeleport?.send == isSend -> images.hover
 
                 else -> images.normal
@@ -373,7 +400,7 @@ class Teleporter(blueprint: SystemBlueprint) : MainSystem(blueprint) {
             // If there's already an order queued up, clear it out.
             commandedTeleport = null
 
-            ship.sys.shipUI.teleportSelected(isSend)
+            ship.sys.shipUI.teleportSelected(this@Teleporter, isSend)
         }
     }
 

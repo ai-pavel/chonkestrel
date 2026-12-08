@@ -507,6 +507,20 @@ class KestrelModTest {
         // And none of them were already there
         val english = lists.flatMap { it.second }
         assertEquals(169 + 169, english.toSet().size)
+
+        // The other languages' lists get them too: the Russian ones in
+        // Cyrillic, the others as they are (vanilla's have 141 and 29)
+        val localised = Regex("""<nameList([^>]*)>(.*?)</nameList>""", RegexOption.DOT_MATCHES_ALL)
+            .findAll(patch("names.xml"))
+            .map { list -> list.groupValues[1] to Regex("""<name[^>]*>([^<]*)</name>""").findAll(list.groupValues[2]).map { it.groupValues[1].trim() }.toList() }
+            .toList()
+        for (language in listOf("ru", "de", "fr", "it", "es")) {
+            val ofLanguage = localised.filter { it.first.contains("language=\"$language\"") }
+            assertEquals(language, 141 + 140, ofLanguage.single { it.first.contains("sex=\"male\"") }.second.size)
+            assertEquals(language, 29 + 29, ofLanguage.single { it.first.contains("sex=\"female\"") }.second.size)
+        }
+        val russian = localised.filter { it.first.contains("language=\"ru\"") }.flatMap { it.second }
+        assertTrue(russian.takeLast(29).all { name -> name.any { it in 'А'..'я' } })
     }
 
     @Test

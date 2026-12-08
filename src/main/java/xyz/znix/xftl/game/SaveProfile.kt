@@ -118,8 +118,18 @@ class SaveProfile private constructor() {
     }
 
     /**
+     * Forget [record] from [topGames] (or the made-up ones), for the
+     * statistics screen's Delete.
+     */
+    fun removeGameRecord(record: GameRecord) {
+        randomTopGames?.let { games -> randomTopGames = games.filter { it !== record } }
+        topGames = topGames.filter { it !== record }
+        dirty = true
+    }
+
+    /**
      * Forget every game in [topGames] (and any made-up ones), for the
-     * statistics screen's Reset. The achievements stay.
+     * statistics screen's Delete all. The achievements stay.
      */
     fun clearGameRecords() {
         topGames = emptyList()

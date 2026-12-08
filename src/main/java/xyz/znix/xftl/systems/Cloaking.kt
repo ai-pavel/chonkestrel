@@ -30,6 +30,21 @@ class Cloaking(blueprint: SystemBlueprint) : MainSystem(blueprint) {
 
     val active: Boolean get() = timeRemaining != null
 
+    /**
+     * How long since this cloak ended until another of the ship's cloaking
+     * systems can cloak it (see [SHARED_COOLDOWN]), or null once it can.
+     */
+    var sharedCooldown: Float? = null
+        private set
+
+    /**
+     * Whether another of the ship's cloaking systems (see
+     * Ship.cloakingSystems) ended its cloak too recently for this one to
+     * cloak the ship: two can't keep it cloaked nearly all the time.
+     */
+    val blockedByOtherCloak: Boolean
+        get() = ship.cloakingSystems.any { it !== this && it.sharedCooldown != null }
+
     private val cloakSound by onInit { it.sounds.getSample("cloak") }
     private val unCloakSound by onInit { it.sounds.getSample("decloak") }
 
@@ -89,6 +104,10 @@ class Cloaking(blueprint: SystemBlueprint) : MainSystem(blueprint) {
         if (active || ship.isCloakActive)
             return
 
+        // nor straight after the other's cloak ended
+        if (blockedByOtherCloak)
+            return
+
         // Hacking blocks the cloak
         if (isHackActive)
             return
@@ -123,6 +142,8 @@ class Cloaking(blueprint: SystemBlueprint) : MainSystem(blueprint) {
 
         animationTimer = max(0f, animationTimer - dt)
 
+        sharedCooldown = sharedCooldown?.let { it - dt }?.takeIf { it > 0f }
+
         if (timeRemaining != null) {
             timeRemaining = timeRemaining!! - dt
 
@@ -148,6 +169,7 @@ class Cloaking(blueprint: SystemBlueprint) : MainSystem(blueprint) {
                 // the power until the cooldown is finished (or
                 // the system is damaged)
                 ionTimer += COOLDOWN
+                sharedCooldown = SHARED_COOLDOWN
 
                 animationTimer = FADE_TIMER
 
@@ -159,6 +181,7 @@ class Cloaking(blueprint: SystemBlueprint) : MainSystem(blueprint) {
     override fun onJump() {
         super.onJump()
         timeRemaining = null
+        sharedCooldown = null
         endCooldown()
     }
 
@@ -174,18 +197,21 @@ class Cloaking(blueprint: SystemBlueprint) : MainSystem(blueprint) {
     override fun saveSystem(elem: Element, refs: ObjectRefs) {
         SaveUtil.addTagFloat(elem, "timeRemaining", timeRemaining)
         SaveUtil.addTagFloat(elem, "animationTimer", animationTimer)
+        SaveUtil.addTagFloat(elem, "sharedCooldown", sharedCooldown, null)
     }
 
     override fun loadSystem(elem: Element, refs: RefLoader) {
         timeRemaining = SaveUtil.getTagFloatOrNull(elem, "timeRemaining")
         animationTimer = SaveUtil.getTagFloat(elem, "animationTimer")
+        sharedCooldown = SaveUtil.getOptionalTagFloat(elem, "sharedCooldown")
     }
 
     private inner class CloakButton(power: Int, powerPos: IPoint) : SystemPowerButton(ship.sys, power, powerPos) {
 
         override val timeRemaining: Float? get() = this@Cloaking.timeRemaining
         override val duration: Float get() = this@Cloaking.duration
-        override val isOff: Boolean get() = powerSelected == 0 || isPowerLocked || isHackActive
+        override val isOff: Boolean
+            get() = powerSelected == 0 || isPowerLocked || isHackActive || blockedByOtherCloak
 
         override fun click(button: Int) {
             if (button != Input.MOUSE_LEFT_BUTTON)
@@ -197,6 +223,14 @@ class Cloaking(blueprint: SystemBlueprint) : MainSystem(blueprint) {
 
     companion object {
         const val COOLDOWN = 20f
+
+        /**
+         * On a ship with two cloaking systems, how long after one's cloak
+         * ends before the other can cloak it: without it, one cloaking
+         * while the other cools down keeps the ship cloaked 85% of the time
+         * at three bars; with it, about 65%.
+         */
+        const val SHARED_COOLDOWN = 8f
         const val TIME_PER_POWER = 5f
 
         /** The evasion cloaking gives a ship of vanilla's size (see Ship's evasion). */

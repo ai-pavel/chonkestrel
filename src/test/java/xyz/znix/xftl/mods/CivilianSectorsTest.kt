@@ -59,14 +59,16 @@ class CivilianSectorsTest {
             assertNotNull(type.name, type.storeDoubleChance)
             assertNotNull(type.name, type.storeTripleChance)
 
-            // Exactly one quest, offered by the start event so it's always
-            // met, and no vanilla ones (Wild Space's own short quests aside,
+            // Exactly one quest, its giver put by the start event at one of
+            // the sector's beacons, unmarked, for the player to find, and
+            // no vanilla ones (Wild Space's own short quests aside,
             // in games that have them)
             assertTrue(type.name, type.events.none { it.wild == 0 && quests(it.event).isNotEmpty() })
             assertTrue(type.name, type.events.none { it.name == "QUESTS" })
             val start = type.startEvent
             assertEquals(type.name, 1, quests(start).size)
             assertTrue(type.name, start.resolve().givesQuest)
+            assertTrue(type.name, start.resolve().questHidden)
 
             for (quest in quests(start))
                 assertNotNull(quest, events[quest])

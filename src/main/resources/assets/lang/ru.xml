@@ -39,7 +39,9 @@
     <!-- Options -->
     <text name="xftl_options_display">Настройки экрана</text>
     <text name="xftl_button_back">НАЗАД</text>
-    <text name="xftl_button_reset">СБРОС</text>
+    <text name="xftl_button_delete">УДАЛИТЬ</text>
+    <text name="xftl_button_delete_all">УДАЛИТЬ ВСЕ</text>
+    <text name="xftl_stats_delete_confirm">Удалить эту игру\nиз статистики?</text>
     <text name="xftl_stats_reset_confirm">Вы уверены?\nВся статистика\nбудет удалена.</text>
     <text name="xftl_display_title">НАСТРОЙКИ ЭКРАНА</text>
     <text name="xftl_display_desc">Интерфейсу нужно не меньше 1920x1080.</text>
@@ -142,6 +144,22 @@
     <text name="xftl_reward_missiles">ракеты: \1</text>
     <text name="xftl_reward_drones">дрон-комплекты: \1</text>
     <text name="xftl_reward_nothing">ничего</text>
+    <!-- A mixed drone's short name: each of its drones' tokens (see MixedDrones) -->
+    <text name="xftl_drone_token_COMBAT_1">БД1</text>
+    <text name="xftl_drone_token_COMBAT_2">БД2</text>
+    <text name="xftl_drone_token_COMBAT_BEAM">Луч1</text>
+    <text name="xftl_drone_token_COMBAT_BEAM_2">Луч2</text>
+    <text name="xftl_drone_token_COMBAT_FIRE">Огонь</text>
+    <text name="xftl_drone_token_DEFENSE_1">ЗД1</text>
+    <text name="xftl_drone_token_DEFENSE_2">ЗД2</text>
+    <text name="xftl_drone_token_ANTI_DRONE">АД</text>
+    <text name="xftl_drone_token_DRONE_SHIELD_PLAYER">Щит</text>
+    <text name="xftl_drone_token_REPAIR">Рем</text>
+    <text name="xftl_drone_token_BATTLE">Охр</text>
+    <text name="xftl_drone_token_BOARDER">Абр</text>
+    <text name="xftl_drone_token_BOARDER_ION">Див</text>
+    <text name="xftl_drone_mixed_desc">\1 в одном слоте, запускаются вместе. Каждый работает так же, как в двойном или тройном дроне своего вида.</text>
+    <text name="xftl_mercenary_cut">Наемник забирает свою долю, половину: \1.</text>
     <text name="xftl_max_piercing">Макс. пробивание: \1</text>
     <text name="xftl_weapon_combined">\1 в одном: стреляет одновременно по кораблям противника (до \1)</text>
     <text name="xftl_weapon_combined_beam">\1 в одном: один длинный луч сквозь корабли противника (до \1)</text>
@@ -221,4 +239,12 @@
     <text name="xftl_zoltan_shield_boarded">Ваши абордажники захватили два корабля с золтанскими щитами. Инженеры снимают лучший из двух генераторов и подключают его к вашему кораблю.</text>
     <text name="xftl_exit_hold_broken">С гибелью командного корабля блокада разваливается, и флот повстанцев позади вас рвется вперед, чтобы закрыть брешь. Его корабли уже у других выходов с линии. Остался один путь: вперед, прочь из сектора.</text>
 
+    <!-- The hangar's show / hide rooms button: vanilla's own were too wide
+         for it (152, see ship_list_abc.xml) -->
+    <text name="ship_showrooms_button">ОТСЕКИ</text>
+    <text name="ship_hiderooms_button">КОРПУС</text>
+
+    <!-- The autofire button: vanilla's АВТОМ. ОГОНЬ ran into the weapons
+         box's label on a box with three slots, even in the smaller font -->
+    <text name="button_autofire">АВТООГОНЬ</text>
 </FTL>

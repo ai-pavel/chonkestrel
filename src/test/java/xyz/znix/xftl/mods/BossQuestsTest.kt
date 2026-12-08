@@ -44,10 +44,12 @@ class BossQuestsTest {
     fun eachSectorHasItsQuest() {
         for ((sector, quest) in QUESTS) {
             val (steps, counter) = quest
-            // The start marks the first step, ahead
+            // The start puts the first step ahead, unmarked: the player
+            // has to find it
             val start = events["XFTL_${sector}_START"] as Event
             assertEquals(sector, steps.first(), start.questName)
             assertTrue(sector, start.questAhead)
+            assertTrue(sector, start.questHidden)
 
             // Each step can mark the next one, ahead
             for ((step, next) in steps.zipWithNext()) {

@@ -16,14 +16,18 @@ import xyz.znix.xftl.testkit.InGameTest
  * the fight's over.
  */
 class AllyTest {
-    private fun createKit(playerShip: String = "PLAYER_SHIP_THREE_ENEMIES", update: Boolean = true): InGameTest {
+    // (the enemy crewed by default: an automated ship has nobody aboard to
+    // take a bribe)
+    private fun createKit(
+        playerShip: String = "PLAYER_SHIP_THREE_ENEMIES", update: Boolean = true, enemy: String = "TEST_PLAIN_ENEMY"
+    ): InGameTest {
         val kit = InGameTest(
             extraBlueprints = listOf(WingmanTest.BLUEPRINT_XML),
             extraEvents = listOf(WingmanTest.EVENT_XML, TURNCOAT_XML),
             playerShip = playerShip
         )
         if (update) {
-            kit.state.debugSpawnShip(kit.state.eventManager.getShip("TEST_ENEMY"), Difficulty.NORMAL, 0, 1)
+            kit.state.debugSpawnShip(kit.state.eventManager.getShip(enemy), Difficulty.NORMAL, 0, 1)
             kit.state.updateGameState(0.01f)
         }
         return kit
@@ -121,6 +125,22 @@ class AllyTest {
     }
 
     @Test
+    fun anAutomatedWingmanNeverOffersToTurn() {
+        // A drone ship has nobody aboard to take the money
+        val kit = createKit(enemy = "TEST_ENEMY")
+        kit.state.eventDialogueClosed()
+        val wingman = kit.state.wingmen.first()
+        assertTrue(wingman.ship.isAutoScout)
+        assertFalse(kit.state.canTurncoat(wingman))
+
+        wingman.ship.health = wingman.ship.maxHealth / 2
+        kit.state.offerTurncoat(wingman, true)
+        assertFalse(kit.state.isTurncoatOffered)
+        wingman.earlyTurncoatRolled = false
+        assertFalse(kit.state.offerEarlyTurncoat(wingman, true))
+    }
+
+    @Test
     fun anUnhurtWingmanMayOfferAsTheFightStarts() {
         val kit = createKit()
         val first = kit.state.wingmen.first()
@@ -161,7 +181,9 @@ class AllyTest {
             kit.state.debugSpawnShip(kit.state.eventManager.getShip(spec), Difficulty.NORMAL, 0, 1)
             return kit.state.surrenderWillingness(kit.state.enemy!!)
         }
-        assertEquals(1f, surrender("TEST_ENEMY"))
+        assertEquals(1f, surrender("TEST_PLAIN_ENEMY"))
+        // (and an automated ship, with nobody aboard to give up, never)
+        assertEquals(0f, surrender("TEST_ENEMY"))
         assertTrue(surrender("TEST_PIRATE_ENEMY") > 1f)
         assertTrue(surrender("TEST_REBEL_ENEMY") < 1f)
         assertEquals(0f, surrender("TEST_JOINED_ENEMY"))
@@ -211,6 +233,31 @@ class AllyTest {
         assertTrue(kit.state.opponents.size <= Opponent.MAX_ENEMY_SHIPS)
         // and it's never the main ship
         assertFalse(kit.state.mainOpponent!!.ally)
+
+        // It's marked as hired, unlike a bribed wingman, so it takes its
+        // cut of the rewards while it's still fighting, and that's saved
+        assertTrue(allies.single().mercenary)
+        assertTrue(kit.state.isMercenaryFighting)
+        val midFight = InGameState(null, kit.state.content, kit.state.saveGameState())
+        assertTrue(midFight.isMercenaryFighting)
+    }
+
+    @Test
+    fun aMercenaryTakesHalfTheResources() {
+        val total = ResourceSet()
+        total.scrap = 31
+        total.fuel = 3
+        total.missiles = 2
+        total.droneParts = 0
+        val cut = FleetRewards.mercenaryCut(total)
+        // Half of each, rounded down for it, so an odd one's the player's
+        assertEquals(15, cut.scrap)
+        assertEquals(1, cut.fuel)
+        assertEquals(1, cut.missiles)
+        assertEquals(0, cut.droneParts)
+        assertEquals(16, total.scrap)
+        assertEquals(2, total.fuel)
+        assertEquals(1, total.missiles)
     }
 
     companion object {
@@ -224,9 +271,11 @@ class AllyTest {
         <choice><text>Refuse.</text><event/></choice>
     </event>
     <event name="XFTL_TURNCOAT_EARLY" load="XFTL_TURNCOAT"/>
-    <ship name="TEST_PIRATE_ENEMY" auto_blueprint="TEST_ENEMY_SHIP"/>
-    <ship name="TEST_REBEL_ENEMY" auto_blueprint="TEST_ENEMY_SHIP"/>
-    <ship name="TEST_JOINED_ENEMY" auto_blueprint="TEST_ENEMY_SHIP"/>
+    <!-- (crewed: an automated ship never surrenders) -->
+    <ship name="TEST_PLAIN_ENEMY" auto_blueprint="TEST_CREWED_ENEMY_SHIP"/>
+    <ship name="TEST_PIRATE_ENEMY" auto_blueprint="TEST_CREWED_ENEMY_SHIP"/>
+    <ship name="TEST_REBEL_ENEMY" auto_blueprint="TEST_CREWED_ENEMY_SHIP"/>
+    <ship name="TEST_JOINED_ENEMY" auto_blueprint="TEST_CREWED_ENEMY_SHIP"/>
 </FTL>
 """
     }

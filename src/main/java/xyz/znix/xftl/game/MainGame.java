@@ -627,21 +627,34 @@ public class MainGame implements Game {
             return local;
         }
 
-        // There's a text file which contains the path to the ftl.dat file
+        // There's a text file which contains the path to the ftl.dat file:
+        // the one the player picked (or wrote there), or the only one found
+        // when the game first started. If that was found, and there are
+        // more now (the player installed another copy, or the game learned
+        // to find it), the player picks one in the datafile selection screen.
         Path ftlPathFile = PlatformSpecific.INSTANCE.getFtlDatPathFile();
         Path saved = readSavedFtlDat(ftlPathFile);
+        List<FTLFinder.Installation> installations = null;
         if (saved != null) {
-            return saved;
+            if (!wasFoundAutomatically(ftlPathFile)) {
+                return saved;
+            }
+            installations = FTLFinder.INSTANCE.findInstallations();
+            if (installations.size() <= 1) {
+                return saved;
+            }
+            System.out.println("Found " + installations.size() + " copies of FTL, letting the player pick one");
+            return null;
         }
 
         // If there's exactly one FTL installation, use it (and remember
         // it). If there are several, the player picks one in the datafile
         // selection screen.
-        List<FTLFinder.Installation> installations = FTLFinder.INSTANCE.findInstallations();
+        installations = FTLFinder.INSTANCE.findInstallations();
         if (installations.size() == 1) {
             Path found = installations.get(0).getPath();
             System.out.println("Found FTL: " + installations.get(0));
-            saveFtlDatPath(found);
+            saveFtlDatPath(found, true);
             return found;
         }
 
@@ -660,14 +673,31 @@ public class MainGame implements Game {
     }
 
     /**
-     * Remember the ftl.dat file to use, in the file the game looks for it
-     * in next time.
+     * Remember the ftl.dat file the player picked, in the file the game
+     * looks for it in next time.
      */
     public static void saveFtlDatPath(@NotNull Path ftlDat) {
+        saveFtlDatPath(ftlDat, false);
+    }
+
+    // The line under the path in the ftl.dat path file when the game found
+    // it by itself, as the only copy of FTL, rather than the player picking
+    // it (see findFtlDat)
+    private static final String FOUND_AUTOMATICALLY = "# Found automatically";
+
+    /**
+     * Remember the ftl.dat file to use, in the file the game looks for it
+     * in next time, and whether it was {@code foundAutomatically}.
+     */
+    private static void saveFtlDatPath(@NotNull Path ftlDat, boolean foundAutomatically) {
         Path ftlPathFile = PlatformSpecific.INSTANCE.getFtlDatPathFile();
+        String contents = ftlDat.toAbsolutePath().toString();
+        if (foundAutomatically) {
+            contents += "\n" + FOUND_AUTOMATICALLY + "\n";
+        }
         try {
             Utils.createDirectories(ftlPathFile.getParent());
-            Files.writeString(ftlPathFile, ftlDat.toAbsolutePath().toString(), StandardCharsets.UTF_8);
+            Files.writeString(ftlPathFile, contents, StandardCharsets.UTF_8);
         } catch (IOException e) {
             System.err.println("Failed to save the ftl.dat path to: " + ftlPathFile);
             //noinspection CallToPrintStackTrace
@@ -682,7 +712,9 @@ public class MainGame implements Game {
 
         String rawPath;
         try {
-            rawPath = Files.readString(ftlPathFile).strip();
+            // (the first line: there can be a comment under it, see
+            // FOUND_AUTOMATICALLY)
+            rawPath = Files.readString(ftlPathFile).strip().lines().findFirst().orElse("").strip();
         } catch (IOException e) {
             // Abort in this case, since there's probably something valid there.
             throw new RuntimeException(e);
@@ -704,6 +736,18 @@ public class MainGame implements Game {
         }
 
         return ftlDat;
+    }
+
+    /**
+     * Whether the ftl.dat path file's path was found automatically, rather
+     * than picked by the player (see {@link #saveFtlDatPath(Path, boolean)}).
+     */
+    private static boolean wasFoundAutomatically(Path ftlPathFile) {
+        try {
+            return Files.readString(ftlPathFile).lines().anyMatch(line -> line.strip().equals(FOUND_AUTOMATICALLY));
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     private SaveProfile loadProfile() {

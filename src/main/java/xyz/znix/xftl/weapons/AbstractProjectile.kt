@@ -568,6 +568,15 @@ abstract class AbstractWeaponProjectile(val type: AbstractWeaponBlueprint, val t
         type.hitShipSounds?.get()?.play()
     }
 
+    /**
+     * Settle now whether this misses, rather than as it reaches the target
+     * (see resolveMissed): for a shot that's aimed somewhere else if it's
+     * going to miss, such as an Anti-Ship Battery's (see AsbProjectile).
+     */
+    protected fun presetMissed(value: Boolean) {
+        missed = value
+    }
+
     private fun resolveMissed() {
         if (missed != null)
             return

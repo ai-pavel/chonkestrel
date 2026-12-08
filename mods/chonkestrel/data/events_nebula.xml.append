@@ -378,7 +378,7 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 <event name="XFTL_RADFIELDS_START">
 	<text load="XFTL_RADFIELDS_START"/>
 	<environment type="nebula"/>
-	<quest event="XFTL_RADFIELDS_STATION" xftlAhead="true"/>
+	<quest event="XFTL_RADFIELDS_STATION" xftlAhead="true" xftlHidden="true"/>
 </event>
 
 <event name="XFTL_RADFIELDS_COLONY">
@@ -502,7 +502,7 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 <event name="XFTL_MIRAGE_EXPANSE_START">
 	<text load="XFTL_MIRAGE_EXPANSE_START"/>
 	<environment type="nebula"/>
-	<quest event="XFTL_MIRAGE_GHOSTS" xftlAhead="true"/>
+	<quest event="XFTL_MIRAGE_GHOSTS" xftlAhead="true" xftlHidden="true"/>
 </event>
 
 <event name="XFTL_MIRAGE_DISTRESS">
@@ -629,7 +629,7 @@ Expanse and the Dark Reach, where most beacons are one kind of nebula
 <event name="XFTL_DARK_REACH_START">
 	<text load="XFTL_DARK_REACH_START"/>
 	<environment type="nebula"/>
-	<quest event="XFTL_DARK_HULK_TRAIL" xftlAhead="true"/>
+	<quest event="XFTL_DARK_HULK_TRAIL" xftlAhead="true" xftlHidden="true"/>
 </event>
 
 <event name="XFTL_DARK_LIGHTHOUSE">

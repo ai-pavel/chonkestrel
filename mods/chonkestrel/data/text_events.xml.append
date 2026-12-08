@@ -144,7 +144,6 @@
 <text name="text_XFTL_REMNANT_START_1">Federation colonists and Rebel deserters are hiding out in this sector together. A month ago, they'd have shot each other on sight. Now they share the same fear of the hum.</text>
 <text name="text_XFTL_REMNANT_START_2">The beacon's traffic control only broadcasts on old radio bands. Use anything newer, the colonists say, and CONCORD starts listening.</text>
 <text name="text_XFTL_REMNANT_START_3">Patched-up stations fly Federation and Rebel flags side by side. The locals are wary, but friendly to anyone who isn't humming.</text>
-<text name="event_XFTL_REMNANT_START_c1_choice">Answer a colony administrator's hail.</text>
 <text name="event_XFTL_REMNANT_DRYDOCK_text">A drydock built for ships of every size is still running at this beacon, crewed by Federation and Rebel engineers alike. The dockmaster offers to patch up your hull.</text>
 <text name="event_XFTL_REMNANT_DRYDOCK_c1_choice">Repair some of the hull.</text>
 <text name="event_XFTL_REMNANT_DRYDOCK_c1_text">The dock's crew patch the worst of the damage.</text>
@@ -173,7 +172,6 @@
 <text name="ship_XFTL_REMNANT_RAIDER_destroyed_text">The colony's jammers come back on, and its governor sends up what supplies they can spare.</text>
 <text name="ship_XFTL_REMNANT_RAIDER_deadCrew_text">The colony's governor thanks you, and sends up what supplies they can spare.</text>
 <text name="event_XFTL_ANVIL_START_text">The Anvil Yards. Hidden in the asteroid belts of this sector, the Federation built the ships of Project Chonkestrel: heavy cruisers twice the size of a Kestrel, built fast to an old design, with no network and no computers worth the name. Its engineers used to be embarrassed by them. Now the Yards are the one shipyard CONCORD can't see into, and its ships are searching the belts for them.</text>
-<text name="event_XFTL_ANVIL_START_c1_choice">Answer the Yards' chief engineer.</text>
 <text name="event_XFTL_ANVIL_YARD_text">The Yards' chief engineer looks your ship over. "We can't finish the cruisers before CONCORD finds us, but we can refit your ship. Pick one, and we'll get to work."</text>
 <text name="event_XFTL_ANVIL_YARD_c1_choice">Expand the reactor.</text>
 <text name="event_XFTL_ANVIL_YARD_c1_text">The engineers install a reactor core meant for one of the cruisers.</text>
@@ -727,7 +725,6 @@
 <text name="event_XFTL_CHORUS_LOYALISTS_c3_text">CONCORD's ship runs the numbers, and leaves. The loyalists can't decide whether to thank you or curse you, so they do both, send over what they can spare, and one of their officers asks to join a ship that size.</text>
 <text name="ship_XFTL_CHORUS_CONCORD_HUNTER_destroyed_text">The loyalists' captain grudgingly sends over supplies, and one of their gunners. "Don't tell anyone I did this."</text>
 <text name="event_XFTL_QUIET_START_text">The Quiet. Zoltan monks have kept this sector in meditation for a thousand years, and their calm is so strong it drowns out the hum completely. Ships of every race have come here to hide in it. Your crew can hear themselves think again.</text>
-<text name="event_XFTL_QUIET_START_c1_choice">Answer the monastery's hail.</text>
 <text name="text_XFTL_QUIET_EMPTY_1">There's nothing at this beacon, and nothing on the comms. Your crew have forgotten how good silence sounds.</text>
 <text name="text_XFTL_QUIET_EMPTY_2">A few refugee ships are anchored here, their crews asleep. Nobody has slept properly in weeks.</text>
 <text name="text_XFTL_QUIET_EMPTY_3">A Zoltan monk floats alone at the beacon, meditating in a pressure suit. It nods to you as you pass.</text>

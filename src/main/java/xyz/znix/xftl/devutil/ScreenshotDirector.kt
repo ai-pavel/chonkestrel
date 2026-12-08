@@ -20,6 +20,7 @@ import xyz.znix.xftl.sector.Beacon
 import xyz.znix.xftl.sector.GameMap
 import xyz.znix.xftl.sys.GameContainer
 import xyz.znix.xftl.sys.LWJGLGameContainer
+import xyz.znix.xftl.weapons.WeaponSizes
 import java.awt.image.BufferedImage
 import java.io.File
 import java.nio.ByteBuffer
@@ -416,12 +417,16 @@ class ScreenshotDirector(
          * A beacon with a store, in a hostile sector near the end of the
          * game, that sells at least [STORE_COMBINED_WEAPONS] double or triple
          * weapons (see doc/game/stores.md), to show them off, and systems: it tries the
-         * beacons of such sectors in turn, until one has.
+         * beacons of such sectors in turn, until one has, and one of the
+         * weapons is the Advanced Edition's and one of the drones a mixed
+         * drone (see MixedDrones), or else the first with the weapons and
+         * systems.
          */
         private fun storeWithCombinedWeapons(game: InGameState): Beacon {
             val map = game.gameMap
             val type = map.sectorType(ACT_TWO_SECTOR) ?: error("Missing the sector $ACT_TWO_SECTOR (is the mod enabled?)")
             var fallback: Beacon? = null
+            var withoutTheNewOnes: Beacon? = null
             repeat(STORE_SECTOR_TRIES) {
                 val info = map.SectorInfo(GameMap.SECTOR_COUNT - 2, 0, type, GameMap.SectorClass.HOSTILE)
                 val sector = map.generateSector(info, game)
@@ -434,14 +439,27 @@ class ScreenshotDirector(
                     val combined = store.weapons.count {
                         it != null && it.isCombined && it.combinedOf.none { part -> part in Ship.RANDOMIZE_EXCLUDED }
                     }
+                    val advanced = store.weapons.count {
+                        it != null && it.isCombined && it.combinedOf.all { part -> part in WeaponSizes.ADVANCED_EDITION_WEAPONS }
+                    }
+                    val mixed = store.drones.count { it != null && it.isMixed }
                     if (combined >= STORE_COMBINED_WEAPONS && StoreData.Section.SYSTEMS in store.sections) {
-                        println("[screenshots] A store with $combined double or triple weapons and systems")
-                        return beacon
+                        if (advanced > 0 && mixed > 0) {
+                            println("[screenshots] A store with $combined double or triple weapons ($advanced the Advanced Edition's), $mixed mixed drones and systems")
+                            return beacon
+                        }
+                        if (withoutTheNewOnes == null)
+                            withoutTheNewOnes = beacon
                     }
                     if (fallback == null && combined > 0)
                         fallback = beacon
-                    beacon.hasStore = false
+                    if (beacon != withoutTheNewOnes && beacon != fallback)
+                        beacon.hasStore = false
                 }
+            }
+            withoutTheNewOnes?.let {
+                println("[screenshots] No store with the Advanced Edition's double or triple weapons and mixed drones, using one without")
+                return it
             }
             println("[screenshots] No store with $STORE_COMBINED_WEAPONS double or triple weapons and systems, using another")
             return fallback ?: error("No store with double or triple weapons")
@@ -483,13 +501,15 @@ class ScreenshotDirector(
 
         /**
          * The Chonkestrel's weapons in the site's fights: double and triple
-         * ones of every kind, as many as each weapons system can power at
-         * once, so they all fire (XFTL_RANDOMIZE's fill every slot, whether
-         * or not there's the power for them).
+         * ones of every kind, half of them the Advanced Edition's (the flak,
+         * the Ion Stunner, the Chain Burst Laser and the Stun Bomb), as many
+         * as each weapons system can power at once (8), so they all fire
+         * (XFTL_RANDOMIZE's fill every slot, whether or not there's the
+         * power for them).
          */
         private val SITE_WEAPONS = listOf(
-            "BEAM_LONG" to 2, "MISSILES_2_PLAYER" to 3, "LASER_HEAVY_1" to 3, "BEAM_1" to 1,
-            "LASER_BURST_3" to 2, "ION_1" to 3, "BOMB_1" to 3, "LASER_BURST_2" to 1,
+            "SHOTGUN" to 2, "MISSILES_2_PLAYER" to 3, "ION_STUN" to 3, "BEAM_1" to 1,
+            "LASER_CHAINGUN" to 2, "ION_1" to 3, "BOMB_STUN" to 3, "LASER_BURST_2" to 1,
         )
 
         /**

@@ -51,12 +51,14 @@ for big ships, and use big hostile ships when there are some. See
 (`<weapon name="RANDOM" xftlCombined="true"/>`) is always a double one, or a
 third of the time a triple one (see [weapon-sizes.md](../game/weapon-sizes.md)).
 A quest with `xftlAhead="true"` (`<quest event="..." xftlAhead="true"/>`)
-goes on the way to the sector's exit, at least three jumps on and as near the
-exit as it can be, or else in the next sector (`Sector.addQuest`). One with
+goes at any beacon at least two jumps on that isn't behind the player (no
+further from the sector's exit than they are), as vanilla's quests go
+anywhere, or else in the next sector (`Sector.addQuest`). One with
 `xftlHidden="true"` isn't marked on the map, keeps its beacon's hazards, and
-says nothing when it's added, so it's a trap waiting at one of the beacons
-(`Beacon.hasHiddenQuest`): the archivist who sells the ship's data
-(`XFTL_CIV_ARCHIVIST_AMBUSH`). An event's
+says nothing when it's added, so it waits at one of the beacons for the
+player to find (`Beacon.hasHiddenQuest`): the archivist who sells the ship's
+data (`XFTL_CIV_ARCHIVIST_AMBUSH`), and every sector's own quest, put by its
+start event (the boss, nebula, civilian and hybrid sectors'). An event's
 ship with `xftlAlone="true"` fights alone, with no wingmen, and is never a
 bigger version, so its rewards come once (for quests, whose rewards are set
 by hand).

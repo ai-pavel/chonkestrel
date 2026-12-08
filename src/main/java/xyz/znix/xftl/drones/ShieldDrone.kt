@@ -48,7 +48,7 @@ class ShieldDrone(type: DroneBlueprint) : AbstractExternalDrone(type, false) {
         // share of the way through each other's charge (see
         // doc/game/drone-sizes.md), rather than all at once
         if (copyIndex > 0)
-            cooldown = typeCooldown * (1f + copyIndex.toFloat() / type.combinedCount)
+            cooldown = typeCooldown * (1f + copyIndex.toFloat() / copyCount)
     }
 
     override fun onInit() {

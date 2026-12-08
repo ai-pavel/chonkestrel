@@ -30,6 +30,34 @@ class CrewNamePresetTest {
     }
 
     @Test
+    fun testRussianPresets() {
+        // In Russian, every preset has its own version, in Cyrillic (see
+        // assets/data/names/ru), as many names as the Latin one, in the same
+        // order, and as short
+        val cyrillic = Regex("""[А-Яа-яЁё][А-Яа-яЁё' -]*""")
+        for (preset in CrewNameManager.PRESETS) {
+            val latin = CrewNameManager(df, "en", preset).names
+            val russian = CrewNameManager(df, "ru", preset).names
+            val male = russian.filter { it.isMale }.flatMap { it.names }
+            val female = russian.filter { !it.isMale }.flatMap { it.names }
+
+            assertEquals(preset, 100, male.size)
+            assertEquals(preset, 100, female.size)
+            assertEquals(preset, (male + female).size, (male + female).toSet().size)
+            for (name in male + female) {
+                assertTrue("$preset: $name", cyrillic.matches(name) && name.length <= 14)
+            }
+            assertEquals(preset, latin.map { it.isMale }, russian.map { it.isMale })
+        }
+
+        // A language without its own versions has the Latin ones
+        assertEquals(
+            CrewNameManager(df, "en", "irish").names.map { it.names },
+            CrewNameManager(df, "de", "irish").names.map { it.names }
+        )
+    }
+
+    @Test
     fun testAllPresets() {
         val all = CrewNameManager(df, "en", CrewNameManager.ALL_PRESET)
         val names = all.names.flatMap { it.names }.toSet()

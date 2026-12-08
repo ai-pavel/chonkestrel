@@ -221,8 +221,9 @@ class AchievementsWindow(private val game: InGameState, private val close: () ->
         private val textY: Int = centredBaseline(bigButtonFont, size.y)
 
         override fun draw(g: Graphics) {
-            g.colour = if (hovered) Constants.UI_BUTTON_HOVER else Constants.SECTOR_CUTOUT_TEXT
-            Buttons.drawRounded(g, pos.x, pos.y, size.x, size.y, 4)
+            // (bordered, as every back button is)
+            val colour = if (hovered) Constants.UI_BUTTON_HOVER else Constants.SECTOR_CUTOUT_TEXT
+            Buttons.drawButtonShape(g, pos.x, pos.y, size.x, size.y, colour, true)
             val textX = (size.x - bigButtonFont.getWidth(label)) / 2f
             bigButtonFont.drawString(pos.x + textX, pos.y + textY.f, label, Constants.JUMP_DISABLED_TEXT)
         }

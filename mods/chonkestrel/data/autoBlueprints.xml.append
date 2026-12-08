@@ -18877,10 +18877,10 @@
 		<drone name="XFTL_X2_BATTLE" />
 		<drone name="BATTLE" />
 		<drone name="REPAIR" />
-		<drone name="XFTL_X2_DEFENSE_1" />
+		<drone name="XFTL_MIX_DEFENSE_1__DEFENSE_1__ANTI_DRONE" />
 		<drone name="DEFENSE_1" />
 		<drone name="COMBAT_1" />
-		<drone name="XFTL_X2_COMBAT_1" />
+		<drone name="XFTL_MIX_COMBAT_1__COMBAT_1__COMBAT_BEAM" />
 		<drone name="COMBAT_BEAM" />
 		<drone name="DEFENSE_1" />
 	</droneList>
@@ -19381,7 +19381,7 @@
         <drone name="COMBAT_1" />
         <drone name="DEFENSE_1" />
         <drone name="REPAIR" />
-        <drone name="XFTL_X2_COMBAT_1" />
+        <drone name="XFTL_MIX_COMBAT_1__COMBAT_BEAM" />
     </droneList>
     <health amount="30" />
     <maxPower amount="21" />
@@ -19909,7 +19909,7 @@
                 <number>0</number>
             </slot>
         </hacking>
-        <weapons power="3" room="17" start="true" img="room_weapons">
+        <weapons power="4" room="17" start="true" img="room_weapons">
             <slot>
                 <direction>up</direction>
                 <number>1</number>
@@ -19922,11 +19922,11 @@
         <weapon name="LASER_CHAINGUN" />
         <weapon name="ION_STUN" />
         <weapon name="LASER_CHAINGUN" slot="5" />
-        <weapon name="ION_STUN" />
+        <weapon name="XFTL_X2_ION_STUN" />
     </weaponList>
     <droneList count="0" drones="18" />
     <health amount="30" />
-    <maxPower amount="12" />
+    <maxPower amount="13" />
     <crewCount amount="1" class="anaerobic" room="8" />
     <crewCount amount="1" class="anaerobic" room="5" />
     <crewCount amount="1" class="anaerobic" room="9" />
@@ -20459,7 +20459,7 @@
     <droneList count="3" drones="30">
         <drone name="BOARDER" />
         <drone name="DEFENSE_1" />
-        <drone name="XFTL_X2_BOARDER" />
+        <drone name="XFTL_MIX_BOARDER__BOARDER_ION" />
     </droneList>
     <health amount="30" />
     <maxPower amount="18" />
@@ -20783,7 +20783,7 @@
     <maxSystems>11</maxSystems>
     <weaponList count="2" missiles="0">
         <weapon name="SHOTGUN_PLAYER" />
-        <weapon name="SHOTGUN_PLAYER" slot="5" />
+        <weapon name="XFTL_X2_SHOTGUN_PLAYER" slot="5" />
     </weaponList>
     <droneList count="0" drones="0" />
     <health amount="30" />
@@ -21397,7 +21397,7 @@
             </slot>
         </shields>
         <oxygen power="1" room="21" start="true" img="room_oxygen_3" />
-        <weapons power="2" room="22" start="true" img="room_weapons">
+        <weapons power="3" room="22" start="true" img="room_weapons">
             <slot>
                 <direction>up</direction>
                 <number>1</number>
@@ -21421,11 +21421,11 @@
         <weapon name="LASER_BURST_2" />
         <weapon name="ION_STUN" />
         <weapon name="LASER_BURST_2" slot="5" />
-        <weapon name="ION_STUN" />
+        <weapon name="XFTL_X2_ION_STUN" />
     </weaponList>
     <droneList count="0" drones="6" />
     <health amount="30" />
-    <maxPower amount="15" />
+    <maxPower amount="16" />
     <crewCount amount="1" class="human" room="11" />
     <crewCount amount="1" class="human" room="12" />
     <crewCount amount="1" class="human" room="19" />
@@ -21525,7 +21525,7 @@
         <drone name="COMBAT_BEAM" />
         <drone name="DEFENSE_1" />
         <drone name="COMBAT_BEAM" />
-        <drone name="XFTL_X2_COMBAT_BEAM" />
+        <drone name="XFTL_MIX_COMBAT_1__COMBAT_BEAM__COMBAT_BEAM" />
     </droneList>
     <health amount="30" />
     <maxPower amount="15" />
@@ -21632,7 +21632,7 @@
     <maxSystems>13</maxSystems>
     <weaponList count="2" missiles="4">
         <weapon name="ION_CHARGEGUN" />
-        <weapon name="ION_CHARGEGUN" slot="5" />
+        <weapon name="XFTL_X2_ION_CHARGEGUN" slot="5" />
     </weaponList>
     <droneList count="1" drones="30">
         <drone name="COMBAT_BEAM" />
@@ -21849,7 +21849,7 @@
     <maxSystems>13</maxSystems>
     <weaponList count="2" missiles="2">
         <weapon name="LASER_CHAINGUN" />
-        <weapon name="LASER_CHAINGUN" slot="5" />
+        <weapon name="XFTL_X2_LASER_CHAINGUN" slot="5" />
     </weaponList>
     <droneList count="0" drones="15" />
     <health amount="30" />
@@ -21934,7 +21934,7 @@
             </slot>
         </hacking>
         <teleporter power="1" room="18" start="true" />
-        <weapons power="2" room="21" start="true" img="room_weapons">
+        <weapons power="3" room="21" start="true" img="room_weapons">
             <slot>
                 <direction>up</direction>
                 <number>1</number>
@@ -21948,15 +21948,15 @@
     </systemList>
     <maxCrew>18</maxCrew>
     <maxSystems>13</maxSystems>
-    <weaponList count="4" missiles="40">
+    <weaponList count="4" missiles="48">
         <weapon name="BOMB_LOCK" />
         <weapon name="BOMB_STUN" />
         <weapon name="BOMB_LOCK" slot="5" />
-        <weapon name="BOMB_STUN" />
+        <weapon name="XFTL_X2_BOMB_STUN" />
     </weaponList>
     <droneList count="0" drones="0" />
     <health amount="30" />
-    <maxPower amount="12" />
+    <maxPower amount="13" />
     <crewCount amount="1" class="engi" room="7" />
     <crewCount amount="1" class="anaerobic" room="0" />
     <crewCount amount="1" class="mantis" room="6" />
@@ -22163,7 +22163,7 @@
     <weaponList count="3" missiles="0">
         <weapon name="LASER_CHARGEGUN_PLAYER" />
         <weapon name="BEAM_1" />
-        <weapon name="LASER_CHARGEGUN_PLAYER" slot="5" />
+        <weapon name="XFTL_X2_LASER_CHARGEGUN_PLAYER" slot="5" />
     </weaponList>
     <droneList count="3" drones="30">
         <drone name="DRONE_SHIELD_PLAYER" />

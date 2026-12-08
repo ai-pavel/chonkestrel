@@ -50,7 +50,14 @@ beyond the fight:
   with the game): it turns up with the next fight's enemy ships (not a
   boss's), in a window of its own, and if they'd have filled all three, it
   ties one of them up (one fewer comes). A second one hired before then
-  replaces the first. The events: the Mantis guild's sell-swords in the
+  replaces the first. If it's still fighting when the enemy ships are all
+  dealt with (not destroyed, and its crew not lost), it takes its cut:
+  half the fight's scrap, fuel, missiles and drone parts (rounded down for
+  it), but none of the items (`FleetRewards.mercenaryCut`,
+  `MERCENARY_SHARE`), said in the rewards window, which the rewards always
+  go through with one about (`InGameState.isMercenaryFighting`). A ship's
+  event that does more than give resources (a choice, say) is shown
+  whole, uncut. A bribed wingman takes nothing: it's saving itself. The events: the Mantis guild's sell-swords in the
   civilian sectors (`XFTL_CIV_SELLSWORDS`, 30 scrap, or haggle) and a
   pirate in the pirate sectors (`XFTL_PIRATE_SELLSWORD`, 20 scrap, and she
   might take it and run; with a Mantis aboard to remind her of the guild,

@@ -18,8 +18,10 @@
             <widget type="image" pBottom="0" h="15" iy="31" pLeft="20" pRight="20" ix="27" w="30"/>
             <widget type="image" pBottom="0" h="15" iy="31" pRight="-7" ix="-27"/>
 
+            <!-- (a long message is broken into lines to fit the box: 286 less
+                 its padding) -->
             <widget type="label" id="message" text="noloc:change me in code xyz"
-                    font="HL1" scale="2" colour="glow-white"
+                    font="HL1" scale="2" colour="glow-white" wrap="266"
                     pLeft="10" pRight="10" pTop="16" pBottom="15"/>
         </widget>
         <widget type="hbox" pLeft="-7" pRight="-7" id="button-box">

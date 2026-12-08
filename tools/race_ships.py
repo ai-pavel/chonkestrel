@@ -103,7 +103,7 @@ SHIPS = [
             (0, 0, 2, 2, S("drones", 2)), (0, 2, 2, 2, S("drones", 2)),
             (2, 0, 2, 2, S("shields", 2)), (2, 2, 2, 2, S("weapons", 3)), (5, 0, 1, 4, None)]}],
         "weapons": [["ION_4"], ["XFTL_X2_ION_1"]], "missiles": 0,
-        "drones": ["COMBAT_1", "DEFENSE_1", "REPAIR", "XFTL_X2_COMBAT_1"], "drone_parts": 40, "drone_slots": 3,
+        "drones": ["COMBAT_1", "DEFENSE_1", "REPAIR", "XFTL_MIX_COMBAT_1__COMBAT_BEAM"], "drone_parts": 40, "drone_slots": 3,
         "augments": ["NANO_MEDBAY", "DRONE_SPEED"],
         "crew": [("engi", "pilot", 0), ("engi", "shields", 0), ("engi", "shields", 1), ("engi", "weapons", 0),
                  ("engi", "weapons", 1), ("engi", "engines", 0)],
@@ -190,11 +190,11 @@ SHIPS = [
         # (through its middle, half way down the engines and piloting rooms,
         # which get taller, where the gap in the rear carries on)
         "cuts": [{"line": 4, "add": 4, "shift": 17, "rooms": [
-            (5, 0, 2, 2, S("hacking", 1)), (5, 2, 2, 2, S("weapons", 3))]}],
+            (5, 0, 2, 2, S("hacking", 1)), (5, 2, 2, 2, S("weapons", 4))]}],
         # (its second backup battery in the empty room by the teleporter)
         "systems": {4: S("battery", 1)},
         "drop": ["oxygen"], "enable": {"teleporter": 1, "battery": 1},
-        "weapons": [["LASER_CHAINGUN", "ION_STUN"], ["LASER_CHAINGUN", "ION_STUN"]], "missiles": 6,
+        "weapons": [["LASER_CHAINGUN", "ION_STUN"], ["LASER_CHAINGUN", "XFTL_X2_ION_STUN"]], "missiles": 6,
         "drones": [], "drone_parts": 18, "drone_slots": 2,
         "augments": [],
         "crew": [("anaerobic", "pilot", 0), ("anaerobic", "shields", 0), ("anaerobic", "weapons", 0),
@@ -284,7 +284,7 @@ SHIPS += [
             (1, 0, 2, 2, S("teleporter", 1)), (1, 2, 2, 2, S("medbay", 1)), (3, 0, 2, 4, None), (6, 0, 1, 4, None),
             (7, 0, 2, 2, S("weapons", 2)), (9, 0, 2, 2, S("drones", 2)), (7, 2, 4, 2, None)]}],
         "weapons": [["LASER_BURST_1"], ["LASER_BURST_1"]], "missiles": 0,
-        "drones": ["BOARDER", "DEFENSE_1", "XFTL_X2_BOARDER"], "drone_parts": 30, "drone_slots": 2,
+        "drones": ["BOARDER", "DEFENSE_1", "XFTL_MIX_BOARDER__BOARDER_ION"], "drone_parts": 30, "drone_slots": 2,
         "augments": ["CREW_STIMS"],
         "crew": [("mantis", "pilot", 0), ("mantis", "shields", 0), ("mantis", "weapons", 0), ("mantis", "engines", 0),
                  ("mantis", "doors", 0), ("mantis", "sensors", 0), ("mantis", "oxygen", 0), ("mantis", "drones", 0)],
@@ -335,7 +335,7 @@ SHIPS += [
         # (its second backup battery in the empty room by the shields)
         "systems": {6: S("battery", 1)},
         "drop": ["oxygen"], "enable": {"hacking": 1, "battery": 1, "weapons": 2},
-        "weapons": [["SHOTGUN_PLAYER"], ["SHOTGUN_PLAYER"]], "missiles": 0,
+        "weapons": [["SHOTGUN_PLAYER"], ["XFTL_X2_SHOTGUN_PLAYER"]], "missiles": 0,
         "drones": [], "drone_parts": 0, "drone_slots": 2,
         "augments": [],
         "crew": [("anaerobic", "pilot", 0), ("anaerobic", "shields", 0), ("anaerobic", "weapons", 0),
@@ -474,10 +474,10 @@ SHIPS += [
         # body and nose carry on cleanly)
         "cuts": [{"line": 2, "add": 4, "rooms": [
             (0, 0, 2, 2, S("engines", 2)), (2, 0, 2, 2, S("shields", 2)), (0, 2, 2, 2, None),
-            (2, 2, 2, 2, S("oxygen", 1)), (6, 0, 2, 2, S("weapons", 2)), (6, 2, 2, 2, None),
+            (2, 2, 2, 2, S("oxygen", 1)), (6, 0, 2, 2, S("weapons", 3)), (6, 2, 2, 2, None),
             (8, 0, 2, 1, S("sensors", 1)), (8, 1, 2, 3, None), (10, 0, 2, 4, S("medbay", 1)),
             (12, 0, 3, 4, None)]}],
-        "weapons": [["LASER_BURST_2", "ION_STUN"], ["LASER_BURST_2", "ION_STUN"]], "missiles": 8,
+        "weapons": [["LASER_BURST_2", "ION_STUN"], ["LASER_BURST_2", "XFTL_X2_ION_STUN"]], "missiles": 8,
         "drones": [], "drone_parts": 6, "drone_slots": 2,
         "augments": [],
         "crew": [("human", "pilot", 0), ("human", "shields", 0), ("human", "shields", 1), ("human", "weapons", 0),
@@ -495,7 +495,7 @@ SHIPS += [
             (0, 0, 2, 2, S("drones", 2)), (2, 0, 2, 2, S("drones", 2)), (0, 2, 2, 2, S("weapons", 2)),
             (2, 2, 2, 2, None), (7, 0, 1, 4, None)]}],
         "weapons": [["LASER_BURST_2"], ["XFTL_X2_LASER_BURST_2"]], "missiles": 0,
-        "drones": ["COMBAT_BEAM", "DEFENSE_1", "COMBAT_BEAM", "XFTL_X2_COMBAT_BEAM"], "drone_parts": 40,
+        "drones": ["COMBAT_BEAM", "DEFENSE_1", "COMBAT_BEAM", "XFTL_MIX_COMBAT_1__COMBAT_BEAM__COMBAT_BEAM"], "drone_parts": 40,
         "drone_slots": 3, "augments": ["DEFENSE_SCRAMBLER"],
         "crew": [("engi", "pilot", 0), ("engi", "shields", 0), ("engi", "weapons", 0), ("engi", "weapons", 1),
                  ("engi", "engines", 0), ("anaerobic", "hacking", 0)],
@@ -509,7 +509,7 @@ SHIPS += [
         "cuts": [{"line": 5, "add": 4, "rooms": [
             (0, 0, 2, 2, S("shields", 2)), (2, 0, 2, 2, S("shields", 2)), (4, 0, 2, 2, S("weapons", 3)),
             (0, 2, 2, 2, S("battery", 1)), (2, 2, 4, 2, None), (6, 0, 2, 4, None), (8, 0, 5, 4, None)]}],
-        "weapons": [["ION_CHARGEGUN"], ["ION_CHARGEGUN"]], "missiles": 4,
+        "weapons": [["ION_CHARGEGUN"], ["XFTL_X2_ION_CHARGEGUN"]], "missiles": 4,
         "drones": ["COMBAT_BEAM"], "drone_parts": 30, "drone_slots": 2,
         "augments": ["ENERGY_SHIELD", "ENERGY_SHIELD"],
         "crew": [("energy", "pilot", 0), ("energy", "shields", 0), ("energy", "shields", 1),
@@ -519,7 +519,7 @@ SHIPS += [
     {
         "vanilla": "PLAYER_SHIP_FED_3", "name": "PLAYER_SHIP_XFTL_FED_3", "img": "chonkatidae",
         "title": "The Chonkatidae", "class": "Chonkatidae",
-        "desc": "The Fregatidae, with two Artillery Beams, a Dual Shot Laser in each weapons system, and a "
+        "desc": "The Fregatidae, with its Flak Artillery and an Artillery Beam, a Dual Shot Laser in each weapons system, and a "
                 "Federation crew of humans with Zoltan and a Mantis.",
         # (through its middle, and the engines, piloting, battery, artillery
         # and weapons rooms, which get taller)
@@ -543,7 +543,7 @@ SHIPS += [
             (0, 0, 2, 1, S("sensors", 1)), (0, 1, 2, 1, S("mind", 1)), (0, 2, 2, 2, S("hacking", 1)),
             (2, 0, 2, 2, S("weapons", 3)), (2, 2, 2, 2, None), (4, 0, 2, 4, None), (6, 0, 2, 4, None)]}],
         "enable": {"sensors": 1},
-        "weapons": [["LASER_CHAINGUN"], ["LASER_CHAINGUN"]], "missiles": 2,
+        "weapons": [["LASER_CHAINGUN"], ["XFTL_X2_LASER_CHAINGUN"]], "missiles": 2,
         "drones": [], "drone_parts": 15, "drone_slots": 2,
         "augments": ["SLUG_GEL"],
         "crew": [("slug", "pilot", 0), ("slug", "shields", 0), ("slug", "weapons", 0), ("slug", "weapons", 1),
@@ -562,11 +562,11 @@ SHIPS += [
         "cuts": [
             {"line": 3, "add": 2, "source": -8, "rooms": [
                 (3, 0, 2, 2, S("teleporter", 1)), (5, 0, 2, 2, None), (7, 0, 1, 2, None),
-                (10, 0, 2, 2, S("weapons", 2))]},
+                (10, 0, 2, 2, S("weapons", 3))]},
             {"line": 7, "add": 2, "source": -8, "rooms": [
                 (3, 0, 2, 2, S("medbay", 1)), (5, 0, 3, 2, None), (10, 0, 2, 2, None)]},
         ],
-        "weapons": [["BOMB_LOCK", "BOMB_STUN"], ["BOMB_LOCK", "BOMB_STUN"]], "missiles": 40,
+        "weapons": [["BOMB_LOCK", "BOMB_STUN"], ["BOMB_LOCK", "XFTL_X2_BOMB_STUN"]], "missiles": 48,
         "drones": [], "drone_parts": 0, "drone_slots": 2,
         "augments": ["CREW_STIMS"],
         "crew": [("engi", "pilot", 0), ("anaerobic", "engines", 0), ("mantis", "shields", 0),
@@ -603,7 +603,7 @@ SHIPS += [
             (0, 0, 2, 2, S("cloaking", 1)), (0, 2, 2, 2, None), (4, 0, 1, 4, None),
             (5, 0, 2, 2, S("weapons", 2)), (5, 2, 2, 2, None), (10, 0, 2, 4, None)]}],
         "enable": {"cloaking": 1},
-        "weapons": [["LASER_CHARGEGUN_PLAYER", "BEAM_1"], ["LASER_CHARGEGUN_PLAYER"]], "missiles": 0,
+        "weapons": [["LASER_CHARGEGUN_PLAYER", "BEAM_1"], ["XFTL_X2_LASER_CHARGEGUN_PLAYER"]], "missiles": 0,
         "drones": ["DRONE_SHIELD_PLAYER", "ANTI_DRONE", "DRONE_SHIELD_PLAYER"], "drone_parts": 30, "drone_slots": 3,
         "augments": ["ADV_SCANNERS"],
         "crew": [("human", "pilot", 0), ("human", "weapons", 0), ("human", "weapons", 1), ("human", "engines", 0),
@@ -1295,11 +1295,19 @@ def check_names(dat, blueprints_made):
         for kind, names in (("weapon", sum(ship["weapons"], [])), ("drone", ship["drones"]),
                             ("aug", ship["augments"])):
             for name in names:
+                # (a mixed drone's each of its drones, which needn't be the
+                # base game's: see MixedDrones)
+                if name.startswith("XFTL_MIX_"):
+                    for part in name[len("XFTL_MIX_"):].split("__"):
+                        assert re.search(r'<droneBlueprint name="%s"' % part, text), \
+                            "%s: no drone %s, for %s" % (ship["img"], part, name)
+                    continue
                 single = re.sub(r"^XFTL_X[23]_", "", name)
                 assert re.search(r'<%sBlueprint name="%s"' % (kind, single), text), \
                     "%s: no %s %s" % (ship["img"], kind, name)
-                if single != name:
-                    # (the twins and triples are only made of the base game's weapons and drones)
+                if single != name and kind == "drone":
+                    # (the drones' twins and triples are only made of the base game's drones; the
+                    # weapons' of the Advanced Edition's too, see WeaponSizes.canCombine)
                     assert re.search(r'<%sBlueprint name="%s"' % (kind, single), base), \
                         "%s: %s isn't a base game %s, so there's no %s" % (ship["img"], single, kind, name)
 

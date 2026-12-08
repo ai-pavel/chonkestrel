@@ -152,14 +152,30 @@ abstract class AbstractProjectileWeaponInstance(type: AbstractWeaponBlueprint, s
      */
     private fun fireCopies() {
         for ((index, room) in copiesWaitingToFireAt.withIndex()) {
-            val projectile = buildProjectile(room)
-            projectile.entryAngle = entryAngle
             val spawnPos = copySpawnPositions.getOrNull(index + 1) ?: projectileSpawnPos
-            val endPos = spawnPos + ship.weaponFireDirection * 5000
-            projectile.setInitialPath(spawnPos, endPos)
-            ship.projectiles += projectile
+            fireCopyAt(room, spawnPos)
         }
         copiesWaitingToFireAt.clear()
+    }
+
+    /**
+     * Fire one of a combined weapon's other copies' shots at [room], from
+     * [spawnPos] (its own barrel): a projectile, with the chain ion's extra
+     * damage too, as the main shot has. Flak fires its spread instead.
+     */
+    protected open fun fireCopyAt(room: Room, spawnPos: IPoint) {
+        val projectile = buildProjectile(room)
+        projectile.entryAngle = entryAngle
+        if (type.boost?.type == AbstractWeaponBlueprint.BoostType.DAMAGE)
+            projectile.chainDamage = (type.boost.perShot * firingChainCount).toInt()
+        launchFrom(projectile, spawnPos)
+    }
+
+    /** Send [projectile] off from [spawnPos], the way the ship's weapons fire. */
+    protected fun launchFrom(projectile: AbstractProjectile, spawnPos: IPoint) {
+        val endPos = spawnPos + ship.weaponFireDirection * 5000
+        projectile.setInitialPath(spawnPos, endPos)
+        ship.projectiles += projectile
     }
 
     protected open fun fireFrameHit() {

@@ -4,9 +4,11 @@ import org.intellij.lang.annotations.Language
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.znix.xftl.BuyableArtillery
 import xyz.znix.xftl.crew.Skill
+import xyz.znix.xftl.game.InGameState
 import xyz.znix.xftl.testkit.InGameTest
 import xyz.znix.xftl.testkit.addCrew
 
@@ -51,7 +53,25 @@ class BuyableArtilleryTest {
         assertEquals(bonus * Artillery.MANNING_SHARE, artillery.manningBonus, 0.001f)
     }
 
+    @Test
+    fun testTheFlakArtilleryBoughtIsSaved() {
+        // A store can offer either of the Federation's artilleries (see
+        // StoreData.artilleryWeapon): the one bought fires, and is saved
+        val kit = InGameTest(extraBlueprints = listOf(BLUEPRINT_XML), playerShip = "PLAYER_SHIP_ARTILLERY_TEST")
+        val slot = kit.player.systemSlots.first { it.spec is BuyableArtillery }
+        (slot.spec as BuyableArtillery).chosenWeapon = FLAK
+        slot.room.setSystem(slot)
+        assertEquals(FLAK, slot.room.system!!.configuration.spec.weapon)
+
+        val loaded = InGameState(null, kit.state.content, kit.state.saveGameState())
+        val loadedSlot = loaded.player.systemSlots.first { it.spec is BuyableArtillery }
+        assertTrue(loadedSlot.isInstalled)
+        assertEquals(FLAK, loadedSlot.spec.weapon)
+    }
+
     companion object {
+        private const val FLAK = "ARTILLERY_FED_C"
+
         @Language("XML")
         private const val BLUEPRINT_XML = """
 <FTL>
@@ -72,6 +92,16 @@ class BuyableArtilleryTest {
     </systemBlueprint>
 
     <weaponBlueprint name="ARTILLERY_FED">
+        <type>BEAM</type>
+        <damage>1</damage>
+        <length>1</length>
+        <cooldown>40</cooldown>
+        <power>1</power>
+        <weaponArt>generic_test_weapon</weaponArt>
+        <image>dummy_anim</image>
+    </weaponBlueprint>
+
+    <weaponBlueprint name="ARTILLERY_FED_C">
         <type>BEAM</type>
         <damage>1</damage>
         <length>1</length>

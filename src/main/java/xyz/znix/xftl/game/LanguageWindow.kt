@@ -46,7 +46,7 @@ class LanguageWindow(private val game: InGameState, private val close: () -> Uni
     private val closeButton = Buttons.BasicButton(
         game, ConstPoint(PADDING, top + languages.size * ROW + 6), ConstPoint(WIDTH - 2 * PADDING, ROW - 4),
         game.translator["xftl_button_back"], 4, buttonFont, BUTTON_TEXT_Y, close
-    )
+    ).also { it.bordered = true }
 
     init {
         buttons += languageButtons

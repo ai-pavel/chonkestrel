@@ -135,7 +135,6 @@
 <text name="text_XFTL_REMNANT_START_1">Des colons de la Fédération et des déserteurs rebelles se cachent ensemble dans ce secteur. Il y a un mois, ils se seraient tiré dessus à vue. Aujourd'hui, ils partagent la même peur du bourdonnement.</text>
 <text name="text_XFTL_REMNANT_START_2">Le contrôle du trafic de la balise n'émet que sur de vieilles bandes radio. Utilisez quoi que ce soit de plus récent, disent les colons, et CONCORD se met à écouter.</text>
 <text name="text_XFTL_REMNANT_START_3">Des stations rafistolées arborent côte à côte les drapeaux de la Fédération et des rebelles. Les habitants sont méfiants, mais amicaux envers quiconque ne bourdonne pas.</text>
-<text name="event_XFTL_REMNANT_START_c1_choice">Répondre à l'appel d'un administrateur de la colonie.</text>
 <text name="event_XFTL_REMNANT_DRYDOCK_text">Une cale sèche conçue pour des vaisseaux de toutes tailles fonctionne encore près de cette balise, tenue par des ingénieurs de la Fédération comme par des rebelles. Le chef de quai propose de réparer votre coque.</text>
 <text name="event_XFTL_REMNANT_DRYDOCK_c1_choice">Réparer une partie de la coque.</text>
 <text name="event_XFTL_REMNANT_DRYDOCK_c1_text">L'équipe du quai répare le plus gros des dégâts.</text>
@@ -164,7 +163,6 @@
 <text name="ship_XFTL_REMNANT_RAIDER_destroyed_text">Les brouilleurs de la colonie se remettent en marche, et son gouverneur vous fait parvenir les provisions dont il peut se passer.</text>
 <text name="ship_XFTL_REMNANT_RAIDER_deadCrew_text">Le gouverneur de la colonie vous remercie, et vous fait parvenir les provisions dont il peut se passer.</text>
 <text name="event_XFTL_ANVIL_START_text">Les Chantiers de l'Enclume. Cachés dans les ceintures d'astéroïdes de ce secteur, la Fédération y a construit les vaisseaux du projet Chonkestrel : des croiseurs lourds deux fois plus gros qu'un Kestrel, construits à la hâte d'après une vieille conception, sans réseau ni ordinateur digne de ce nom. Leurs ingénieurs en avaient honte. Aujourd'hui, les Chantiers sont le seul chantier naval où CONCORD ne voit rien, et ses vaisseaux fouillent les ceintures pour les trouver.</text>
-<text name="event_XFTL_ANVIL_START_c1_choice">Répondre à l'ingénieur en chef des Chantiers.</text>
 <text name="event_XFTL_ANVIL_YARD_text">L'ingénieur en chef des Chantiers inspecte votre vaisseau. "Nous ne pourrons pas finir les croiseurs avant que CONCORD nous trouve, mais nous pouvons remettre votre vaisseau à niveau. Choisissez, et on se met au travail."</text>
 <text name="event_XFTL_ANVIL_YARD_c1_choice">Agrandir le réacteur.</text>
 <text name="event_XFTL_ANVIL_YARD_c1_text">Les ingénieurs installent un cœur de réacteur destiné à l'un des croiseurs.</text>
@@ -718,7 +716,6 @@
 <text name="event_XFTL_CHORUS_LOYALISTS_c3_text">Le vaisseau de CONCORD fait ses calculs, et s'en va. Les loyalistes ne savent pas s'ils doivent vous remercier ou vous maudire, alors ils font les deux, vous envoient ce qu'ils peuvent, et l'un de leurs officiers demande à rejoindre un vaisseau de cette taille.</text>
 <text name="ship_XFTL_CHORUS_CONCORD_HUNTER_destroyed_text">Le capitaine des loyalistes vous envoie à contrecœur des provisions, et l'un de ses artilleurs. "N'en parlez à personne."</text>
 <text name="event_XFTL_QUIET_START_text">La Quiétude. Des moines zoltans maintiennent ce secteur en méditation depuis mille ans, et leur calme est si fort qu'il couvre entièrement le bourdonnement. Des vaisseaux de toutes les races sont venus s'y cacher. Votre équipage s'entend de nouveau penser.</text>
-<text name="event_XFTL_QUIET_START_c1_choice">Répondre à l'appel du monastère.</text>
 <text name="text_XFTL_QUIET_EMPTY_1">Il n'y a rien près de cette balise, et rien sur les communications. Votre équipage avait oublié à quel point le silence est agréable.</text>
 <text name="text_XFTL_QUIET_EMPTY_2">Quelques vaisseaux de réfugiés sont ancrés ici, leurs équipages endormis. Personne n'a vraiment dormi depuis des semaines.</text>
 <text name="text_XFTL_QUIET_EMPTY_3">Un moine zoltan flotte seul près de la balise, méditant dans une combinaison pressurisée. Il vous salue d'un signe de tête à votre passage.</text>
@@ -2896,7 +2893,7 @@
 <text name="xftl_ship_PLAYER_SHIP_XFTL_ZOLTAN_3_desc">Le Cerenkov, qui tourne grâce à son équipage et à ses batteries : trois systèmes de boucliers, deux batteries de secours, deux boucliers zoltans, des Chargeurs ioniques et un équipage de Zoltans.</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_class">Chonkatidae</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_name">Chonkatidae</text>
-<text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_desc">Le Fregatidae, avec deux Rayons d'artillerie, un Laser double dans chaque système d'armes, et un équipage humain de la Fédération avec des Zoltans et un Mantis.</text>
+<text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_desc">Le Fregatidae, avec son Artillerie de DCA et un Rayon d'artillerie, un Laser double dans chaque système d'armes, et un équipage humain de la Fédération avec des Zoltans et un Mantis.</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_SLUG_3_class">Chonkolimax</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_SLUG_3_name">Chonkolimax</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_SLUG_3_desc">L'Ariolimax, tout en yeux et en esprits : deux systèmes de capteurs, deux de piratage et deux de contrôle mental, tous installés, des Lasers à rafales enchaînées, et un équipage de Limaces.</text>
@@ -3100,7 +3097,7 @@
 <text name="XFTL_ACH_XFTL_STEALTH_2_4_name">Déphasage</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_4_desc">Tirer \1 salves pendant que vous êtes camouflé, en une seule partie.</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_5_name">Double aveugle</text>
-<text name="XFTL_ACH_XFTL_STEALTH_2_5_desc">Vous camoufler de nouveau moins de 3 secondes après la fin d'un camouflage, \1 fois en une seule partie.</text>
+<text name="XFTL_ACH_XFTL_STEALTH_2_5_desc">Vous camoufler de nouveau dès que possible après la fin d'un camouflage (dans les 3 secondes), \1 fois en une seule partie.</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_6_name">Frappe de l'ombre</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_6_desc">Détruire un boss pendant que vous êtes camouflé.</text>
 <text name="XFTL_ACH_XFTL_LANIUS_1_name">Briseur de blocus</text>

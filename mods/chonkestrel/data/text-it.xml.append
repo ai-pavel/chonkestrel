@@ -217,7 +217,6 @@
 <text name="text_XFTL_REMNANT_START_1">Coloni della Federazione e disertori ribelli si nascondono insieme in questo settore. Un mese fa si sarebbero sparati a vista. Ora condividono la stessa paura del ronzio.</text>
 <text name="text_XFTL_REMNANT_START_2">Il controllo del traffico dell'astrofaro trasmette solo su vecchie bande radio. Usate qualcosa di più nuovo, dicono i coloni, e CONCORD comincia ad ascoltare.</text>
 <text name="text_XFTL_REMNANT_START_3">Stazioni rattoppate issano bandiere della Federazione e dei Ribelli fianco a fianco. Gli abitanti sono diffidenti, ma cordiali con chiunque non ronzi.</text>
-<text name="event_XFTL_REMNANT_START_c1_choice">Rispondi alla chiamata di un amministratore coloniale.</text>
 <text name="event_XFTL_REMNANT_DRYDOCK_text">Presso questo astrofaro è ancora in funzione un bacino di carenaggio costruito per navi di ogni stazza, gestito da ingegneri della Federazione e ribelli insieme. Il capo del bacino si offre di riparare il tuo scafo.</text>
 <text name="event_XFTL_REMNANT_DRYDOCK_c1_choice">Ripara parte dello scafo.</text>
 <text name="event_XFTL_REMNANT_DRYDOCK_c1_text">Il personale del bacino ripara i danni peggiori.</text>
@@ -246,7 +245,6 @@
 <text name="ship_XFTL_REMNANT_RAIDER_destroyed_text">I disturbatori della colonia tornano a funzionare, e il governatore ti manda i rifornimenti che può.</text>
 <text name="ship_XFTL_REMNANT_RAIDER_deadCrew_text">Il governatore della colonia ti ringrazia, e ti manda i rifornimenti che può.</text>
 <text name="event_XFTL_ANVIL_START_text">I Cantieri dell'Incudine. Qui, al riparo delle fasce di asteroidi di questo settore, la Federazione costruiva le navi del Progetto Chonkestrel: incrociatori pesanti grandi il doppio di un Kestrel, costruiti in fretta su un vecchio progetto, senza rete e senza computer degni di questo nome. I suoi ingegneri se ne vergognavano. Ora i Cantieri sono l'unico cantiere navale in cui CONCORD non riesce a guardare, e le sue navi li cercano tra gli asteroidi.</text>
-<text name="event_XFTL_ANVIL_START_c1_choice">Rispondi al capo ingegnere dei Cantieri.</text>
 <text name="event_XFTL_ANVIL_YARD_text">Il capo ingegnere dei Cantieri esamina la tua nave. "Non possiamo finire gli incrociatori prima che CONCORD ci trovi, ma possiamo rimodernare la vostra nave. Sceglietene una, e ci mettiamo al lavoro."</text>
 <text name="event_XFTL_ANVIL_YARD_c1_choice">Amplia il reattore.</text>
 <text name="event_XFTL_ANVIL_YARD_c1_text">Gli ingegneri installano un nucleo di reattore destinato a uno degli incrociatori.</text>
@@ -800,7 +798,6 @@
 <text name="event_XFTL_CHORUS_LOYALISTS_c3_text">La nave di CONCORD fa i suoi calcoli, e se ne va. I lealisti non sanno se ringraziarti o maledirti, quindi fanno entrambe le cose, ti mandano quel che possono, e uno dei loro ufficiali chiede di unirsi a una nave così grande.</text>
 <text name="ship_XFTL_CHORUS_CONCORD_HUNTER_destroyed_text">Il capitano dei lealisti, a malincuore, ti manda dei rifornimenti e uno dei suoi artiglieri. "Non ditelo a nessuno."</text>
 <text name="event_XFTL_QUIET_START_text">Il Silenzio. I monaci zoltan tengono questo settore in meditazione da mille anni, e la loro calma è così forte da coprire del tutto il ronzio. Navi di ogni razza sono venute qui a nascondersi. Il tuo equipaggio riesce di nuovo a sentire i propri pensieri.</text>
-<text name="event_XFTL_QUIET_START_c1_choice">Rispondi alla chiamata del monastero.</text>
 <text name="text_XFTL_QUIET_EMPTY_1">Non c'è niente presso questo astrofaro, e niente nelle comunicazioni. Il tuo equipaggio aveva dimenticato quanto suona bene il silenzio.</text>
 <text name="text_XFTL_QUIET_EMPTY_2">Qualche nave di profughi è ancorata qui, con gli equipaggi addormentati. Nessuno dormiva come si deve da settimane.</text>
 <text name="text_XFTL_QUIET_EMPTY_3">Un monaco zoltan fluttua da solo presso l'astrofaro, meditando in una tuta pressurizzata. Ti fa un cenno mentre passi.</text>
@@ -2394,7 +2391,7 @@
 <text name="xftl_ship_PLAYER_SHIP_XFTL_ZOLTAN_3_desc">Il Cerenkov, alimentato dal suo equipaggio e dalle sue batterie: tre sistemi di scudi, due batterie ausiliarie, due scudi zoltan, Caricatori ionici e un equipaggio di zoltan.</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_class">Chonkatidae</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_name">Chonkatidae</text>
-<text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_desc">Il Fregatidae, con due Raggi d'artiglieria, un Laser doppio in ogni sistema d'armamento, e un equipaggio federale di umani con zoltan e un mantis.</text>
+<text name="xftl_ship_PLAYER_SHIP_XFTL_FED_3_desc">Il Fregatidae, con il suo Cannone d'artiglieria e un Raggio d'artiglieria, un Laser doppio in ogni sistema d'armamento, e un equipaggio federale di umani con zoltan e un mantis.</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_SLUG_3_class">Chonkolimax</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_SLUG_3_name">Chonkolimax</text>
 <text name="xftl_ship_PLAYER_SHIP_XFTL_SLUG_3_desc">L'Ariolimax, tutto occhi e menti: due sistemi di sensori, due di hacking e due di controllo mentale, tutti installati, Phaser, e un equipaggio di slugman.</text>
@@ -3093,7 +3090,7 @@
 <text name="XFTL_ACH_XFTL_STEALTH_2_4_name">Sfasamento</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_4_desc">Spara \1 salve mentre sei occultato, in una sola partita.</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_5_name">Doppio cieco</text>
-<text name="XFTL_ACH_XFTL_STEALTH_2_5_desc">Occultati di nuovo entro 3 secondi dalla fine di un occultamento, \1 volte in una sola partita.</text>
+<text name="XFTL_ACH_XFTL_STEALTH_2_5_desc">Occultati di nuovo appena possibile dopo la fine di un occultamento (entro 3 secondi), \1 volte in una sola partita.</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_6_name">Colpo dall'ombra</text>
 <text name="XFTL_ACH_XFTL_STEALTH_2_6_desc">Distruggi un boss mentre sei occultato.</text>
 <text name="XFTL_ACH_XFTL_LANIUS_1_name">Sfonda-blocchi</text>

@@ -156,8 +156,8 @@ object Trailer {
 
     // The player's weapons, as it gets more and bigger ones
     private val TRIPLES_EVERYWHERE = listOf(
-        "LASER_HEAVY_1" to 3, "MISSILES_2_PLAYER" to 3, "BEAM_1" to 3, "BOMB_1" to 3,
-        "LASER_BURST_2" to 3, "ION_1" to 3, "MISSILES_1" to 3, "BOMB_ION" to 3,
+        "LASER_HEAVY_1" to 3, "ION_STUN" to 3, "BEAM_1" to 3, "BOMB_STUN" to 3,
+        "LASER_BURST_2" to 3, "ION_STUN" to 3, "MISSILES_1" to 3, "BOMB_STUN" to 3,
     )
 
     /**
@@ -178,9 +178,11 @@ object Trailer {
                 crew = listOf("engi", "mantis", "rock"),
                 systems = listOf("drones"),
                 levels = mapOf("shields" to 4, "engines" to 3, "weapons" to 6, "drones" to 3, "medbay" to 1),
+                // (half of them the Advanced Edition's doubles, see
+                // doc/game/weapon-sizes.md)
                 weapons = listOf(
-                    "LASER_BURST_3" to 2, "MISSILES_2_PLAYER" to 1, "LASER_HEAVY_1" to 1, "BOMB_1" to 1,
-                    "LASER_BURST_3" to 2, "MISSILES_2_PLAYER" to 1, "ION_1" to 1, "BEAM_1" to 1,
+                    "LASER_HEAVY_1" to 1, "ION_STUN" to 2, "MISSILES_2_PLAYER" to 1, "BOMB_STUN" to 2,
+                    "LASER_BURST_2" to 1, "BOMB_STUN" to 2, "BEAM_1" to 1, "ION_STUN" to 2,
                 ),
                 // (a twin combat drone, one at each enemy ship, see
                 // doc/game/drone-sizes.md)
@@ -204,8 +206,8 @@ object Trailer {
                 systems = listOf(CLOAK),
                 levels = mapOf(CLOAK to 1),
                 weapons = listOf(
-                    "LASER_BURST_3" to 2, "MISSILES_2_PLAYER" to 2, "LASER_HEAVY_1" to 1, "BOMB_1" to 1,
-                    "LASER_BURST_3" to 2, "MISSILES_2_PLAYER" to 1, "ION_1" to 2, "BEAM_1" to 1,
+                    "LASER_HEAVY_1" to 1, "LASER_CHAINGUN" to 2, "BEAM_1" to 1, "BOMB_STUN" to 2,
+                    "MISSILES_2_PLAYER" to 1, "LASER_CHARGEGUN" to 2, "ION_1" to 1, "ION_STUN" to 2,
                 ),
             )
         ),
@@ -219,10 +221,12 @@ object Trailer {
                 systems = listOf("sensors"),
                 levels = mapOf("shields" to 8, "engines" to 5, "weapons" to 8, "drones" to 6),
                 weapons = listOf(
-                    "LASER_BURST_3" to 2, "MISSILES_2_PLAYER" to 2, "BEAM_1" to 2, "LASER_HEAVY_1" to 1,
-                    "LASER_BURST_2" to 2, "ION_1" to 2, "MISSILES_1" to 2, "BOMB_ION" to 2,
+                    "MISSILES_2_PLAYER" to 2, "SHOTGUN" to 2, "LASER_HEAVY_1" to 1, "ION_STUN" to 2,
+                    "BEAM_1" to 2, "ION_CHARGEGUN" to 2, "BOMB_ION" to 1, "BOMB_STUN" to 2,
                 ),
-                drones = listOf("XFTL_X2_COMBAT_1", "XFTL_X2_DEFENSE_1"),
+                // (a mixed combat and beam drone, see MixedDrones, and a
+                // twin defence drone)
+                drones = listOf("XFTL_MIX_COMBAT_1__COMBAT_BEAM", "XFTL_X2_DEFENSE_1"),
             )
         ),
         Fight(
@@ -243,13 +247,15 @@ object Trailer {
                 crew = listOf("crystal"),
                 systems = listOf("drones"),
                 levels = mapOf(ALL to 6, "weapons" to 8, "shields" to 8, "drones" to 8),
-                // (a triple wing and a twin defence screen, then in the
-                // second drones system a twin raid and a bank of
-                // overchargers: each system's 8 power runs its drones, see
-                // DroneSizes; "" leaves a slot as it is)
+                // (a mixed wing of two combat drones and a beam drone and a
+                // twin defence screen, then in the second drones system a
+                // mixed raid of a boarding drone and an Ion Intruder and a
+                // bank of overchargers: each system's 8 power runs its
+                // drones, see DroneSizes and MixedDrones; "" leaves a slot
+                // as it is)
                 drones = listOf(
-                    "XFTL_X3_COMBAT_1", "XFTL_X2_DEFENSE_1", "",
-                    "XFTL_X2_BOARDER", "XFTL_X2_DRONE_SHIELD_PLAYER",
+                    "XFTL_MIX_COMBAT_1__COMBAT_1__COMBAT_BEAM", "XFTL_X2_DEFENSE_1", "",
+                    "XFTL_MIX_BOARDER__BOARDER_ION", "XFTL_X2_DRONE_SHIELD_PLAYER",
                 ),
             )
         ),
@@ -261,8 +267,8 @@ object Trailer {
                 crew = listOf("crystal"),
                 levels = mapOf(CLOAK to 3),
                 weapons = listOf(
-                    "LASER_HEAVY_1" to 3, "MISSILES_2_PLAYER" to 3, "BEAM_1" to 3, "BOMB_1" to 2,
-                    "LASER_BURST_3" to 2, "ION_1" to 2, "LASER_HEAVY_1" to 2, "LASER_BURST_2" to 1,
+                    "LASER_HEAVY_1" to 3, "MISSILE_CHARGEGUN" to 2, "BEAM_1" to 1, "ION_STUN" to 3,
+                    "MISSILES_2_PLAYER" to 3, "LASER_CHAINGUN" to 2, "ION_1" to 1, "BOMB_STUN" to 3,
                 ),
             )
         ),
@@ -290,8 +296,8 @@ object Trailer {
             player = Loadout(
                 levels = mapOf(CLOAK to 5),
                 weapons = listOf(
-                    "LASER_BURST_3" to 2, "MISSILES_2_PLAYER" to 3, "BEAM_1" to 3, "LASER_BURST_2" to 1,
-                    "BEAM_LONG" to 2, "ION_1" to 3, "LASER_HEAVY_1" to 3, "BOMB_ION" to 1,
+                    "BEAM_1" to 3, "SHOTGUN" to 2, "LASER_BURST_2" to 1, "BOMB_STUN" to 3,
+                    "BEAM_LONG" to 1, "ION_CHARGEGUN" to 2, "LASER_HEAVY_1" to 1, "ION_STUN" to 3,
                 ),
             )
         ),
@@ -299,9 +305,10 @@ object Trailer {
             "XFTL_DARK_REACH", GameMap.SectorClass.NEBULA, 0.73f,
             listOf(hybrid(WIDE), hybrid(LONG)), enemyWeaponSize = 2, hazards = listOf(DARK, ASTEROID, PULSAR),
             player = Loadout(
+                // (every other one mixed, see MixedDrones)
                 drones = listOf(
-                    "XFTL_X2_COMBAT_2", "XFTL_X2_COMBAT_2", "XFTL_X2_COMBAT_BEAM",
-                    "XFTL_X2_COMBAT_2", "XFTL_X2_COMBAT_2", "XFTL_X2_COMBAT_BEAM",
+                    "XFTL_MIX_COMBAT_BEAM__COMBAT_2", "XFTL_X2_COMBAT_BEAM", "XFTL_MIX_COMBAT_2__COMBAT_FIRE",
+                    "XFTL_X2_COMBAT_BEAM", "XFTL_MIX_COMBAT_1__COMBAT_1__COMBAT_BEAM_2", "XFTL_X2_COMBAT_2",
                 ),
                 zoltanShields = 3,
             )
@@ -312,14 +319,16 @@ object Trailer {
             player = Loadout(
                 levels = mapOf(CLOAK to 6),
                 weapons = listOf(
-                    "LASER_HEAVY_1" to 3, "MISSILES_2_PLAYER" to 3, "BEAM_1" to 3, "BOMB_1" to 3,
-                    "LASER_BURST_3" to 2, "ION_1" to 3, "MISSILES_1" to 3, "LASER_BURST_2" to 1,
+                    "LASER_HEAVY_1" to 3, "ION_STUN" to 3, "BEAM_1" to 3, "BOMB_STUN" to 3,
+                    "MISSILES_1" to 3, "LASER_CHARGEGUN" to 2, "LASER_BURST_2" to 1, "BOMB_STUN" to 3,
                 ),
-                // (a triple defence screen and a twin anti-combat volley,
-                // then a triple wing and a triple bank of overchargers)
+                // (a mixed defence screen of an anti-combat drone, an
+                // overcharger and a Defence II and a twin anti-combat
+                // volley, then a triple wing and a mixed bank of a defence
+                // drone and an overcharger)
                 drones = listOf(
-                    "XFTL_X3_DEFENSE_2", "XFTL_X2_ANTI_DRONE", "",
-                    "XFTL_X3_COMBAT_1", "XFTL_X3_DRONE_SHIELD_PLAYER", "",
+                    "XFTL_MIX_ANTI_DRONE__DRONE_SHIELD_PLAYER__DEFENSE_2", "XFTL_X2_ANTI_DRONE", "",
+                    "XFTL_X3_COMBAT_1", "XFTL_MIX_DEFENSE_1__DRONE_SHIELD_PLAYER", "",
                 ),
             )
         ),
@@ -340,12 +349,13 @@ object Trailer {
             "XFTL_MAW", GameMap.SectorClass.HOSTILE, 1f,
             listOf(hybrid(LONG), hybrid(LONG), hybrid(LONG)), enemyWeaponSize = 3,
             hazards = listOf(RADIATION, ASTEROID, SUN, PULSAR),
-            // (a triple raid of Ion Intruders and a twin repair crew, then
-            // a triple wing of beam drones and another of combat drones)
+            // (a triple raid of Ion Intruders and a mixed crew of a repair
+            // drone and an anti-personnel drone, then a mixed wing of two
+            // beam drones and a fire drone, and a triple of combat drones)
             player = Loadout(
                 drones = listOf(
-                    "XFTL_X3_BOARDER_ION", "XFTL_X2_REPAIR", "",
-                    "XFTL_X3_COMBAT_BEAM", "XFTL_X3_COMBAT_1", "",
+                    "XFTL_X3_BOARDER_ION", "XFTL_MIX_REPAIR__BATTLE", "",
+                    "XFTL_MIX_COMBAT_BEAM__COMBAT_BEAM__COMBAT_FIRE", "XFTL_X3_COMBAT_1", "",
                 ),
             ),
         ),

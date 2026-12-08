@@ -363,6 +363,7 @@ class FriendlyCrewAI(private val ship: Ship) {
         // This also accounts for the danger a crewmember faces in a room.
         var bestCrew: AbstractCrew? = null
         var bestCrewPriority = -1
+        var bestCrewNewPriority = Int.MAX_VALUE
 
         for (crew in aiCrew) {
             // Exclude crew that can't do a task
@@ -400,17 +401,27 @@ class FriendlyCrewAI(private val ship: Ship) {
             if (currentPriority == newPriority)
                 continue
 
-            // Keep track of the most suitable crew, picking the first
-            // one if there's a tie. For boarding and manning, though, a tie
-            // goes to crew already in the room: enemy ships boarding a bigger
-            // player ship get extra crew, who fill most of the ship from the
-            // start, including the teleporter, so boarders from elsewhere
-            // might never get a place on it; and someone walking over to a
-            // station would only find it taken by whoever's there already.
+            // Keep track of the most suitable crew. Between crew doing
+            // something just as unimportant (two idle crew, say), the one
+            // the task suits better goes: a good fighter rather than an
+            // Engi to fight or board (see AIUtils.badFighterPenalty), or
+            // otherwise the first one. For boarding and manning, though, a
+            // tie goes to crew already in the room: enemy ships boarding a
+            // bigger player ship get extra crew, who fill most of the ship
+            // from the start, including the teleporter, so boarders from
+            // elsewhere might never get a place on it; and someone walking
+            // over to a station would only find it taken by whoever's
+            // there already.
             val alreadyThere = (task is TeleportingTask || task is ManningTask) &&
                     crew.room == task.room && bestCrew?.room != task.room
-            if (currentPriority > bestCrewPriority || (currentPriority == bestCrewPriority && alreadyThere)) {
+            val better = when {
+                currentPriority != bestCrewPriority -> currentPriority > bestCrewPriority
+                newPriority != bestCrewNewPriority -> newPriority < bestCrewNewPriority
+                else -> alreadyThere
+            }
+            if (better) {
                 bestCrewPriority = currentPriority
+                bestCrewNewPriority = newPriority
                 bestCrew = crew
             }
         }

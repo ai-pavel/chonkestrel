@@ -179,16 +179,7 @@ class NewGameWindow(
                 else -> Constants.SECTOR_CUTOUT_TEXT
             }
 
-            var inset = 0
-            if (bordered) {
-                g.colour = colour
-                Buttons.drawRounded(g, pos.x, pos.y, size.x, size.y, 4)
-                g.colour = Constants.JUMP_DISABLED_TEXT
-                Buttons.drawRounded(g, pos.x + BORDER, pos.y + BORDER, size.x - 2 * BORDER, size.y - 2 * BORDER, 3)
-                inset = 2 * BORDER
-            }
-            g.colour = colour
-            Buttons.drawRounded(g, pos.x + inset, pos.y + inset, size.x - 2 * inset, size.y - 2 * inset, 4 - inset / 2)
+            Buttons.drawButtonShape(g, pos.x, pos.y, size.x, size.y, colour, bordered)
 
             val textX = (size.x - font.getWidth(label)) / 2f
             font.drawString(pos.x + textX, pos.y + textY.f, label, Constants.JUMP_DISABLED_TEXT)
@@ -228,7 +219,5 @@ class NewGameWindow(
         private const val BIG_BUTTON_WIDTH = 140
         private const val BIG_BUTTON_HEIGHT = 40
 
-        // The width of a bordered button's outline, and the gap inside it
-        private const val BORDER = 2
     }
 }

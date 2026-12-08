@@ -23,8 +23,8 @@ class CrewNameManager @JvmOverloads constructor(
     init {
         val presetRoots = when (preset) {
             DEFAULT_PRESET -> null
-            ALL_PRESET -> PRESETS.map { loadPreset(it) }
-            in PRESETS -> listOf(loadPreset(preset))
+            ALL_PRESET -> PRESETS.map { loadPreset(it, language) }
+            in PRESETS -> listOf(loadPreset(preset, language))
             else -> {
                 println("[WARN] Unknown crew names preset '$preset', using the game's names. The presets are: $PRESETS and $ALL_PRESET")
                 null
@@ -32,7 +32,8 @@ class CrewNameManager @JvmOverloads constructor(
         }
 
         if (presetRoots != null) {
-            // Presets don't have different languages
+            // (a preset's in the game's language where it has a version for
+            // it, see loadPreset)
             names = presetRoots.flatMap { parseLists(it) }
         } else {
             val allNames = parseLists(df.parseXML(df["data/names.xml"]).rootElement)
@@ -138,8 +139,14 @@ class CrewNameManager @JvmOverloads constructor(
             return value.trim().lowercase()
         }
 
-        fun loadPreset(preset: String): Element {
-            val stream = CrewNameManager::class.java.getResourceAsStream("/assets/data/names/$preset.xml")
+        /**
+         * The [preset]'s names: its version in [language] if it has one (in
+         * assets/data/names/<language>, such as the Russian ones, in
+         * Cyrillic), or else its own, in the Latin alphabet.
+         */
+        fun loadPreset(preset: String, language: String = "en"): Element {
+            val stream = CrewNameManager::class.java.getResourceAsStream("/assets/data/names/$language/$preset.xml")
+                ?: CrewNameManager::class.java.getResourceAsStream("/assets/data/names/$preset.xml")
                 ?: error("Missing crew names preset '$preset'")
             return stream.use { SAXBuilder().build(it).rootElement }
         }

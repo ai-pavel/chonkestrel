@@ -35,7 +35,7 @@ class DisplayWindow(private val game: InGameState, private val close: () -> Unit
     private val closeButton = Buttons.BasicButton(
         game, ConstPoint(PADDING, TOP + modes.size * ROW + 6), ConstPoint(WIDTH - 2 * PADDING, ROW - 4),
         game.translator["xftl_button_back"], 4, buttonFont, BUTTON_TEXT_Y, close
-    )
+    ).also { it.bordered = true }
 
     init {
         buttons += modeButtons

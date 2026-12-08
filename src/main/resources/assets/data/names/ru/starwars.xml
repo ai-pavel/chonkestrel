@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The Russian (Cyrillic) version of the starwars crew names preset, used when the game's language is Russian.
+    The names are in the same order as in ../starwars.xml. See doc/game/names.md.
+-->
+<FTL>
+    <nameList race="human" sex="male">
+        <name>Люк</name>
+        <name>Хан</name>
+        <name>Лэндо</name>
+        <name>Ведж</name>
+        <name>Биггс</name>
+        <name>Оби-Ван</name>
+        <name>Энакин</name>
+        <name>Квай-Гон</name>
+        <name>Мейс</name>
+        <name>По</name>
+        <name>Финн</name>
+        <name>Кассиан</name>
+        <name>Боди</name>
+        <name>Кэнан</name>
+        <name>Эзра</name>
+        <name>Зеб</name>
+        <name>Дин</name>
+        <name>Кэд Бейн</name>
+        <name>Боба</name>
+        <name>Джанго</name>
+        <name>Дуку</name>
+        <name>Кайло</name>
+        <name>Акбар</name>
+        <name>Таркин</name>
+        <name>Пиетт</name>
+        <name>Вирс</name>
+        <name>Денгар</name>
+        <name>Босск</name>
+        <name>Чуи</name>
+        <name>Ниен Нанб</name>
+        <name>Уикет</name>
+        <name>Рекс</name>
+        <name>Коди</name>
+        <name>Файвз</name>
+        <name>Хондо</name>
+        <name>Гален</name>
+        <name>Кренник</name>
+        <name>Траун</name>
+        <name>Кит Фисто</name>
+        <name>Пло Кун</name>
+        <name>Гридо</name>
+        <name>Поркинс</name>
+        <name>Дак</name>
+        <name>Хобби</name>
+        <name>Уэс Дженсон</name>
+        <name>Оуэн</name>
+        <name>Лобот</name>
+        <name>Бейл Органа</name>
+        <name>Уотто</name>
+        <name>Себульба</name>
+        <name>Нут Ганрей</name>
+        <name>Сайфо-Диас</name>
+        <name>Ки-Ади-Мунди</name>
+        <name>Саеси Тийн</name>
+        <name>Эйген Колар</name>
+        <name>Иит Кот</name>
+        <name>Квинлан Вос</name>
+        <name>Гривус</name>
+        <name>Мол</name>
+        <name>Палпатин</name>
+        <name>Сноук</name>
+        <name>Хакс</name>
+        <name>Митака</name>
+        <name>Каллус</name>
+        <name>Константин</name>
+        <name>Со Геррера</name>
+        <name>Бейз</name>
+        <name>Чиррут</name>
+        <name>Тобиас Беккетт</name>
+        <name>Рио</name>
+        <name>Драйден Вос</name>
+        <name>Снэп Уэксли</name>
+        <name>Кес Дэмерон</name>
+        <name>Лор Сан Текка</name>
+        <name>Ункар</name>
+        <name>Тидо</name>
+        <name>Датч Вандер</name>
+        <name>Тайри</name>
+        <name>Зев Сенеска</name>
+        <name>Кайл Катарн</name>
+        <name>Корран Хорн</name>
+        <name>Тэлон Каррд</name>
+        <name>Гарм Бел Иблис</name>
+        <name>Джейсен Соло</name>
+        <name>Кип Даррон</name>
+        <name>Биб Фортуна</name>
+        <name>Джабба</name>
+        <name>Макс Ребо</name>
+        <name>Момо Нейдон</name>
+        <name>Понда Баба</name>
+        <name>Эвазан</name>
+        <name>Клигг</name>
+        <name>Фенн Рау</name>
+        <name>Гар Саксон</name>
+        <name>Пре Визсла</name>
+        <name>Паз Визсла</name>
+        <name>Гриф Карга</name>
+        <name>Куиил</name>
+        <name>Мофф Гидеон</name>
+        <name>Мигс Мэйфелд</name>
+    </nameList>
+    <nameList race="human" sex="female">
+        <name>Лея</name>
+        <name>Падме</name>
+        <name>Рей</name>
+        <name>Джин</name>
+        <name>Гера</name>
+        <name>Сабина</name>
+        <name>Асока</name>
+        <name>Мон Мотма</name>
+        <name>Роуз</name>
+        <name>Холдо</name>
+        <name>Фазма</name>
+        <name>Шми</name>
+        <name>Беру</name>
+        <name>Бо-Катан</name>
+        <name>Асажж</name>
+        <name>Эйла</name>
+        <name>Шаак Ти</name>
+        <name>Луминара</name>
+        <name>Бэррисс</name>
+        <name>Мара Джейд</name>
+        <name>Сатин</name>
+        <name>Бреха</name>
+        <name>Кира</name>
+        <name>Вэл</name>
+        <name>Кара Дьюн</name>
+        <name>Омега</name>
+        <name>Феннек</name>
+        <name>Энфис</name>
+        <name>Джокаста</name>
+        <name>Слай Мур</name>
+        <name>Зам</name>
+        <name>Орра Синг</name>
+        <name>Джейна</name>
+        <name>Иден</name>
+        <name>Трилла</name>
+        <name>Яддль</name>
+        <name>Депа Биллаба</name>
+        <name>Ади Галлия</name>
+        <name>Стасс Алли</name>
+        <name>Прайс</name>
+        <name>Слоан</name>
+        <name>Маз</name>
+        <name>Базин</name>
+        <name>Пейдж</name>
+        <name>Джессика</name>
+        <name>Кейдел</name>
+        <name>Корр Селла</name>
+        <name>Сай Снутлс</name>
+        <name>Кетсу</name>
+        <name>Бикс</name>
+        <name>Вел</name>
+        <name>Дедра</name>
+        <name>Синта</name>
+        <name>Клея</name>
+        <name>Маарва</name>
+        <name>Джан Орс</name>
+        <name>Миракс</name>
+        <name>Иелла</name>
+        <name>Тенел Ка</name>
+        <name>Тахири</name>
+        <name>Аллана</name>
+        <name>Вестара</name>
+        <name>Каллиста</name>
+        <name>Тенениэль</name>
+        <name>Вентресс</name>
+        <name>Меррин</name>
+        <name>Сир</name>
+        <name>Тальзин</name>
+        <name>Рийо</name>
+        <name>Урса</name>
+        <name>Типлар</name>
+        <name>Типли</name>
+        <name>Стила</name>
+        <name>Рафа</name>
+        <name>Трейс</name>
+        <name>Сид</name>
+        <name>Пели Мотто</name>
+        <name>Омера</name>
+        <name>Винта</name>
+        <name>Коска</name>
+        <name>Элия Кейн</name>
+        <name>Ферн</name>
+        <name>Кейби</name>
+        <name>Нала Се</name>
+        <name>Кейден</name>
+        <name>Миара</name>
+        <name>Норра</name>
+        <name>Эваан</name>
+        <name>Шара Бей</name>
+        <name>Зей</name>
+        <name>Афра</name>
+        <name>Лира</name>
+        <name>Лина Со</name>
+        <name>Сана Старрос</name>
+        <name>Зори</name>
+        <name>Ви Моради</name>
+        <name>Тэлли</name>
+        <name>Ула</name>
+        <name>Таун Ве</name>
+        <name>Дорме</name>
+    </nameList>
+</FTL>

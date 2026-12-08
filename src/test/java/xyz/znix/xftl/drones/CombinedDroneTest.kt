@@ -86,33 +86,77 @@ class CombinedDroneTest {
     }
 
     @Test
-    fun itRelaunchesOnlyTheCopiesItsLost() {
+    fun theOthersWorkOnAndTheLostOneComesBack() {
+        val kit = kit()
+        val drones = kit.equip(kit.drone(2))
+        kit.player.dronesCount = 5
+        assertTrue(drones.setDronePower(0, true))
+        val info = drones.drones[0]!!
+        val power = drones.powerSelected
+
+        // One's shot down: the other works on, and the slot keeps its power
+        info.copies[1]!!.destroy()
+        assertEquals(1, info.liveCopies.size)
+        assertNull(info.copies[1])
+        assertTrue(info.instance!!.isPowered)
+        kit.state.updateGameState(0.1f)
+        assertEquals(power, drones.powerSelected)
+        assertEquals(1, info.liveCopies.size)
+
+        // Once the cooldown's over, the lost one goes out again by itself,
+        // for one part (5, less the two sent first, less this one)
+        repeat(((AbstractDrone.DRONE_DESTROYED_COOLDOWN + 1f) / 0.1f).toInt()) { kit.state.updateGameState(0.1f) }
+        assertEquals(2, info.liveCopies.size)
+        assertTrue(info.liveCopies.all { it.isPowered })
+        assertEquals(2, kit.player.dronesCount)
+    }
+
+    @Test
+    fun withNoPartsItWorksOnWithTheOnesItHas() {
+        val kit = kit()
+        val drones = kit.equip(kit.drone(2))
+        kit.player.dronesCount = 2
+        assertTrue(drones.setDronePower(0, true))
+        val info = drones.drones[0]!!
+
+        info.copies[0]!!.destroy()
+        repeat(((AbstractDrone.DRONE_DESTROYED_COOLDOWN + 1f) / 0.1f).toInt()) { kit.state.updateGameState(0.1f) }
+        assertEquals(1, info.liveCopies.size)
+        assertTrue(info.instance!!.isPowered)
+
+        // A part, and it's sent
+        kit.player.dronesCount = 1
+        kit.state.updateGameState(0.1f)
+        assertEquals(2, info.liveCopies.size)
+        assertEquals(0, kit.player.dronesCount)
+    }
+
+    @Test
+    fun losingTheLastTurnsItOff() {
         val kit = kit()
         val drones = kit.equip(kit.drone(2))
         kit.player.dronesCount = 5
         assertTrue(drones.setDronePower(0, true))
         val info = drones.drones[0]!!
 
-        // One's shot down: the slot's turned off, as a single drone's is, the
-        // other with it, and its power's given back
+        // Both shot down: the slot's off, as a single drone's is, and its
+        // power's given back
         info.copies[1]!!.destroy()
-        assertEquals(1, info.liveCopies.size)
-        assertNull(info.copies[1])
-        assertFalse(info.instance!!.isPowered)
+        info.copies[0]!!.destroy()
+        assertTrue(info.liveCopies.isEmpty())
         kit.state.updateGameState(0.1f)
         assertEquals(0, drones.powerSelected)
 
         // It can't be sent again until the cooldown's over...
         drones.setDronePower(0, true)
-        assertEquals(1, info.liveCopies.size)
-        assertFalse(info.instance!!.isPowered)
+        assertTrue(info.liveCopies.isEmpty())
 
-        // ...and then, turned on again, it sends the lost one only, for one
-        // part
+        // ...and then, turned on again, it sends both, nothing by itself
         repeat(((AbstractDrone.DRONE_DESTROYED_COOLDOWN + 1f) / 0.1f).toInt()) { kit.state.updateGameState(0.1f) }
+        assertTrue(info.liveCopies.isEmpty())
         assertTrue(drones.setDronePower(0, true))
         assertEquals(2, info.liveCopies.size)
-        assertEquals(2, kit.player.dronesCount)
+        assertEquals(1, kit.player.dronesCount)
     }
 
     @Test
@@ -143,6 +187,8 @@ class CombinedDroneTest {
         assertNull(info.copies[1])
         assertNotNull(info.copies[2])
         assertEquals(2, info.copies[2]!!.copyIndex)
+        // and its cooldown, so the lost one isn't sent out again straight away
+        assertNotNull(info.cooldown)
     }
 
     @Test

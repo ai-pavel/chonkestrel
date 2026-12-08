@@ -46,6 +46,13 @@ object DroneSizes {
         blueprints: BlueprintManager, drone: DroneBlueprint, remainingPower: Int,
         shape: ShipShape, sector: Int, triplesAllowed: Boolean, random: Random
     ): DroneBlueprint {
+        // A strong enemy's (a long or wide ship's) now and then a mixed one
+        // with it among its copies (see MixedDrones): two or three of the
+        // second tier allowed from half way through the game
+        if (shape != ShipShape.NORMAL && random.nextFloat() < MixedDrones.STRONG_ENEMY_CHANCE) {
+            val secondTier = if (progress(sector) >= STRONG_SECOND_TIER_PROGRESS) 3 else 1
+            MixedDrones.random(blueprints, random, secondTier, remainingPower, drone.name)?.let { return it }
+        }
         if (triplesAllowed && random.nextFloat() < WeaponSizes.EPIC_TRIPLE_CHANCE) {
             combined(blueprints, drone, 3)?.takeIf { it.power <= remainingPower }?.let { return it }
         }
@@ -54,6 +61,12 @@ object DroneSizes {
         }
         return drone
     }
+
+    // How far through the game (see WeaponSizes.progress) a strong enemy's
+    // mixed drones can have two or three second-tier copies
+    private const val STRONG_SECOND_TIER_PROGRESS = 0.5f
+
+    private fun progress(sector: Int): Float = WeaponSizes.progress(sector)
 
     /**
      * How many of a size 3 boss of [tier]'s drones are triples (see

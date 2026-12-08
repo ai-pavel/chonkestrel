@@ -83,7 +83,7 @@ in its column (`xftlMidpoint`).
   whichever of them the player comes to. The player has to beat it to
   leave: fight it, ambush it under cloak, or, in a big
   ship, answer that it was built to break blockades (and pick up some
-  supplies, and start with its Zoltan shields down). The Rebel fleet advances 1.15
+  supplies, and start with its Zoltan shields down). The Rebel fleet advances 1.75
   times as fast here (`xftlFleetSpeed`).
 - **The reveal:** beating the Vigilance or killing its crew leads to its log (`XFTL_BLOCKADE_REVEAL`), and then Dr. Revic's message
   in the data the player carries: CONCORD has taken over the Rebel fleet, and
@@ -133,8 +133,12 @@ Crystal, Engi, then Zoltan.
   each, about one beacon in twenty-five. The events' joined ships are from
   `XFTL_HYBRID_SECTOR_SHIPS`, so they're mostly the pair's hybrids; the
   ships CONCORD hasn't joined are marked `xftlNoHybrid`.
-- **Its relay:** the start event marks one of CONCORD's relays, a quest
-  on the way to the exit (`xftlAhead`): one of eight, for one of the
+- **Its fleet:** the Rebel fleet advances 1.25 times as fast as usual,
+  1.5 times where one of the pair is the Rebels (`xftlFleetSpeed`,
+  `FLEET_SPEED` and `REBEL_FLEET_SPEED` in the script).
+- **Its relay:** the start event hides one of CONCORD's relays at a
+  beacon that isn't behind the player, unmarked, for them to find
+  (`xftlAhead`, `xftlHidden`): one of eight, for one of the
   sector's two races (`XFTL_HYBRIDSEC_RELAY_<RACE>`, the first race's in
   one sector, the second's in the next), each with its own blue options.
   Its guard (`XFTL_HYBRIDSEC_RELAY_GUARD`) is one of the sector's hybrids,
@@ -194,6 +198,11 @@ there are any) and its music:
 deserters hide from CONCORD together, behind jammers that keep the hum out.
 The friendliest sector in the game, with the Quiet: lots of stores and
 help, and few fights.
+
+Like every sector with a quest of its own, its quest's first beacon (here,
+the courier job; the Anvil Yards' chief engineer, the Quiet's abbot) is
+put by the start event at a beacon that isn't behind the player, with no
+mark on the map: they come across it, as in vanilla.
 
 - **Events:** a drydock that repairs the hull, volunteers who join the crew,
   patrols sharing supplies, an armory selling a weapon, colonies under attack
@@ -360,7 +369,8 @@ the other new sectors, they can turn up in either act, from sector 5
 of them a game. Each has a start event about the sector, the three events of its
 kind of nebula, three events of its own, and vanilla nebula events.
 
-**Each has a quest,** marked by its start event (`xftlAhead`), two
+**Each has a quest,** its first beacon hidden by the start event at one
+that isn't behind the player, unmarked (`xftlAhead`, `xftlHidden`), two
 beacons long, which ends in an augment found nowhere else (rarity 0). In
 these sectors, quests can go in the sector's nebulas (`Sector.addQuest`),
 as nearly every beacon's in one:

@@ -20,6 +20,7 @@ import xyz.znix.xftl.weapons.LaserBlueprint
 import xyz.znix.xftl.weapons.MissileBlueprint
 import xyz.znix.xftl.weapons.WeaponSizes
 import xyz.znix.xftl.weapons.DroneSizes
+import xyz.znix.xftl.weapons.MixedDrones
 import java.nio.ByteBuffer
 import java.util.*
 import kotlin.math.max
@@ -544,7 +545,7 @@ class ShipGenerator(val df: Datafile, val bp: BlueprintManager) {
             )
             // (an anti-personnel one's a bulwark, which needs a room big
             // enough for it, see AntiPersonnelDrone)
-            val fits = sized.type != DroneBlueprint.DroneType.BATTLE ||
+            val fits = sized.type != DroneBlueprint.DroneType.BATTLE || sized.isMixed ||
                     AntiPersonnelDrone.bulwarkFits(ship, sized.combinedCount)
             if (!fits)
                 sized = drone
@@ -597,7 +598,7 @@ class ShipGenerator(val df: Datafile, val bp: BlueprintManager) {
         ship.surrenderHealth = 0
         // (the Mainframe's drones are already the sizes it wants, singles
         // among them, see tools/boss_ships.py)
-        ship.colossal?.takeIf { it.kind.mainframePhase == 0 }?.let { combineBossDrones(sys, ship, it.kind.tier) }
+        ship.colossal?.takeIf { it.kind.mainframePhase == 0 }?.let { combineBossDrones(sys, ship, it.kind.tier, rand) }
         ship.colossal?.lineUpBoarders()
         ship.colossal?.fightStarted()
         return ship
@@ -829,13 +830,25 @@ class ShipGenerator(val df: Datafile, val bp: BlueprintManager) {
      * has, and the rest twins, each with the power for it, as far as its
      * drones system can be upgraded (or else the next size down).
      */
-    private fun combineBossDrones(sys: InGameState, ship: Ship, tier: Int) {
+    private fun combineBossDrones(sys: InGameState, ship: Ship, tier: Int, rand: Random) {
         var triples = DroneSizes.bossTriples(tier)
         for (drones in ship.droneSystems) {
             for ((index, info) in drones.drones.withIndex()) {
                 val single = info?.type ?: continue
                 if (single.isCombined)
                     continue
+                // Some of the time a mixed one, with it among its copies
+                // (see MixedDrones), as far as the power goes
+                if (rand.nextFloat() < MixedDrones.BOSS_CHANCE) {
+                    val used = drones.drones.sumOf { it?.type?.power ?: 0 }
+                    val spare = drones.blueprint.maxPower - used + single.power
+                    val mixed = MixedDrones.random(sys.blueprintManager, rand, 3, spare, single.name)
+                    if (mixed != null) {
+                        addDronePower(ship, drones, used - single.power + mixed.power - drones.energyLevels)
+                        drones.drones[index] = Drones.DroneInfo(mixed, null)
+                        continue
+                    }
+                }
                 for (size in if (triples > 0) listOf(3, 2) else listOf(2)) {
                     val sized = DroneSizes.combined(sys.blueprintManager, single, size) ?: continue
                     val used = drones.drones.sumOf { it?.type?.power ?: 0 }

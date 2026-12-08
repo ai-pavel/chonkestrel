@@ -36,7 +36,9 @@
     <text name="xftl_hangar_chonky">DODU</text>
     <text name="xftl_options_display">Configurer l'affichage</text>
     <text name="xftl_button_back">RETOUR</text>
-    <text name="xftl_button_reset">EFFACER</text>
+    <text name="xftl_button_delete">EFFACER</text>
+    <text name="xftl_button_delete_all">TOUT EFFACER</text>
+    <text name="xftl_stats_delete_confirm">Effacer cette partie\ndes statistiques ?</text>
     <text name="xftl_stats_reset_confirm">Êtes-vous sûr ?\nToutes vos statistiques\nseront effacées.</text>
     <text name="xftl_display_title">AFFICHAGE</text>
     <text name="xftl_display_desc">L'interface nécessite au moins 1920x1080.</text>
@@ -131,6 +133,22 @@
     <text name="xftl_reward_missiles">\1 missiles</text>
     <text name="xftl_reward_drones">\1 pièces de drone</text>
     <text name="xftl_reward_nothing">rien</text>
+    <!-- A mixed drone's short name: each of its drones' tokens (see MixedDrones) -->
+    <text name="xftl_drone_token_COMBAT_1">Cb1</text>
+    <text name="xftl_drone_token_COMBAT_2">Cb2</text>
+    <text name="xftl_drone_token_COMBAT_BEAM">Ry1</text>
+    <text name="xftl_drone_token_COMBAT_BEAM_2">Ry2</text>
+    <text name="xftl_drone_token_COMBAT_FIRE">Feu</text>
+    <text name="xftl_drone_token_DEFENSE_1">Df1</text>
+    <text name="xftl_drone_token_DEFENSE_2">Df2</text>
+    <text name="xftl_drone_token_ANTI_DRONE">AD</text>
+    <text name="xftl_drone_token_DRONE_SHIELD_PLAYER">Bcl</text>
+    <text name="xftl_drone_token_REPAIR">Rép</text>
+    <text name="xftl_drone_token_BATTLE">AP</text>
+    <text name="xftl_drone_token_BOARDER">Abo</text>
+    <text name="xftl_drone_token_BOARDER_ION">Ion</text>
+    <text name="xftl_drone_mixed_desc">\1 dans un seul emplacement, lancés ensemble. Chacun fonctionne comme dans un drone double ou triple de son type.</text>
+    <text name="xftl_mercenary_cut">Le mercenaire prend sa part, la moitié : \1.</text>
     <text name="xftl_max_piercing">Perforation max. : \1</text>
     <text name="xftl_weapon_combined">\1 en une : tire sur jusqu'à \1 vaisseaux ennemis à la fois</text>
     <text name="xftl_weapon_combined_beam">\1 en une : un long rayon, qui traverse jusqu'à \1 vaisseaux ennemis</text>
@@ -206,4 +224,7 @@
     <text name="xftl_zoltan_shield_boarded">Vos hommes ont pris d'assaut deux vaisseaux équipés de boucliers zoltans. Vos ingénieurs démontent le meilleur des deux générateurs de bouclier et le branchent sur votre propre vaisseau.</text>
     <text name="xftl_exit_hold_broken">Le vaisseau de commandement disparu, le blocus s'effondre, et la flotte rebelle derrière vous se rue en avant pour combler la brèche. Ses vaisseaux tiennent déjà les autres sorties de la ligne. Il ne reste qu'une voie : en avant, hors du secteur.</text>
 
+    <!-- The hangar's show / hide rooms button: vanilla's own were too wide
+         for it (152, see ship_list_abc.xml) -->
+    <text name="ship_hiderooms_button">SANS SALLES</text>
 </FTL>

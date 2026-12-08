@@ -84,6 +84,34 @@ class FTLFinderTest {
     }
 
     @Test
+    fun findsHeroicsInstalls() {
+        // Epic Games' FTL installed by Heroic (with Legendary) wherever the
+        // player put it, and its Flatpak's GOG one, from their lists of
+        // installed games (with JSON's escaped slashes)
+        val epic = datafile("drive/My Games/FTL Epic/ftl.dat")
+        val gog = datafile("drive/gog/FTL/game/data/ftl.dat")
+        val root = temp.root.toPath()
+        file(
+            ".config/heroic/legendaryConfig/legendary/installed.json",
+            """{"Hound": {"app_name": "Hound", "install_path": "${epic.parent.toString().replace("/", "\\/")}"}}"""
+        )
+        file(
+            ".var/app/com.heroicgameslauncher.hgl/config/heroic/gog_store/installed.json",
+            """{"installed": [{"appName": "1", "install_path": "${root.resolve("drive/gog/FTL")}"},
+                {"appName": "2", "install_path": "${root.resolve("drive/other game")}"}]}"""
+        )
+
+        val oldHome = System.getProperty("user.home")
+        try {
+            System.setProperty("user.home", root.toString())
+            val heroic = FTLFinder.findInstallations().filter { it.source == "Heroic" }.map { it.path }
+            assertEquals(listOf(epic, gog), heroic)
+        } finally {
+            System.setProperty("user.home", oldHome)
+        }
+    }
+
+    @Test
     fun rejectsOtherFiles() {
         assertNull(FTLFinder.resolveDatafile(file("elsewhere/readme.txt")))
         assertNull(FTLFinder.resolveDatafile(temp.newFolder("empty").toPath()))

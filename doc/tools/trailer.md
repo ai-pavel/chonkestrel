@@ -52,24 +52,26 @@ hangar's order, then the Type Bs, as far as they go (see
 
 | # | Hazards | Against | The player's ship | Upgrades it brings (the ships after have them too) |
 |---|---------|---------|-------------------|----------------------------------------------------|
-| 1 | Radiation nebula | Engi scout, Rebel fighter | Chonkestrel (`PLAYER_SHIP_CHONKESTREL`) | Its first upgrades, three more crew, a drones system with a twin combat drone, its first doubles |
+| 1 | Radiation nebula | Engi scout, Rebel fighter | Chonkestrel (`PLAYER_SHIP_CHONKESTREL`) | Its first upgrades, three more crew, a drones system with a twin combat drone, its first doubles (the Ion Stunner's and the Stun Bomb's) |
 | 2 | Mirage nebula | Mantis fighter, Zoltan fighter | Engi A (`PLAYER_SHIP_XFTL_ENGI`) | Hacking |
-| 3 | Dark nebula | Long Slug ship, Rockman scout | Zoltan A (`PLAYER_SHIP_XFTL_ZOLTAN`) | Doubles in half its slots, cloaking |
-| 4 | Asteroids + sun | Wide Engi bomber, Crystal scout | Mantis A (`PLAYER_SHIP_XFTL_MANTIS`) | Doubles in every slot, a twin combat and a twin defence drone |
+| 3 | Dark nebula | Long Slug ship, Rockman scout | Zoltan A (`PLAYER_SHIP_XFTL_ZOLTAN`) | Doubles in half its slots (the Chain Burst Laser's, the Laser Charger's and the stunners'), cloaking |
+| 4 | Asteroids + sun | Wide Engi bomber, Crystal scout | Mantis A (`PLAYER_SHIP_XFTL_MANTIS`) | Doubles in most slots, half of them the Advanced Edition's (the flak, the Ion Charger, the stunners), a mixed combat and beam drone and a twin defence drone |
 | 5 | Nebula + asteroids | Long Mantis bomber, long Rebel cruiser | Slug A (`PLAYER_SHIP_XFTL_SLUG`) | Mind control, a teleporter with the Reconstructive Teleport, a Zoltan shield, cloaking 2 |
-| 6 | Asteroids + pulsar | Wide Rockman assault ship, Lanius scout | Rockman A (`PLAYER_SHIP_XFTL_ROCK`) | A second drones system: a triple combat drone, a twin defence drone, a triple boarding drone and a twin overcharger |
-| 7 | Ion storm + sun | Long Slug cruiser, Federation scout, auto-ship | Federation A (`PLAYER_SHIP_XFTL_FED`) | The first triples, cloaking 3 |
+| 6 | Asteroids + pulsar | Wide Rockman assault ship, Lanius scout | Rockman A (`PLAYER_SHIP_XFTL_ROCK`) | A second drones system: a mixed wing (two combat drones and a beam drone), a twin defence drone, a mixed raid (a boarding drone and an Ion Intruder) and a twin overcharger |
+| 7 | Ion storm + sun | Long Slug cruiser, Federation scout, auto-ship | Federation A (`PLAYER_SHIP_XFTL_FED`) | The first triples (the stunners' among them), the Swarm Missiles' and the Chain Burst Laser's doubles, cloaking 3 |
 | 8 | Sun + pulsar | Wide Zoltan bomber, long Rockman fighter | Stealth A (`PLAYER_SHIP_XFTL_STEALTH`) | Two Zoltan shields |
 | 9 | Mirage nebula + pulsar | A wide hybrid, a long Mantis scout | Lanius A (`PLAYER_SHIP_XFTL_LANIUS`) | A second hacking system, cloaking 4 |
 | 10 | Asteroids + sun + pulsar | Two long hybrids | Crystal A (`PLAYER_SHIP_XFTL_CRYSTAL`) | Every system maxed out (but the cloaking) |
-| 11 | Radiation nebula + asteroids + sun | A wide hybrid and another | Chonk-Tail (`PLAYER_SHIP_CHONKESTREL_2`) | Triples in half its slots, cloaking 5 |
-| 12 | Dark nebula + asteroids + pulsar | A wide and a long hybrid, with doubles | Engi B (`PLAYER_SHIP_XFTL_ENGI_2`) | Three Zoltan shields |
-| 13 | Nebula + sun + pulsar | Two long hybrids and another, with doubles | Zoltan B (`PLAYER_SHIP_XFTL_ZOLTAN_2`) | Triples in most slots, cloaking 6 (the most), triple drones of every kind (Combat II and Beam, Defence II, Ion Intruder, overcharger) and a twin anti-combat drone |
-| 14 | Ion storm + all three | Three long hybrids, with doubles | Mantis B (`PLAYER_SHIP_XFTL_MANTIS_2`) | Triples in every slot |
+| 11 | Radiation nebula + asteroids + sun | A wide hybrid and another | Chonk-Tail (`PLAYER_SHIP_CHONKESTREL_2`) | Triples in half its slots, the flak's and the Ion Charger's doubles, cloaking 5 |
+| 12 | Dark nebula + asteroids + pulsar | A wide and a long hybrid, with doubles | Engi B (`PLAYER_SHIP_XFTL_ENGI_2`) | Three Zoltan shields, every other drone mixed (Combat II with beam and fire drones) |
+| 13 | Nebula + sun + pulsar | Two long hybrids and another, with doubles | Zoltan B (`PLAYER_SHIP_XFTL_ZOLTAN_2`) | Triples in most slots, cloaking 6 (the most), a mixed defence screen (an anti-combat drone, an overcharger and a Defence II), a triple combat drone, a mixed bank of a defence drone and an overcharger, and a twin anti-combat drone |
+| 14 | Ion storm + all three | Three long hybrids, with doubles | Mantis B (`PLAYER_SHIP_XFTL_MANTIS_2`) | Triples in every slot, half of them the stunners' |
 | 15 | Dark nebula + all three | A wide and a long hybrid, with triples | Slug B (`PLAYER_SHIP_XFTL_SLUG_2`) | |
-| 16 | Radiation nebula + all three | Three long hybrids, with triples | Rockman B (`PLAYER_SHIP_XFTL_ROCK_2`) | |
+| 16 | Radiation nebula + all three | Three long hybrids, with triples | Rockman B (`PLAYER_SHIP_XFTL_ROCK_2`) | A triple raid of Ion Intruders, a mixed crew (a repair drone and an anti-personnel drone), a mixed wing (two beam drones and a fire drone) and a triple combat drone |
 
-The drones are twins and triples (see
+Half the weapons are the Advanced Edition's doubles and triples (see
+[weapon-sizes.md](../game/weapon-sizes.md)), and the drones are twins,
+triples and, half of them, mixed drones (see
 [drone-sizes.md](../game/drone-sizes.md)), launched as each fight starts,
 so their copies spread out over the enemy ships and round the orbit; the
 long and wide hybrids' bulwarks stand guard in their holds, seen with

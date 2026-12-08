@@ -365,6 +365,25 @@ class WingmanTest {
     }
 
     @Test
+    fun testAnAutomatedShipNeverSurrenders() {
+        // (a drone ship, with nobody aboard to give up)
+        val kit = createKit("PLAYER_SHIP_TWO_ENEMIES", "TEST_SURRENDERING_ENEMY")
+        val wingman = kit.state.wingmen.single().ship
+        wingman.automated = true
+        assertEquals(0f, kit.state.surrenderWillingness(wingman))
+
+        // It doesn't offer to on its own
+        kit.state.surrenderOffered(wingman, false)
+        assertFalse(kit.state.isSurrenderOffered)
+
+        // and when its leader speaks for them all, it fights on
+        kit.state.surrenderOffered(kit.state.enemy!!, true)
+        acceptSurrender(kit)
+        assertTrue(kit.state.isEnemyOf(kit.player, wingman))
+        assertTrue(kit.state.isInDanger)
+    }
+
+    @Test
     fun testBoardersGoHomeAfterASurrender() {
         val kit = createKit("PLAYER_SHIP_TWO_ENEMIES", "TEST_SURRENDERING_ENEMY")
         val enemy = kit.state.enemy!!
@@ -470,6 +489,19 @@ class WingmanTest {
         </systemList>
     </shipBlueprint>
 
+    <!-- The same, but crewed, to surrender (an automated ship never does) -->
+    <shipBlueprint name="TEST_CREWED_ENEMY_SHIP" layout="test_ship" img="test_ship">
+        <health amount="10"/>
+        <maxPower amount="10"/>
+        <crewCount amount="1" max="1" class="test_crew"/>
+
+        <systemList>
+            <oxygen power="1" max="1" room="0" start="true"/>
+            <pilot power="1" max="1" room="1" start="true"/>
+            <engines power="1" max="1" room="2" start="true"/>
+        </systemList>
+    </shipBlueprint>
+
     <!-- The same, but as big as the player's ship -->
     <shipBlueprint name="TEST_BIG_ENEMY_SHIP" layout="test_ship" img="test_ship">
         <health amount="10"/>
@@ -490,7 +522,7 @@ class WingmanTest {
         internal const val EVENT_XML = """
 <FTL>
     <ship name="TEST_ENEMY" auto_blueprint="TEST_ENEMY_SHIP"/>
-    <ship name="TEST_SURRENDERING_ENEMY" auto_blueprint="TEST_ENEMY_SHIP">
+    <ship name="TEST_SURRENDERING_ENEMY" auto_blueprint="TEST_CREWED_ENEMY_SHIP">
         <surrender chance="0" min="4" max="4">
             <text>They surrender.</text>
             <choice><text>Accept.</text><event name="TEST_ACCEPT_SURRENDER"/></choice>
@@ -499,7 +531,7 @@ class WingmanTest {
             <text>They're escaping.</text>
         </escape>
     </ship>
-    <ship name="TEST_QUEST_SURRENDERING_ENEMY" auto_blueprint="TEST_ENEMY_SHIP">
+    <ship name="TEST_QUEST_SURRENDERING_ENEMY" auto_blueprint="TEST_CREWED_ENEMY_SHIP">
         <surrender chance="0" min="4" max="4">
             <text>They surrender, and tell you where to go next.</text>
             <choice><text>Accept.</text><event><quest event="TEST_FIGHT"/><ship hostile="false"/></event></choice>

@@ -99,6 +99,12 @@ VANILLA = ("HOSTILE", "NEUTRAL")
 # as a vanilla one each) and the five vanilla hostile sectors they replace
 WEIGHT = 0.5
 
+# How much faster than usual the Rebel fleet advances in them
+# (`xftlFleetSpeed`): borderlands two powers fight over, patrolled harder,
+# and harder still where one of them is the Rebels
+FLEET_SPEED = 1.25
+REBEL_FLEET_SPEED = 1.5
+
 
 # The start events' last words, about the sector's relay
 RELAY_HINT = ("Somewhere ahead, one of CONCORD's relays carries the hum across the sector. "
@@ -134,7 +140,7 @@ def start_event(index, first, second):
     done_key = mod_text.owned_key(done, "event_%s_text" % done)
     relay = "XFTL_HYBRIDSEC_RELAY_%s" % (key_a if index % 2 == 0 else key_b)
     event = ('<event name="%s">\n\t<text id="%s"/>\n' % (name, key) + CODES % done +
-             '\t<quest event="%s" xftlAhead="true"/>\n</event>\n' % relay +
+             '\t<quest event="%s" xftlAhead="true" xftlHidden="true"/>\n</event>\n' % relay +
              '<event name="%s">\n\t<text id="%s"/>\n</event>' % (done, done_key))
     return event, [mod_text.text_entry(key, text + " " + RELAY_HINT),
                    mod_text.text_entry(done_key, text + " " + DONE_HINT)]
@@ -146,7 +152,9 @@ def sector(dat_sectors, first, second):
     name = "XFTL_HYBRID_%s_%s" % (key_a, key_b)
 
     lines = ['<sectorDescription name="%s" minSector="0" unique="false" xftlAct="2" '
-             'xftlWeight="%s" xftlHybrids="%s %s">' % (name, WEIGHT, key_a, key_b),
+             'xftlWeight="%s" xftlHybrids="%s %s" xftlFleetSpeed="%s">'
+             % (name, WEIGHT, key_a, key_b,
+                REBEL_FLEET_SPEED if "REBEL" in (key_a, key_b) else FLEET_SPEED),
              '\t<nameList>',
              '\t\t<name id="sectorname_%s" short="sectorname_short_%s"/>' % (name, name),
              '\t</nameList>',
