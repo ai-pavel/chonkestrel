@@ -1,5 +1,9 @@
 # 🛸 Chonkestrel
 
+<p align="center">
+  <img src="assets/social-preview.png" alt="Chonkestrel" width="800">
+</p>
+
 A reimplementation of FTL: Faster Than Light, which runs on the game's
 original `ftl.dat`. This fork adds support for bigger ships, longer games
 and bigger stores, plus a mod that adds a big ship, the Chonkestrel.
